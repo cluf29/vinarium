@@ -4,23 +4,24 @@
 
     <id>vinarium</id>
     <name>Vinarium</name>
-    <summary>Private Weinkeller-Verwaltung</summary>
+    <summary>Gestion de cave à vin privée</summary>
     <description><![CDATA[
-# Vinarium - Weinkeller-Verwaltung
+# Vinarium — gestion de cave à vin (fork cave-a-vin)
 
-Native Nextcloud-App zur privaten Weinverwaltung. Bestand, Lagerposition und Verkostungsnotizen — selbstgehostet, ohne Cloud-Abhängigkeit.
+Application Nextcloud privée pour gérer une cave à vin : inventaire, emplacements, dégustations, scan de code-barres, cave partagée en écriture. Fork de Vinarium (cpcMomentum).
 
-## Features
+## Fonctionnalités
 
-- **Bestand** — Weingut, Wein, Jahrgang und einzelne Flaschen getrennt erfasst
-- **Lagerposition** — flexibles Regal-Modell (Fach, Ebene, Reihe) per Drag & Drop
-- **Verkostungsnotizen** — pro Flasche mit Datum, Bewertung und Freitext
-- **Trinkfenster** — Hinweis was bald getrunken werden sollte
-- **Barcode-Wiedererkennung** — Nachkäufe per Scan
-- **Filter & Suche** — nach Farbe, Region, Jahrgang, Trinkfenster
+- **Inventaire** — producteur, cuvée, millésime et bouteilles suivis séparément
+- **Emplacements** — étagères, compartiments, niveaux et casiers par glisser-déposer
+- **Dégustations** — notes par bouteille avec date, note et texte libre
+- **Fenêtre de dégustation** — rappel des bouteilles à boire bientôt
+- **Scan de code-barres** — ajout par scan caméra (EAN/UPC)
+- **Cave partagée** — accès en écriture pour un autre utilisateur Nextcloud
+- **Filtres & recherche** — couleur, région, millésime, fenêtre de dégustation
     ]]></description>
 
-    <version>0.6.0</version>
+    <version>0.7.0</version>
     <licence>AGPL-3.0-or-later</licence>
 
     <author mail="axel.deffner@cpcmomentum.com" homepage="https://github.com/cpcMomentum">Axel Deffner</author>
@@ -30,8 +31,8 @@ Native Nextcloud-App zur privaten Weinverwaltung. Bestand, Lagerposition und Ver
     <category>tools</category>
     <category>organization</category>
 
-    <bugs>https://github.com/cpcMomentum/vinarium/issues</bugs>
-    <repository type="git">https://github.com/cpcMomentum/vinarium.git</repository>
+    <bugs>https://github.com/cluf29/vinarium/issues</bugs>
+    <repository type="git">https://github.com/cluf29/vinarium.git</repository>
     <donation>https://ko-fi.com/AxDe888</donation>
 
     <screenshot>https://raw.githubusercontent.com/cpcMomentum/vinarium/main/screenshots/01-dashboard.png</screenshot>

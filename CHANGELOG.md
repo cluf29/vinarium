@@ -7,6 +7,30 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-27
+
+Fork `cluf29/vinarium` (cave-a-vin) — première version du fork.
+
+### Added
+- **Cave partagée en écriture** : le propriétaire peut accorder l'accès à sa cave à un autre utilisateur Nextcloud via l'interface (table `vinarium_cellar_share`, modèle « effective owner »). Un utilisateur sans cave propre agit dans le contexte du propriétaire ; les endpoints de partage restent réservés au propriétaire réel.
+- **Scan EAN à la caméra** (`BarcodeDetector` natif, repli saisie manuelle) dans les assistants d'achat/vin et l'édition ; présélection locale d'un vin existant par code-barres.
+- **Traduction française** complète (`l10n/fr.json`, `l10n/fr.js`).
+
+### Security
+- Bornes d'entrée : `quantity` (1–500), géométrie des étagères (niveaux, colonnes, slots), `offset` d'activité, longueur des champs texte, `createDefaultCellar()` idempotent.
+- Export CSV : préfixe `'` sur les cellules à formule.
+- Upload dégustation : pré-contrôle de taille avant lecture.
+- Migration 000103 : suppression de l'effacement global et du seed `User01`.
+- `website`/`referenceUrl` : validation `http(s)://` et longueur.
+- Photos : noms aléatoires (`random_bytes`), GIF retiré de l'allowlist.
+- 404 au lieu de 403 pour les identifiants d'autrui (pas d'énumération).
+- Dépendances JS : overrides axios/semver/ws/cross-spawn/glob/minimatch, `npm audit` à 0, bundle reconstruit.
+- GitHub Actions épinglées par SHA.
+
+### Changed
+- Retrait de `appinfo/signature.json` (fork non signé par l'App Store).
+- Métadonnées de l'app en français (résumé/description, dépôt du fork).
+
 ### Changed
 - Wartung: nc-app-tooling 1.31.0.
 - Wartung: nc-app-tooling 1.30.0
