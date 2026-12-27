@@ -13,6 +13,7 @@ use OCA\Vinarium\AppInfo\Application;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\PermissionDeniedException;
 use OCA\Vinarium\Exception\ValidationException;
+use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\ProducerService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -26,6 +27,7 @@ class ProducerController extends Controller {
 		IRequest $request,
 		private readonly ?string $userId,
 		private readonly ProducerService $producerService,
+		private readonly CellarShareService $cellarShareService,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -35,7 +37,8 @@ class ProducerController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
-		return new DataResponse($this->producerService->list($this->userId));
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		return new DataResponse($this->producerService->list($ownerId));
 	}
 
 	#[NoAdminRequired]
@@ -43,8 +46,9 @@ class ProducerController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->producerService->get($id, $this->userId));
+			return new DataResponse($this->producerService->get($id, $ownerId));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
@@ -64,8 +68,9 @@ class ProducerController extends Controller {
 		if (trim($name) === '') {
 			return new DataResponse(['error' => 'Name is required'], Http::STATUS_BAD_REQUEST);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			$producer = $this->producerService->create($this->userId, $name, $country, $region, $website, $notes);
+			$producer = $this->producerService->create($ownerId, $name, $country, $region, $website, $notes);
 			return new DataResponse($producer, Http::STATUS_CREATED);
 		} catch (ValidationException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
@@ -77,8 +82,9 @@ class ProducerController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->producerService->update($id, $this->userId, $data));
+			return new DataResponse($this->producerService->update($id, $ownerId, $data));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (PermissionDeniedException $e) {
@@ -93,8 +99,9 @@ class ProducerController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			$this->producerService->delete($id, $this->userId);
+			$this->producerService->delete($id, $ownerId);
 			return new DataResponse(null, Http::STATUS_NO_CONTENT);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);

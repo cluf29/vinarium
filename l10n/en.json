@@ -376,7 +376,16 @@
 		"Dieses Bildformat kann dein Browser nicht anzeigen (z. B. HEIC vom iPhone). Bitte lade das Foto als JPG oder PNG hoch.": "Your browser cannot display this image format (e.g. HEIC from an iPhone). Please upload the photo as JPG or PNG.",
 		"Neuerungen": "What's new",
 		"Noch keine Neuerungen.": "No news yet.",
-		"Flaschengröße (ml)": "Bottle size (ml)"
+		"Flaschengröße (ml)": "Bottle size (ml)",
+		"Weinkeller teilen": "Share wine cellar",
+		"Diese Benutzer können Flaschen in deinem Weinkeller hinzufügen, ändern und entfernen.": "These users can add, edit and remove bottles in your wine cellar.",
+		"Wird geladen…": "Loading…",
+		"Noch keine Freigaben.": "No shares yet.",
+		"Nextcloud-Benutzername": "Nextcloud username",
+		"Hinzufügen": "Add",
+		"Freigabe konnte nicht hinzugefügt werden": "Could not add share",
+		"Freigabe konnte nicht entfernt werden": "Could not remove share",
+		"Geteilter Weinkeller — Eigentümer: {owner}": "Shared wine cellar — owner: {owner}"
 	},
 	"pluralForm": "nplurals=2; plural=(n != 1);"
 }

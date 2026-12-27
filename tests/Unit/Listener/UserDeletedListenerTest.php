@@ -76,6 +76,14 @@ class UserDeletedListenerTest extends TestCase {
 				"$child muss vor $parent geloescht werden"
 			);
 		}
+
+		// Shares must be gone before the cellar root row disappears.
+		$cellarIndex = array_search('cellar', $order, true);
+		$shareIndexes = array_keys($order, 'cellar_share', true);
+		$this->assertCount(2, $shareIndexes, 'zwei Freigabe-Anweisungen');
+		foreach ($shareIndexes as $index) {
+			$this->assertLessThan($cellarIndex, $index);
+		}
 	}
 
 	public function testEveryTableOfTheAppIsCovered(): void {
@@ -84,6 +92,7 @@ class UserDeletedListenerTest extends TestCase {
 		$this->assertEqualsCanonicalizing([
 			'tasting', 'bottle', 'purchase', 'vintage', 'wine', 'producer',
 			'slot', 'level', 'compartment', 'shelf', 'cellar',
+			'cellar_share', 'cellar_share',
 		], $this->deletedTables());
 	}
 
@@ -92,8 +101,22 @@ class UserDeletedListenerTest extends TestCase {
 
 		foreach ($this->statements as [$sql, $params]) {
 			$this->assertSame(['bob'], $params, 'jede Anweisung bindet genau den Benutzer');
-			$this->assertStringContainsString('owner_user_id = ?', $sql, 'und filtert ueber den Besitzer');
+			$this->assertMatchesRegularExpression(
+				'/owner_user_id = \?|shared_with_user_id = \?/',
+				$sql,
+				'und filtert ueber Besitzer oder Freigabeempfaenger'
+			);
 		}
+	}
+
+	public function testSharesAsShareeAreDeleted(): void {
+		$this->listener->handle($this->event('bob'));
+
+		$statements = array_map(static fn (array $s): string => $s[0], $this->statements);
+		$this->assertContains(
+			'DELETE FROM `*PREFIX*vinarium_cellar_share` WHERE shared_with_user_id = ?',
+			$statements
+		);
 	}
 
 	public function testWorkRunsInsideOneTransaction(): void {

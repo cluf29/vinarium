@@ -368,6 +368,15 @@ OC.L10N.register(
     "Dieses Bildformat kann dein Browser nicht anzeigen (z. B. HEIC vom iPhone). Bitte lade das Foto als JPG oder PNG hoch." : "Votre navigateur ne peut pas afficher ce format d'image (p. ex. HEIC d'un iPhone). Veuillez téléverser la photo au format JPG ou PNG.",
     "Neuerungen" : "Nouveautés",
     "Noch keine Neuerungen." : "Aucune nouveauté pour l'instant.",
-    "Flaschengröße (ml)" : "Taille de bouteille (ml)"
+    "Flaschengröße (ml)" : "Taille de bouteille (ml)",
+    "Weinkeller teilen" : "Partager la cave",
+    "Diese Benutzer können Flaschen in deinem Weinkeller hinzufügen, ändern und entfernen." : "Ces utilisateurs peuvent ajouter, modifier et supprimer des bouteilles dans votre cave à vin.",
+    "Wird geladen…" : "Chargement…",
+    "Noch keine Freigaben." : "Aucun partage pour l'instant.",
+    "Nextcloud-Benutzername" : "Identifiant Nextcloud",
+    "Hinzufügen" : "Ajouter",
+    "Freigabe konnte nicht hinzugefügt werden" : "Impossible d'ajouter le partage",
+    "Freigabe konnte nicht entfernt werden" : "Impossible de retirer le partage",
+    "Geteilter Weinkeller — Eigentümer: {owner}" : "Cave partagée — propriétaire : {owner}"
 },
 "nplurals=2; plural=(n != 1);");

@@ -15,6 +15,7 @@ use OCA\Vinarium\Db\Purchase;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Service\BottleService;
+use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\PurchaseService;
 use OCA\Vinarium\Service\PurchaseWizardService;
 use OCP\AppFramework\Http;
@@ -26,17 +27,20 @@ class PurchaseControllerTest extends TestCase {
 	private PurchaseService&MockObject $purchaseService;
 	private BottleService&MockObject $bottleService;
 	private PurchaseWizardService&MockObject $purchaseWizardService;
+	private CellarShareService&MockObject $cellarShareService;
 	private IRequest&MockObject $request;
 
 	protected function setUp(): void {
 		$this->purchaseService = $this->createMock(PurchaseService::class);
 		$this->bottleService = $this->createMock(BottleService::class);
 		$this->purchaseWizardService = $this->createMock(PurchaseWizardService::class);
+		$this->cellarShareService = $this->createMock(CellarShareService::class);
+		$this->cellarShareService->method('resolveDataOwner')->willReturnArgument(0);
 		$this->request = $this->createMock(IRequest::class);
 	}
 
 	private function controller(?string $userId = 'alice'): PurchaseController {
-		return new PurchaseController($this->request, $userId, $this->purchaseService, $this->bottleService, $this->purchaseWizardService);
+		return new PurchaseController($this->request, $userId, $this->purchaseService, $this->bottleService, $this->purchaseWizardService, $this->cellarShareService);
 	}
 
 	public function testCreateAlsoCreatesBottles(): void {

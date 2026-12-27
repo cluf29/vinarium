@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Vinarium\Tests\Unit\Controller;
 
 use OCA\Vinarium\Controller\TastingController;
+use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\PhotoService;
 use OCA\Vinarium\Service\TastingService;
 use OCP\AppFramework\Http;
@@ -20,11 +21,14 @@ use PHPUnit\Framework\TestCase;
 class TastingControllerTest extends TestCase {
 	private TastingService&MockObject $tastingService;
 	private PhotoService&MockObject $photoService;
+	private CellarShareService&MockObject $cellarShareService;
 	private IRequest&MockObject $request;
 
 	protected function setUp(): void {
 		$this->tastingService = $this->createMock(TastingService::class);
 		$this->photoService = $this->createMock(PhotoService::class);
+		$this->cellarShareService = $this->createMock(CellarShareService::class);
+		$this->cellarShareService->method('resolveDataOwner')->willReturnArgument(0);
 		$this->request = $this->createMock(IRequest::class);
 	}
 
@@ -34,6 +38,7 @@ class TastingControllerTest extends TestCase {
 			$userId,
 			$this->tastingService,
 			$this->photoService,
+			$this->cellarShareService,
 		);
 	}
 

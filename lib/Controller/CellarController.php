@@ -14,6 +14,7 @@ use OCA\Vinarium\Db\SlotMapper;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Service\CellarService;
+use OCA\Vinarium\Service\CellarShareService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -27,6 +28,7 @@ class CellarController extends Controller {
 		private readonly ?string $userId,
 		private readonly CellarService $cellarService,
 		private readonly SlotMapper $slotMapper,
+		private readonly CellarShareService $cellarShareService,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -36,8 +38,12 @@ class CellarController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->cellarService->getActiveCellar($this->userId));
+			$data = $this->cellarService->getActiveCellar($ownerId);
+			$data['isShared'] = $ownerId !== $this->userId;
+			$data['canManageShares'] = $ownerId === $this->userId;
+			return new DataResponse($data);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
@@ -49,7 +55,8 @@ class CellarController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
-		$cellar = $this->cellarService->createDefaultCellar($this->userId);
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		$cellar = $this->cellarService->createDefaultCellar($ownerId);
 		return new DataResponse($cellar, Http::STATUS_CREATED);
 	}
 
@@ -59,6 +66,7 @@ class CellarController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		$name = trim((string)($this->request->getParam('name') ?? ''));
 		$compartmentCount = (int)($this->request->getParam('compartmentCount') ?? 4);
 		$levelsConfig = $this->request->getParam('levelsConfig') ?? [];
@@ -74,7 +82,7 @@ class CellarController extends Controller {
 		}
 
 		try {
-			$shelf = $this->cellarService->createShelf($this->userId, $name, $compartmentCount, $levelsConfig);
+			$shelf = $this->cellarService->createShelf($ownerId, $name, $compartmentCount, $levelsConfig);
 			return new DataResponse($shelf, Http::STATUS_CREATED);
 		} catch (\InvalidArgumentException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
@@ -87,6 +95,7 @@ class CellarController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		$name = trim((string)($this->request->getParam('name') ?? ''));
 		if ($name === '') {
 			return new DataResponse(['error' => 'Name is required'], Http::STATUS_BAD_REQUEST);
@@ -95,7 +104,7 @@ class CellarController extends Controller {
 			return new DataResponse(['error' => 'Name too long (max 255 characters)'], Http::STATUS_BAD_REQUEST);
 		}
 		try {
-			$shelf = $this->cellarService->updateShelf($shelfId, $this->userId, $name);
+			$shelf = $this->cellarService->updateShelf($shelfId, $ownerId, $name);
 			return new DataResponse($shelf);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
@@ -113,6 +122,7 @@ class CellarController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		$shelfIds = $this->request->getParam('shelfIds');
 		if (!is_array($shelfIds)) {
 			return new DataResponse(['error' => 'shelfIds must be an array'], Http::STATUS_BAD_REQUEST);
@@ -123,7 +133,7 @@ class CellarController extends Controller {
 			}
 		}
 		try {
-			$shelves = $this->cellarService->reorderShelves($cellarId, $this->userId, array_map('intval', array_values($shelfIds)));
+			$shelves = $this->cellarService->reorderShelves($cellarId, $ownerId, array_map('intval', array_values($shelfIds)));
 			return new DataResponse($shelves);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
@@ -138,8 +148,9 @@ class CellarController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			$moved = $this->cellarService->destroyShelf($shelfId, $this->userId);
+			$moved = $this->cellarService->destroyShelf($shelfId, $ownerId);
 			return new DataResponse(['movedToParkzone' => $moved]);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
@@ -152,6 +163,7 @@ class CellarController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		$levelsConfig = $this->request->getParam('levelsConfig') ?? [];
 		$label = $this->request->getParam('label');
 		$label = is_string($label) ? trim($label) : null;
@@ -165,7 +177,7 @@ class CellarController extends Controller {
 		try {
 			$comp = $this->cellarService->addCompartmentToShelf(
 				$shelfId,
-				$this->userId,
+				$ownerId,
 				$levelsConfig,
 				$label,
 			);
@@ -183,6 +195,7 @@ class CellarController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		$label = trim((string)($this->request->getParam('label') ?? ''));
 		if ($label === '') {
 			return new DataResponse(['error' => 'Label is required'], Http::STATUS_BAD_REQUEST);
@@ -191,7 +204,7 @@ class CellarController extends Controller {
 			return new DataResponse(['error' => 'Label too long (max 255 characters)'], Http::STATUS_BAD_REQUEST);
 		}
 		try {
-			$comp = $this->cellarService->updateCompartmentLabel($compartmentId, $this->userId, $label);
+			$comp = $this->cellarService->updateCompartmentLabel($compartmentId, $ownerId, $label);
 			return new DataResponse($comp);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
@@ -206,8 +219,9 @@ class CellarController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			$moved = $this->cellarService->destroyCompartment($compartmentId, $this->userId);
+			$moved = $this->cellarService->destroyCompartment($compartmentId, $ownerId);
 			return new DataResponse(['movedToParkzone' => $moved]);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
@@ -220,8 +234,9 @@ class CellarController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			$active = $this->cellarService->getActiveCellar($this->userId);
+			$active = $this->cellarService->getActiveCellar($ownerId);
 		} catch (NotFoundException) {
 			return new DataResponse(['error' => 'No cellar'], Http::STATUS_NOT_FOUND);
 		}
@@ -239,13 +254,14 @@ class CellarController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		$levelsConfig = $this->request->getParam('levelsConfig') ?? [];
 		if (!is_array($levelsConfig) || $levelsConfig === []) {
 			return new DataResponse(['error' => 'levelsConfig is required'], Http::STATUS_BAD_REQUEST);
 		}
 
 		try {
-			$moved = $this->cellarService->reconfigureCompartment($compartmentId, $levelsConfig, $this->userId);
+			$moved = $this->cellarService->reconfigureCompartment($compartmentId, $levelsConfig, $ownerId);
 			return new DataResponse(['movedToParkzone' => $moved]);
 		} catch (\InvalidArgumentException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);

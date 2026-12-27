@@ -12,6 +12,13 @@ export interface CellarResponse {
 		shelf: Shelf
 		compartments: CompartmentWithLevels[]
 	}>
+	isShared: boolean
+	canManageShares: boolean
+}
+
+export interface CellarShare {
+	userId: string
+	displayName: string
 }
 
 export interface LevelConfig {
@@ -21,6 +28,18 @@ export interface LevelConfig {
 
 export function fetchCellar(): Promise<CellarResponse> {
 	return apiGet<CellarResponse>('/cellar')
+}
+
+export function listCellarShares(): Promise<CellarShare[]> {
+	return apiGet<CellarShare[]>('/cellar/shares')
+}
+
+export function addCellarShare(userId: string): Promise<CellarShare> {
+	return apiPost<CellarShare>('/cellar/shares', { userId })
+}
+
+export function removeCellarShare(userId: string): Promise<void> {
+	return apiDelete<void>(`/cellar/shares/${encodeURIComponent(userId)}`)
 }
 
 export function createShelf(

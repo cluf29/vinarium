@@ -13,6 +13,7 @@ use OCA\Vinarium\AppInfo\Application;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Service\BottleService;
+use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\PurchaseService;
 use OCA\Vinarium\Service\PurchaseWizardService;
 use OCP\AppFramework\Controller;
@@ -29,6 +30,7 @@ class PurchaseController extends Controller {
 		private readonly PurchaseService $purchaseService,
 		private readonly BottleService $bottleService,
 		private readonly PurchaseWizardService $purchaseWizardService,
+		private readonly CellarShareService $cellarShareService,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -43,8 +45,9 @@ class PurchaseController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			$result = $this->purchaseWizardService->create($this->userId, [
+			$result = $this->purchaseWizardService->create($ownerId, [
 				'producer' => $this->request->getParam('producer'),
 				'wine' => $this->request->getParam('wine'),
 				'vintage' => $this->request->getParam('vintage'),
@@ -63,7 +66,8 @@ class PurchaseController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
-		return new DataResponse($this->purchaseService->listAll($this->userId));
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		return new DataResponse($this->purchaseService->listAll($ownerId));
 	}
 
 	#[NoAdminRequired]
@@ -71,7 +75,8 @@ class PurchaseController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
-		return new DataResponse($this->purchaseService->listVendors($this->userId));
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		return new DataResponse($this->purchaseService->listVendors($ownerId));
 	}
 
 	#[NoAdminRequired]
@@ -79,8 +84,9 @@ class PurchaseController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->purchaseService->listByVintage($vintageId, $this->userId));
+			return new DataResponse($this->purchaseService->listByVintage($vintageId, $ownerId));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
@@ -91,8 +97,9 @@ class PurchaseController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->purchaseService->get($id, $this->userId));
+			return new DataResponse($this->purchaseService->get($id, $ownerId));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
@@ -106,9 +113,10 @@ class PurchaseController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			$purchase = $this->purchaseService->create($this->userId, $vintageId, $data);
-			$bottles = $this->bottleService->createBottlesForPurchase($purchase->getId(), $this->userId);
+			$purchase = $this->purchaseService->create($ownerId, $vintageId, $data);
+			$bottles = $this->bottleService->createBottlesForPurchase($purchase->getId(), $ownerId);
 			return new DataResponse([
 				'purchase' => $purchase,
 				'bottles' => $bottles,
@@ -125,8 +133,9 @@ class PurchaseController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->purchaseService->update($id, $this->userId, $data));
+			return new DataResponse($this->purchaseService->update($id, $ownerId, $data));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (ValidationException $e) {
@@ -139,8 +148,9 @@ class PurchaseController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			$this->purchaseService->delete($id, $this->userId);
+			$this->purchaseService->delete($id, $ownerId);
 			return new DataResponse(null, Http::STATUS_NO_CONTENT);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);

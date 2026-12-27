@@ -12,6 +12,7 @@ namespace OCA\Vinarium\Controller;
 use OCA\Vinarium\AppInfo\Application;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
+use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\WineService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -25,6 +26,7 @@ class WineController extends Controller {
 		IRequest $request,
 		private readonly ?string $userId,
 		private readonly WineService $wineService,
+		private readonly CellarShareService $cellarShareService,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -34,8 +36,9 @@ class WineController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->wineService->listByProducer($producerId, $this->userId));
+			return new DataResponse($this->wineService->listByProducer($producerId, $ownerId));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
@@ -46,8 +49,9 @@ class WineController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->wineService->get($id, $this->userId));
+			return new DataResponse($this->wineService->get($id, $ownerId));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
@@ -61,8 +65,9 @@ class WineController extends Controller {
 		if (trim($name) === '') {
 			return new DataResponse(['error' => 'Name is required'], Http::STATUS_BAD_REQUEST);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			$wine = $this->wineService->create($this->userId, $producerId, $name, $color, $data);
+			$wine = $this->wineService->create($ownerId, $producerId, $name, $color, $data);
 			return new DataResponse($wine, Http::STATUS_CREATED);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
@@ -76,8 +81,9 @@ class WineController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->wineService->update($id, $this->userId, $data));
+			return new DataResponse($this->wineService->update($id, $ownerId, $data));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (ValidationException $e) {
@@ -90,8 +96,9 @@ class WineController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			$this->wineService->delete($id, $this->userId);
+			$this->wineService->delete($id, $ownerId);
 			return new DataResponse(null, Http::STATUS_NO_CONTENT);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);

@@ -12,6 +12,7 @@ namespace OCA\Vinarium\Controller;
 use OCA\Vinarium\AppInfo\Application;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Service\ActivityService;
+use OCA\Vinarium\Service\CellarShareService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -24,6 +25,7 @@ class ActivityController extends Controller {
 		IRequest $request,
 		private readonly ?string $userId,
 		private readonly ActivityService $activityService,
+		private readonly CellarShareService $cellarShareService,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -39,8 +41,9 @@ class ActivityController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->activityService->stream($this->userId, array_filter([
+			return new DataResponse($this->activityService->stream($ownerId, array_filter([
 				'type' => $type,
 				'from' => $from,
 				'to' => $to,

@@ -13,6 +13,7 @@ use OCA\Vinarium\Controller\ProducerController;
 use OCA\Vinarium\Db\Producer;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\PermissionDeniedException;
+use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\ProducerService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -21,15 +22,18 @@ use PHPUnit\Framework\TestCase;
 
 class ProducerControllerTest extends TestCase {
 	private ProducerService&MockObject $service;
+	private CellarShareService&MockObject $cellarShareService;
 	private IRequest&MockObject $request;
 
 	protected function setUp(): void {
 		$this->service = $this->createMock(ProducerService::class);
+		$this->cellarShareService = $this->createMock(CellarShareService::class);
+		$this->cellarShareService->method('resolveDataOwner')->willReturnArgument(0);
 		$this->request = $this->createMock(IRequest::class);
 	}
 
 	private function controller(?string $userId = 'alice'): ProducerController {
-		return new ProducerController($this->request, $userId, $this->service);
+		return new ProducerController($this->request, $userId, $this->service, $this->cellarShareService);
 	}
 
 	public function testIndexReturnsList(): void {
@@ -40,6 +44,18 @@ class ProducerControllerTest extends TestCase {
 		$response = $this->controller()->index();
 		$this->assertSame(Http::STATUS_OK, $response->getStatus());
 		$this->assertCount(1, $response->getData());
+	}
+
+	public function testIndexUsesResolvedOwnerInSharedContext(): void {
+		$shares = $this->createMock(CellarShareService::class);
+		$shares->method('resolveDataOwner')->with('marina')->willReturn('lucas');
+		$this->service->expects($this->once())->method('list')->with('lucas')->willReturn([]);
+
+		$controller = new ProducerController($this->request, 'marina', $this->service, $shares);
+		$response = $controller->index();
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([], $response->getData());
 	}
 
 	public function testIndexWithoutUserReturns401(): void {

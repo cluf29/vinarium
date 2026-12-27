@@ -13,6 +13,7 @@ use OCA\Vinarium\Controller\WineController;
 use OCA\Vinarium\Db\Wine;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
+use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\WineService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
@@ -21,15 +22,18 @@ use PHPUnit\Framework\TestCase;
 
 class WineControllerTest extends TestCase {
 	private WineService&MockObject $service;
+	private CellarShareService&MockObject $cellarShareService;
 	private IRequest&MockObject $request;
 
 	protected function setUp(): void {
 		$this->service = $this->createMock(WineService::class);
+		$this->cellarShareService = $this->createMock(CellarShareService::class);
+		$this->cellarShareService->method('resolveDataOwner')->willReturnArgument(0);
 		$this->request = $this->createMock(IRequest::class);
 	}
 
 	private function controller(?string $userId = 'alice'): WineController {
-		return new WineController($this->request, $userId, $this->service);
+		return new WineController($this->request, $userId, $this->service, $this->cellarShareService);
 	}
 
 	public function testIndexByProducer(): void {

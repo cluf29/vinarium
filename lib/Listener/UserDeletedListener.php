@@ -33,6 +33,10 @@ use Throwable;
  * through its ancestors — the root rows are removed last, once nothing needs
  * them to resolve ownership any more.
  *
+ * Cellar shares are removed first: rows where the deleted user was the sharee
+ * (the owner's data stays untouched) and rows of cellars the deleted user
+ * owned (before the cellars themselves go).
+ *
  * @template-implements IEventListener<UserDeletedEvent>
  */
 class UserDeletedListener implements IEventListener {
@@ -134,6 +138,8 @@ class UserDeletedListener implements IEventListener {
 			'level' => 'DELETE FROM `*PREFIX*vinarium_level` WHERE compartment_id IN (SELECT co.id ' . $compartmentSide . ')',
 			'compartment' => 'DELETE FROM `*PREFIX*vinarium_compartment` WHERE shelf_id IN (SELECT s.id ' . $shelfSide . ')',
 			'shelf' => 'DELETE FROM `*PREFIX*vinarium_shelf` WHERE cellar_id IN (SELECT ce.id FROM `*PREFIX*vinarium_cellar` ce WHERE ce.owner_user_id = ?)',
+			'cellar_share_shared_with' => 'DELETE FROM `*PREFIX*vinarium_cellar_share` WHERE shared_with_user_id = ?',
+			'cellar_share_owner' => 'DELETE FROM `*PREFIX*vinarium_cellar_share` WHERE cellar_id IN (SELECT ce.id FROM `*PREFIX*vinarium_cellar` ce WHERE ce.owner_user_id = ?)',
 			'cellar' => 'DELETE FROM `*PREFIX*vinarium_cellar` WHERE owner_user_id = ?',
 		];
 	}

@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Vinarium\Controller;
 
 use OCA\Vinarium\AppInfo\Application;
+use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\SearchService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
@@ -23,6 +24,7 @@ class SearchController extends Controller {
 		IRequest $request,
 		private readonly ?string $userId,
 		private readonly SearchService $searchService,
+		private readonly CellarShareService $cellarShareService,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -32,6 +34,7 @@ class SearchController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
-		return new DataResponse($this->searchService->search($this->userId, $q));
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		return new DataResponse($this->searchService->search($ownerId, $q));
 	}
 }

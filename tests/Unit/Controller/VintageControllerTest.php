@@ -13,6 +13,7 @@ use OCA\Vinarium\Controller\VintageController;
 use OCA\Vinarium\Db\Vintage;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
+use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\PhotoService;
 use OCA\Vinarium\Service\VintageService;
 use OCP\AppFramework\Http;
@@ -24,15 +25,18 @@ class VintageControllerTest extends TestCase {
 	private VintageService&MockObject $service;
 	private IRequest&MockObject $request;
 	private PhotoService&MockObject $photoService;
+	private CellarShareService&MockObject $cellarShareService;
 
 	protected function setUp(): void {
 		$this->service = $this->createMock(VintageService::class);
 		$this->request = $this->createMock(IRequest::class);
 		$this->photoService = $this->createMock(PhotoService::class);
+		$this->cellarShareService = $this->createMock(CellarShareService::class);
+		$this->cellarShareService->method('resolveDataOwner')->willReturnArgument(0);
 	}
 
 	private function controller(?string $userId = 'alice'): VintageController {
-		return new VintageController($this->request, $userId, $this->service, $this->photoService);
+		return new VintageController($this->request, $userId, $this->service, $this->photoService, $this->cellarShareService);
 	}
 
 	public function testIndexByWine(): void {

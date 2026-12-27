@@ -9,9 +9,16 @@
 				>
 					⚙ {{ t('vinarium', 'Regal konfigurieren') }}
 				</NcButton>
+				<NcButton v-if="canManageShares" @click="shareDialogOpen = true">
+					{{ t('vinarium', 'Weinkeller teilen') }}
+				</NcButton>
 				<NcButton variant="primary" @click="newShelfOpen = true">{{ t('vinarium', '+ Neues Regal') }}</NcButton>
 			</div>
 		</header>
+
+		<p v-if="isShared" class="shelf-view__shared">
+			{{ t('vinarium', 'Geteilter Weinkeller — Eigentümer: {owner}', { owner: ownerUserId ?? '' }) }}
+		</p>
 
 		<div class="shelf-layout">
 			<!-- Parkzone als sticky linke Spalte -->
@@ -298,6 +305,7 @@
 			@close="deleteCompartmentConfirmOpen = false"
 			@confirm="performDeleteCompartment"
 		/>
+		<CellarShareDialog :open="shareDialogOpen" @close="shareDialogOpen = false" />
 	</div>
 </template>
 
@@ -311,6 +319,7 @@ import BottleDetailPanel from '@/components/BottleDetailPanel.vue'
 import TastingDialog from '@/components/TastingDialog.vue'
 import BottleEventDialog from '@/components/BottleEventDialog.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
+import CellarShareDialog from '@/components/CellarShareDialog.vue'
 import type { ApiError, BottleListItem, CompartmentWithLevels, Level, Slot } from '@/types/api'
 import type { CellarResponse } from '@/api/cellar'
 import { addCompartment, destroyCompartment, destroyShelf, fetchCellar, fetchSlots, reorderShelves, updateCompartment, updateShelf } from '@/api/cellar'
@@ -334,6 +343,9 @@ const draggedBottleId = ref<number | null>(null)
 // Drops — sonst würde ein Regal-Drag über einem Slot die zuletzt *angeklickte*
 // Flasche verschieben (onDrop fällt auf selectedBottleId zurück).
 const cellarId = ref<number | null>(null)
+const ownerUserId = ref<string | null>(null)
+const isShared = ref(false)
+const canManageShares = ref(false)
 const draggedShelfId = ref<number | null>(null)
 const dropTargetShelfId = ref<number | null>(null)
 const moveButtons = new Map<string, HTMLButtonElement>()
@@ -350,6 +362,7 @@ const parkzoneDragOver = ref(false)
 const errorMsg = ref('')
 
 const newShelfOpen = ref(false)
+const shareDialogOpen = ref(false)
 const renamingShelfId = ref<number | null>(null)
 const renameValue = ref('')
 let renameInputEl: HTMLInputElement | null = null
@@ -852,6 +865,9 @@ async function reload() {
 	try {
 		const data = await fetchCellar()
 		cellarId.value = data.cellar.id
+		ownerUserId.value = data.cellar.ownerUserId
+		isShared.value = data.isShared
+		canManageShares.value = data.canManageShares
 		shelves.value = data.shelves
 		if (activeShelfId.value === null || !shelves.value.find(e => e.shelf.id === activeShelfId.value)) {
 			activeShelfId.value = shelves.value[0]?.shelf.id ?? null
@@ -862,6 +878,9 @@ async function reload() {
 			shelves.value = []
 			activeShelfId.value = null
 			allSlots.value = []
+			ownerUserId.value = null
+			isShared.value = false
+			canManageShares.value = false
 		} else {
 			errorMsg.value = errorMessage(e, t('vinarium', 'Fehler beim Laden'))
 		}
@@ -1020,6 +1039,15 @@ async function loadAllSlots() {
 	display: flex;
 	gap: 8px;
 	flex-wrap: wrap;
+}
+.shelf-view__shared {
+	display: inline-block;
+	margin: 0 0 1rem 0;
+	padding: 0.35rem 0.75rem;
+	border-radius: var(--border-radius, 6px);
+	background: var(--color-background-hover);
+	color: var(--color-text-maxcontrast);
+	font-size: 0.875rem;
 }
 .shelf-view__empty {
 	display: flex;

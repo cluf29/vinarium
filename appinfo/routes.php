@@ -25,6 +25,11 @@ return [
 		['name' => 'cellar#updateCompartment',  'url' => '/api/v1/compartments/{compartmentId}',             'verb' => 'PATCH'],
 		['name' => 'cellar#destroyCompartment', 'url' => '/api/v1/compartments/{compartmentId}',             'verb' => 'DELETE'],
 
+		// Cellar shares (owner-managed write grants)
+		['name' => 'cellarShare#listShares', 'url' => '/api/v1/cellar/shares',             'verb' => 'GET'],
+		['name' => 'cellarShare#addShare',   'url' => '/api/v1/cellar/shares',             'verb' => 'POST'],
+		['name' => 'cellarShare#removeShare', 'url' => '/api/v1/cellar/shares/{userId}',   'verb' => 'DELETE'],
+
 		// Producers
 		['name' => 'producer#index',   'url' => '/api/v1/producers',      'verb' => 'GET'],
 		['name' => 'producer#show',    'url' => '/api/v1/producers/{id}', 'verb' => 'GET'],

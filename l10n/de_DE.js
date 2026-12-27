@@ -368,6 +368,15 @@ OC.L10N.register(
     "Dieses Bildformat kann dein Browser nicht anzeigen (z. B. HEIC vom iPhone). Bitte lade das Foto als JPG oder PNG hoch." : "Dieses Bildformat kann Ihr Browser nicht anzeigen (z. B. HEIC vom iPhone). Bitte laden Sie das Foto als JPG oder PNG hoch.",
     "Neuerungen" : "Neuerungen",
     "Noch keine Neuerungen." : "Noch keine Neuerungen.",
-    "Flaschengröße (ml)" : "Flaschengröße (ml)"
+    "Flaschengröße (ml)" : "Flaschengröße (ml)",
+    "Weinkeller teilen" : "Weinkeller teilen",
+    "Diese Benutzer können Flaschen in deinem Weinkeller hinzufügen, ändern und entfernen." : "Diese Benutzer können Flaschen in Ihrem Weinkeller hinzufügen, ändern und entfernen.",
+    "Wird geladen…" : "Wird geladen…",
+    "Noch keine Freigaben." : "Noch keine Freigaben.",
+    "Nextcloud-Benutzername" : "Nextcloud-Benutzername",
+    "Hinzufügen" : "Hinzufügen",
+    "Freigabe konnte nicht hinzugefügt werden" : "Freigabe konnte nicht hinzugefügt werden",
+    "Freigabe konnte nicht entfernt werden" : "Freigabe konnte nicht entfernt werden",
+    "Geteilter Weinkeller — Eigentümer: {owner}" : "Geteilter Weinkeller — Eigentümer: {owner}"
 },
 "nplurals=2; plural=(n != 1);");

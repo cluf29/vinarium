@@ -12,6 +12,7 @@ namespace OCA\Vinarium\Controller;
 use OCA\Vinarium\AppInfo\Application;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
+use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\PhotoService;
 use OCA\Vinarium\Service\VintageService;
 use OCP\AppFramework\Controller;
@@ -29,6 +30,7 @@ class VintageController extends Controller {
 		private readonly ?string $userId,
 		private readonly VintageService $vintageService,
 		private readonly PhotoService $photoService,
+		private readonly CellarShareService $cellarShareService,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -38,8 +40,9 @@ class VintageController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->vintageService->listByWine($wineId, $this->userId));
+			return new DataResponse($this->vintageService->listByWine($wineId, $ownerId));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
@@ -56,7 +59,8 @@ class VintageController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
-		return new DataResponse($this->vintageService->stockByVintage($this->userId));
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		return new DataResponse($this->vintageService->stockByVintage($ownerId));
 	}
 
 	#[NoAdminRequired]
@@ -64,8 +68,9 @@ class VintageController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->vintageService->get($id, $this->userId));
+			return new DataResponse($this->vintageService->get($id, $ownerId));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
@@ -76,8 +81,9 @@ class VintageController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			$vintage = $this->vintageService->create($this->userId, $wineId, $year, $data);
+			$vintage = $this->vintageService->create($ownerId, $wineId, $year, $data);
 			return new DataResponse($vintage, Http::STATUS_CREATED);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
@@ -91,8 +97,9 @@ class VintageController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->vintageService->update($id, $this->userId, $data));
+			return new DataResponse($this->vintageService->update($id, $ownerId, $data));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (ValidationException $e) {
@@ -105,17 +112,18 @@ class VintageController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
 			// Read the label references before the row goes, then release the files
 			// once nothing points at them — otherwise they linger in the user's
 			// storage with no way left to reach them.
 			$orphanCandidates = [
-				$this->vintageService->getPhotoFileId($id, $this->userId, 'front'),
-				$this->vintageService->getPhotoFileId($id, $this->userId, 'back'),
+				$this->vintageService->getPhotoFileId($id, $ownerId, 'front'),
+				$this->vintageService->getPhotoFileId($id, $ownerId, 'back'),
 			];
-			$this->vintageService->delete($id, $this->userId);
+			$this->vintageService->delete($id, $ownerId);
 			foreach ($orphanCandidates as $fileId) {
-				$this->deleteIfOrphaned($fileId);
+				$this->deleteIfOrphaned($fileId, $ownerId);
 			}
 			return new DataResponse(null, Http::STATUS_NO_CONTENT);
 		} catch (NotFoundException $e) {
@@ -130,6 +138,7 @@ class VintageController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		$file = $this->request->getUploadedFile('photo');
 		if (empty($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
 			return new DataResponse(['error' => 'Keine Datei übermittelt'], Http::STATUS_BAD_REQUEST);
@@ -148,10 +157,10 @@ class VintageController extends Controller {
 			$mimeType = mime_content_type($file['tmp_name']) ?: 'application/octet-stream';
 			// get() first so an unknown or foreign vintage is rejected before a file
 			// is written that nothing would ever reference.
-			$this->vintageService->get($id, $this->userId);
-			$newFileId = $this->photoService->saveVintagePhoto($this->userId, $id, $side, $content, $mimeType);
-			$replaced = $this->vintageService->setPhoto($id, $this->userId, $side, $newFileId);
-			$this->deleteIfOrphaned($replaced);
+			$this->vintageService->get($id, $ownerId);
+			$newFileId = $this->photoService->saveVintagePhoto($ownerId, $id, $side, $content, $mimeType);
+			$replaced = $this->vintageService->setPhoto($id, $ownerId, $side, $newFileId);
+			$this->deleteIfOrphaned($replaced, $ownerId);
 			return new DataResponse(['fileId' => $newFileId, 'side' => $side]);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
@@ -165,8 +174,9 @@ class VintageController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			$this->deleteIfOrphaned($this->vintageService->clearPhoto($id, $this->userId, $side));
+			$this->deleteIfOrphaned($this->vintageService->clearPhoto($id, $ownerId, $side), $ownerId);
 			return new DataResponse(null, Http::STATUS_NO_CONTENT);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
@@ -181,12 +191,13 @@ class VintageController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			$fileId = $this->vintageService->getPhotoFileId($id, $this->userId, $side);
+			$fileId = $this->vintageService->getPhotoFileId($id, $ownerId, $side);
 			if ($fileId === null) {
 				return new DataResponse(['error' => 'Kein Foto vorhanden'], Http::STATUS_NOT_FOUND);
 			}
-			$photo = $this->photoService->serveLabelPhotoByFileId($this->userId, $fileId);
+			$photo = $this->photoService->serveLabelPhotoByFileId($ownerId, $fileId);
 			$response = new DataDisplayResponse($photo['content'], Http::STATUS_OK, ['Content-Type' => $photo['mimeType']]);
 			$response->cacheFor(3600);
 			return $response;
@@ -201,12 +212,12 @@ class VintageController extends Controller {
 	 * Remove a file from storage once the last vintage stopped referencing it.
 	 * A null id means nothing was replaced, so there is nothing to clean up.
 	 */
-	private function deleteIfOrphaned(?int $fileId): void {
-		if ($fileId === null || $this->userId === null) {
+	private function deleteIfOrphaned(?int $fileId, string $ownerId): void {
+		if ($fileId === null) {
 			return;
 		}
-		if ($this->vintageService->countPhotoReferences($fileId, $this->userId) === 0) {
-			$this->photoService->deletePhotoFile($this->userId, $fileId);
+		if ($this->vintageService->countPhotoReferences($fileId, $ownerId) === 0) {
+			$this->photoService->deletePhotoFile($ownerId, $fileId);
 		}
 	}
 }

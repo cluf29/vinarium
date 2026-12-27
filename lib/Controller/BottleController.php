@@ -14,6 +14,7 @@ use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\SlotOccupiedException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Service\BottleService;
+use OCA\Vinarium\Service\CellarShareService;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -26,6 +27,7 @@ class BottleController extends Controller {
 		IRequest $request,
 		private readonly ?string $userId,
 		private readonly BottleService $bottleService,
+		private readonly CellarShareService $cellarShareService,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -35,6 +37,7 @@ class BottleController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		$filter = array_filter([
 			'status' => $status,
 			'color' => $color,
@@ -43,7 +46,7 @@ class BottleController extends Controller {
 			'drinkUntilYearBefore' => $drinkUntilYearBefore,
 			'sweetness' => $sweetness,
 		], static fn ($v): bool => $v !== null && $v !== '');
-		return new DataResponse($this->bottleService->getFilteredBottles($this->userId, $filter));
+		return new DataResponse($this->bottleService->getFilteredBottles($ownerId, $filter));
 	}
 
 	#[NoAdminRequired]
@@ -51,7 +54,8 @@ class BottleController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
-		return new DataResponse($this->bottleService->getParkedBottles($this->userId));
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		return new DataResponse($this->bottleService->getParkedBottles($ownerId));
 	}
 
 	#[NoAdminRequired]
@@ -59,8 +63,9 @@ class BottleController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->bottleService->get($id, $this->userId));
+			return new DataResponse($this->bottleService->get($id, $ownerId));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
@@ -71,8 +76,9 @@ class BottleController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->bottleService->getDetails($id, $this->userId));
+			return new DataResponse($this->bottleService->getDetails($id, $ownerId));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
@@ -83,8 +89,9 @@ class BottleController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->bottleService->moveBottle($id, $slotId, $this->userId));
+			return new DataResponse($this->bottleService->moveBottle($id, $slotId, $ownerId));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (SlotOccupiedException $e) {
@@ -97,8 +104,9 @@ class BottleController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			$result = $this->bottleService->swapBottles($id, $targetBottleId, $this->userId);
+			$result = $this->bottleService->swapBottles($id, $targetBottleId, $ownerId);
 			return new DataResponse($result);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
@@ -110,8 +118,9 @@ class BottleController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
-			return new DataResponse($this->bottleService->restoreBottle($id, $this->userId));
+			return new DataResponse($this->bottleService->restoreBottle($id, $ownerId));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
@@ -122,6 +131,7 @@ class BottleController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		$recipient = trim((string)($this->request->getParam('recipient') ?? ''));
 		if ($recipient === '') {
 			return new DataResponse(['error' => 'Recipient is required'], Http::STATUS_BAD_REQUEST);
@@ -130,7 +140,7 @@ class BottleController extends Controller {
 		$occasion = $this->request->getParam('occasion');
 		try {
 			return new DataResponse($this->bottleService->giftBottle(
-				$id, $this->userId, $recipient,
+				$id, $ownerId, $recipient,
 				is_string($date) ? $date : null,
 				is_string($occasion) ? $occasion : null,
 			));
@@ -146,11 +156,12 @@ class BottleController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		$date = $this->request->getParam('date');
 		$reason = $this->request->getParam('reason');
 		try {
 			return new DataResponse($this->bottleService->loseBottle(
-				$id, $this->userId,
+				$id, $ownerId,
 				is_string($date) ? $date : null,
 				is_string($reason) ? $reason : null,
 			));
@@ -166,7 +177,8 @@ class BottleController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
-		return new DataResponse($this->bottleService->getGiftRecipients($this->userId));
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		return new DataResponse($this->bottleService->getGiftRecipients($ownerId));
 	}
 
 	#[NoAdminRequired]
@@ -174,10 +186,11 @@ class BottleController extends Controller {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
 			// No photo cleanup here since #190: the label belongs to the vintage and
 			// outlives the individual bottle. It is released when the vintage goes.
-			$this->bottleService->delete($id, $this->userId);
+			$this->bottleService->delete($id, $ownerId);
 			return new DataResponse(null, Http::STATUS_NO_CONTENT);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);

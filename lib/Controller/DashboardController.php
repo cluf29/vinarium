@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Vinarium\Controller;
 
 use OCA\Vinarium\AppInfo\Application;
+use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\DashboardService;
 use OCA\Vinarium\Service\ExportService;
 use OCA\Vinarium\Service\UserClock;
@@ -30,6 +31,7 @@ class DashboardController extends Controller {
 		private readonly DashboardService $dashboardService,
 		private readonly ExportService $exportService,
 		private readonly UserClock $clock,
+		private readonly CellarShareService $cellarShareService,
 	) {
 		parent::__construct(Application::APP_ID, $request);
 	}
@@ -39,7 +41,8 @@ class DashboardController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
-		return new DataResponse($this->dashboardService->getStats($this->userId));
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		return new DataResponse($this->dashboardService->getStats($ownerId));
 	}
 
 	#[NoAdminRequired]
@@ -48,10 +51,11 @@ class DashboardController extends Controller {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
-		$csv = $this->exportService->exportCsv($this->userId);
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		$csv = $this->exportService->exportCsv($ownerId);
 		return new DataDownloadResponse(
 			$csv,
-			'vinarium-export-' . $this->clock->now($this->userId)->format('Y-m-d') . '.csv',
+			'vinarium-export-' . $this->clock->now($ownerId)->format('Y-m-d') . '.csv',
 			'text/csv; charset=utf-8',
 		);
 	}

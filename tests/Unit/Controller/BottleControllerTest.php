@@ -14,6 +14,7 @@ use OCA\Vinarium\Db\Bottle;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\SlotOccupiedException;
 use OCA\Vinarium\Service\BottleService;
+use OCA\Vinarium\Service\CellarShareService;
 use OCP\AppFramework\Http;
 use OCP\IRequest;
 use PHPUnit\Framework\MockObject\MockObject;
@@ -21,15 +22,18 @@ use PHPUnit\Framework\TestCase;
 
 class BottleControllerTest extends TestCase {
 	private BottleService&MockObject $service;
+	private CellarShareService&MockObject $cellarShareService;
 	private IRequest&MockObject $request;
 
 	protected function setUp(): void {
 		$this->service = $this->createMock(BottleService::class);
+		$this->cellarShareService = $this->createMock(CellarShareService::class);
+		$this->cellarShareService->method('resolveDataOwner')->willReturnArgument(0);
 		$this->request = $this->createMock(IRequest::class);
 	}
 
 	private function controller(?string $userId = 'alice'): BottleController {
-		return new BottleController($this->request, $userId, $this->service);
+		return new BottleController($this->request, $userId, $this->service, $this->cellarShareService);
 	}
 
 	public function testIndexWithoutFilter(): void {
