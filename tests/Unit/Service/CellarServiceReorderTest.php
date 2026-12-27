@@ -17,7 +17,7 @@ use OCA\Vinarium\Db\LevelMapper;
 use OCA\Vinarium\Db\Shelf;
 use OCA\Vinarium\Db\ShelfMapper;
 use OCA\Vinarium\Db\SlotMapper;
-use OCA\Vinarium\Exception\PermissionDeniedException;
+use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Service\CellarService;
 use OCP\IDBConnection;
@@ -110,7 +110,7 @@ class CellarServiceReorderTest extends TestCase {
 	public function testRejectsAForeignCellar(): void {
 		$this->givenCellarOwnedBy('bob');
 
-		$this->expectException(PermissionDeniedException::class);
+		$this->expectException(NotFoundException::class);
 		$this->service->reorderShelves(1, 'alice', [7]);
 	}
 

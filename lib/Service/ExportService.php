@@ -91,9 +91,13 @@ class ExportService {
 		if ($value === null || $value === '') {
 			return '';
 		}
-		// Quote if contains delimiter, quotes, newlines, or starts with a formula-injection char (=+-@\t\r)
-		if (str_contains($value, ';') || str_contains($value, '"') || str_contains($value, "\n")
-			|| preg_match('/^[=+\-@\t\r]/', $value)) {
+		// Prefix cells starting with a formula char (=+-@\t\r) with an apostrophe
+		// so spreadsheet programs treat them as text rather than evaluating them.
+		if (preg_match('/^[=+\-@\t\r]/', $value)) {
+			$value = "'" . $value;
+		}
+		// Quote if contains delimiter, quotes, or newlines.
+		if (str_contains($value, ';') || str_contains($value, '"') || str_contains($value, "\n")) {
 			return '"' . str_replace('"', '""', $value) . '"';
 		}
 		return $value;

@@ -55,7 +55,7 @@ class PurchaseWizardService {
 
 	/** @param array<string, mixed> $section */
 	private function resolveProducer(string $userId, array $section): int {
-		$id = $this->existingId($section);
+		$id = $this->existingId($section, $userId, $this->producerService->get(...));
 		if ($id !== null) {
 			return $id;
 		}
@@ -75,7 +75,7 @@ class PurchaseWizardService {
 
 	/** @param array<string, mixed> $section */
 	private function resolveWine(string $userId, int $producerId, array $section): int {
-		$id = $this->existingId($section);
+		$id = $this->existingId($section, $userId, $this->wineService->get(...));
 		if ($id !== null) {
 			return $id;
 		}
@@ -93,7 +93,7 @@ class PurchaseWizardService {
 
 	/** @param array<string, mixed> $section */
 	private function resolveVintage(string $userId, int $wineId, array $section): int {
-		$id = $this->existingId($section);
+		$id = $this->existingId($section, $userId, $this->vintageService->get(...));
 		if ($id !== null) {
 			return $id;
 		}
@@ -119,10 +119,19 @@ class PurchaseWizardService {
 		return is_array($payload[$key] ?? null) ? $payload[$key] : [];
 	}
 
-	/** @param array<string, mixed> $section */
-	private function existingId(array $section): ?int {
+	/**
+	 * @param array<string, mixed> $section
+	 * @param callable(int, string): mixed $assertOwned loads the record through its
+	 *        service scoped to the owner, throwing NotFoundException when it is not theirs
+	 */
+	private function existingId(array $section, string $userId, callable $assertOwned): ?int {
 		$id = $section['id'] ?? null;
-		return is_numeric($id) && (int)$id > 0 ? (int)$id : null;
+		if (!is_numeric($id) || (int)$id <= 0) {
+			return null;
+		}
+		$id = (int)$id;
+		$assertOwned($id, $userId);
+		return $id;
 	}
 
 	/**

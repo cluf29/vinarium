@@ -31,6 +31,7 @@ class ActivityService {
 	public const TYPES = ['purchase', 'tasting', 'gifted', 'lost'];
 
 	private const MAX_LIMIT = 200;
+	private const MAX_OFFSET = 10000;
 
 	public function __construct(
 		private readonly IDBConnection $db,
@@ -54,6 +55,12 @@ class ActivityService {
 
 		$limit = max(1, min(self::MAX_LIMIT, (int)($filter['limit'] ?? 100)));
 		$offset = max(0, (int)($filter['offset'] ?? 0));
+		if ($offset > self::MAX_OFFSET) {
+			throw new ValidationException(sprintf(
+				'offset must be between 0 and %d',
+				self::MAX_OFFSET,
+			));
+		}
 		$from = $this->normalizeDate($filter['from'] ?? null, 'from');
 		$to = $this->normalizeDate($filter['to'] ?? null, 'to');
 

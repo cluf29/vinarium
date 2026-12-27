@@ -35,6 +35,12 @@ class ProducerService {
 	}
 
 	public function create(string $userId, string $name, ?string $country = null, ?string $region = null, ?string $website = null, ?string $notes = null): Producer {
+		FieldLimits::assertLength($name, 'name', FieldLimits::NAME);
+		FieldLimits::assertLength($country, 'country', 100);
+		FieldLimits::assertLength($region, 'region', FieldLimits::NAME);
+		FieldLimits::assertOptionalUrl($website, 'website');
+		FieldLimits::assertLength($notes, 'notes', FieldLimits::TEXT);
+
 		$producer = new Producer();
 		$producer->setOwnerUserId($userId);
 		$producer->setName($name);
@@ -48,19 +54,29 @@ class ProducerService {
 	public function update(int $id, string $userId, array $data): Producer {
 		$producer = $this->get($id, $userId);
 		if (array_key_exists('name', $data)) {
-			$producer->setName((string)$data['name']);
+			$name = (string)$data['name'];
+			FieldLimits::assertLength($name, 'name', FieldLimits::NAME);
+			$producer->setName($name);
 		}
 		if (array_key_exists('country', $data)) {
-			$producer->setCountry($data['country'] !== null ? (string)$data['country'] : null);
+			$country = $data['country'] !== null ? (string)$data['country'] : null;
+			FieldLimits::assertLength($country, 'country', 100);
+			$producer->setCountry($country);
 		}
 		if (array_key_exists('region', $data)) {
-			$producer->setRegion($data['region'] !== null ? (string)$data['region'] : null);
+			$region = $data['region'] !== null ? (string)$data['region'] : null;
+			FieldLimits::assertLength($region, 'region', FieldLimits::NAME);
+			$producer->setRegion($region);
 		}
 		if (array_key_exists('website', $data)) {
-			$producer->setWebsite($data['website'] !== null ? (string)$data['website'] : null);
+			$website = $data['website'] !== null ? (string)$data['website'] : null;
+			FieldLimits::assertOptionalUrl($website, 'website');
+			$producer->setWebsite($website);
 		}
 		if (array_key_exists('notes', $data)) {
-			$producer->setNotes($data['notes'] !== null ? (string)$data['notes'] : null);
+			$notes = $data['notes'] !== null ? (string)$data['notes'] : null;
+			FieldLimits::assertLength($notes, 'notes', FieldLimits::TEXT);
+			$producer->setNotes($notes);
 		}
 		return $this->producerMapper->update($producer);
 	}

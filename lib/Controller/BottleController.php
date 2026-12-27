@@ -11,7 +11,6 @@ namespace OCA\Vinarium\Controller;
 
 use OCA\Vinarium\AppInfo\Application;
 use OCA\Vinarium\Exception\NotFoundException;
-use OCA\Vinarium\Exception\PermissionDeniedException;
 use OCA\Vinarium\Exception\SlotOccupiedException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Service\BottleService;
@@ -88,8 +87,6 @@ class BottleController extends Controller {
 			return new DataResponse($this->bottleService->moveBottle($id, $slotId, $this->userId));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (PermissionDeniedException $e) {
-			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (SlotOccupiedException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_CONFLICT);
 		}
@@ -105,8 +102,6 @@ class BottleController extends Controller {
 			return new DataResponse($result);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (PermissionDeniedException $e) {
-			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		}
 	}
 
@@ -141,8 +136,6 @@ class BottleController extends Controller {
 			));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (PermissionDeniedException $e) {
-			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (ValidationException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
@@ -163,8 +156,6 @@ class BottleController extends Controller {
 			));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (PermissionDeniedException $e) {
-			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (ValidationException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}

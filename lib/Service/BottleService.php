@@ -18,7 +18,6 @@ use OCA\Vinarium\Db\Purchase;
 use OCA\Vinarium\Db\ShelfMapper;
 use OCA\Vinarium\Db\SlotMapper;
 use OCA\Vinarium\Exception\NotFoundException;
-use OCA\Vinarium\Exception\PermissionDeniedException;
 use OCA\Vinarium\Exception\SlotOccupiedException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -107,22 +106,27 @@ class BottleService {
 	public function giftBottle(int $id, string $userId, string $recipient, ?string $date, ?string $occasion): Bottle {
 		$bottle = $this->get($id, $userId);
 		$this->assertInStorage($bottle);
+		FieldLimits::assertLength($recipient, 'recipient', FieldLimits::NAME);
+		$note = $occasion !== null && $occasion !== '' ? $occasion : null;
+		FieldLimits::assertLength($note, 'occasion', FieldLimits::TEXT);
 		$bottle->setStatus(Bottle::STATUS_GIFTED);
 		$bottle->setSlotId(null);
 		$bottle->setEventRecipient($recipient);
 		$bottle->setEventDate($this->parseDate($date, $userId));
-		$bottle->setEventNote($occasion !== null && $occasion !== '' ? $occasion : null);
+		$bottle->setEventNote($note);
 		return $this->bottleMapper->update($bottle);
 	}
 
 	public function loseBottle(int $id, string $userId, ?string $date, ?string $reason): Bottle {
 		$bottle = $this->get($id, $userId);
 		$this->assertInStorage($bottle);
+		$note = $reason !== null && $reason !== '' ? $reason : null;
+		FieldLimits::assertLength($note, 'reason', FieldLimits::TEXT);
 		$bottle->setStatus(Bottle::STATUS_LOST);
 		$bottle->setSlotId(null);
 		$bottle->setEventRecipient(null);
 		$bottle->setEventDate($this->parseDate($date, $userId));
-		$bottle->setEventNote($reason !== null && $reason !== '' ? $reason : null);
+		$bottle->setEventNote($note);
 		return $this->bottleMapper->update($bottle);
 	}
 
@@ -257,7 +261,7 @@ class BottleService {
 			throw new NotFoundException('Slot hierarchy incomplete', 0, $e);
 		}
 		if ($cellar->getOwnerUserId() !== $userId) {
-			throw new PermissionDeniedException('Slot not owned by user');
+			throw new NotFoundException('Slot not found');
 		}
 	}
 

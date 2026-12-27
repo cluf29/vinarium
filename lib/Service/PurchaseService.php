@@ -19,6 +19,7 @@ use OCP\AppFramework\Db\DoesNotExistException;
 class PurchaseService {
 
 	public const ALLOWED_BOTTLE_SIZES_ML = [375, 500, 750, 1000, 1500, 3000];
+	public const MAX_QUANTITY = 500;
 
 	public function __construct(
 		private readonly PurchaseMapper $purchaseMapper,
@@ -107,8 +108,8 @@ class PurchaseService {
 	private function validate(array $data, bool $partial = false): void {
 		if (!$partial || array_key_exists('quantity', $data)) {
 			$qty = (int)($data['quantity'] ?? 0);
-			if ($qty < 1) {
-				throw new ValidationException('quantity must be >= 1');
+			if ($qty < 1 || $qty > self::MAX_QUANTITY) {
+				throw new ValidationException('quantity must be between 1 and ' . self::MAX_QUANTITY);
 			}
 		}
 		if (!$partial || array_key_exists('bottleSizeMl', $data)) {
@@ -119,6 +120,18 @@ class PurchaseService {
 					implode(', ', self::ALLOWED_BOTTLE_SIZES_ML),
 				));
 			}
+		}
+		if (!$partial || array_key_exists('currency', $data)) {
+			$currency = isset($data['currency']) ? (string)$data['currency'] : null;
+			FieldLimits::assertLength($currency, 'currency', 3);
+		}
+		if (!$partial || array_key_exists('vendor', $data)) {
+			$vendor = isset($data['vendor']) ? (string)$data['vendor'] : null;
+			FieldLimits::assertLength($vendor, 'vendor', FieldLimits::NAME);
+		}
+		if (!$partial || array_key_exists('notes', $data)) {
+			$notes = isset($data['notes']) ? (string)$data['notes'] : null;
+			FieldLimits::assertLength($notes, 'notes', FieldLimits::TEXT);
 		}
 	}
 

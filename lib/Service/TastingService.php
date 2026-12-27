@@ -67,9 +67,15 @@ class TastingService {
 			}
 			$tasting->setRating($rating);
 		}
-		$tasting->setNotes($data['notes'] ?? null);
-		$tasting->setOccasion($data['occasion'] ?? null);
-		$tasting->setCompanions($data['companions'] ?? null);
+		$notes = $data['notes'] ?? null;
+		$occasion = $data['occasion'] ?? null;
+		$companions = $data['companions'] ?? null;
+		FieldLimits::assertLength($notes !== null ? (string)$notes : null, 'notes', FieldLimits::TEXT);
+		FieldLimits::assertLength($occasion !== null ? (string)$occasion : null, 'occasion', FieldLimits::NAME);
+		FieldLimits::assertLength($companions !== null ? (string)$companions : null, 'companions', 500);
+		$tasting->setNotes($notes);
+		$tasting->setOccasion($occasion);
+		$tasting->setCompanions($companions);
 		if (array_key_exists('wouldRebuy', $data)) {
 			$tasting->setWouldRebuy($data['wouldRebuy'] === null ? null : (bool)$data['wouldRebuy']);
 		}
@@ -190,12 +196,15 @@ class TastingService {
 			}
 		}
 		if (array_key_exists('notes', $data)) {
+			FieldLimits::assertLength($data['notes'] !== null ? (string)$data['notes'] : null, 'notes', FieldLimits::TEXT);
 			$tasting->setNotes($data['notes']);
 		}
 		if (array_key_exists('occasion', $data)) {
+			FieldLimits::assertLength($data['occasion'] !== null ? (string)$data['occasion'] : null, 'occasion', FieldLimits::NAME);
 			$tasting->setOccasion($data['occasion']);
 		}
 		if (array_key_exists('companions', $data)) {
+			FieldLimits::assertLength($data['companions'] !== null ? (string)$data['companions'] : null, 'companions', 500);
 			$tasting->setCompanions($data['companions']);
 		}
 		if (array_key_exists('wouldRebuy', $data)) {

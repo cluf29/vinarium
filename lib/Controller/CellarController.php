@@ -12,7 +12,6 @@ namespace OCA\Vinarium\Controller;
 use OCA\Vinarium\AppInfo\Application;
 use OCA\Vinarium\Db\SlotMapper;
 use OCA\Vinarium\Exception\NotFoundException;
-use OCA\Vinarium\Exception\PermissionDeniedException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Service\CellarService;
 use OCP\AppFramework\Controller;
@@ -100,8 +99,8 @@ class CellarController extends Controller {
 			return new DataResponse($shelf);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (PermissionDeniedException $e) {
-			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+		} catch (ValidationException $e) {
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 	}
 
@@ -128,8 +127,6 @@ class CellarController extends Controller {
 			return new DataResponse($shelves);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (PermissionDeniedException $e) {
-			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (ValidationException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
@@ -146,8 +143,6 @@ class CellarController extends Controller {
 			return new DataResponse(['movedToParkzone' => $moved]);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (PermissionDeniedException $e) {
-			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		}
 	}
 
@@ -163,6 +158,9 @@ class CellarController extends Controller {
 		if (!is_array($levelsConfig) || $levelsConfig === []) {
 			return new DataResponse(['error' => 'levelsConfig is required'], Http::STATUS_BAD_REQUEST);
 		}
+		if ($label !== null && strlen($label) > 255) {
+			return new DataResponse(['error' => 'Label too long (max 255 characters)'], Http::STATUS_BAD_REQUEST);
+		}
 
 		try {
 			$comp = $this->cellarService->addCompartmentToShelf(
@@ -176,8 +174,6 @@ class CellarController extends Controller {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (PermissionDeniedException $e) {
-			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		}
 	}
 
@@ -191,13 +187,16 @@ class CellarController extends Controller {
 		if ($label === '') {
 			return new DataResponse(['error' => 'Label is required'], Http::STATUS_BAD_REQUEST);
 		}
+		if (strlen($label) > 255) {
+			return new DataResponse(['error' => 'Label too long (max 255 characters)'], Http::STATUS_BAD_REQUEST);
+		}
 		try {
 			$comp = $this->cellarService->updateCompartmentLabel($compartmentId, $this->userId, $label);
 			return new DataResponse($comp);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (PermissionDeniedException $e) {
-			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
+		} catch (ValidationException $e) {
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
 	}
 
@@ -212,8 +211,6 @@ class CellarController extends Controller {
 			return new DataResponse(['movedToParkzone' => $moved]);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (PermissionDeniedException $e) {
-			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		}
 	}
 
@@ -254,8 +251,6 @@ class CellarController extends Controller {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (PermissionDeniedException $e) {
-			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		}
 	}
 

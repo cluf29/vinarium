@@ -21,7 +21,7 @@ use OCA\Vinarium\Db\SlotMapper;
 use OCA\Vinarium\Db\VintageMapper;
 use OCA\Vinarium\Db\Wine;
 use OCA\Vinarium\Db\WineMapper;
-use OCA\Vinarium\Exception\PermissionDeniedException;
+use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\SlotOccupiedException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Service\BottleService;
@@ -116,7 +116,7 @@ class BottleServiceTest extends IntegrationTestCase {
 
 		$intruderSlotId = $this->seedSlotForUser($this->uniqueId('owner2'));
 
-		$this->expectException(PermissionDeniedException::class);
+		$this->expectException(NotFoundException::class);
 		$this->service->moveBottle($bottle->getId(), $intruderSlotId, $userId);
 	}
 

@@ -38,6 +38,22 @@ class WineService {
 	public function create(string $userId, int $producerId, string $name, string $color, array $data = []): Wine {
 		$this->producerService->get($producerId, $userId);
 		$this->assertValidColor($color);
+		FieldLimits::assertLength($name, 'name', FieldLimits::NAME);
+		FieldLimits::assertLength(
+			isset($data['appellation']) ? (string)$data['appellation'] : null,
+			'appellation',
+			FieldLimits::NAME,
+		);
+		FieldLimits::assertLength(
+			isset($data['notes']) ? (string)$data['notes'] : null,
+			'notes',
+			FieldLimits::TEXT,
+		);
+		FieldLimits::assertLength(
+			isset($data['barcode']) ? (string)$data['barcode'] : null,
+			'barcode',
+			32,
+		);
 
 		$wine = new Wine();
 		$wine->setProducerId($producerId);
@@ -57,7 +73,9 @@ class WineService {
 			$fields = $data['data'] + $fields;
 		}
 		if (array_key_exists('name', $fields)) {
-			$wine->setName((string)$fields['name']);
+			$name = (string)$fields['name'];
+			FieldLimits::assertLength($name, 'name', FieldLimits::NAME);
+			$wine->setName($name);
 		}
 		if (array_key_exists('color', $fields)) {
 			$color = (string)$fields['color'];
@@ -65,13 +83,19 @@ class WineService {
 			$wine->setColor($color);
 		}
 		if (array_key_exists('appellation', $fields)) {
-			$wine->setAppellation($fields['appellation'] !== null ? (string)$fields['appellation'] : null);
+			$appellation = $fields['appellation'] !== null ? (string)$fields['appellation'] : null;
+			FieldLimits::assertLength($appellation, 'appellation', FieldLimits::NAME);
+			$wine->setAppellation($appellation);
 		}
 		if (array_key_exists('notes', $fields)) {
-			$wine->setNotes($fields['notes'] !== null ? (string)$fields['notes'] : null);
+			$notes = $fields['notes'] !== null ? (string)$fields['notes'] : null;
+			FieldLimits::assertLength($notes, 'notes', FieldLimits::TEXT);
+			$wine->setNotes($notes);
 		}
 		if (array_key_exists('barcode', $fields)) {
-			$wine->setBarcode($fields['barcode'] !== null ? (string)$fields['barcode'] : null);
+			$barcode = $fields['barcode'] !== null ? (string)$fields['barcode'] : null;
+			FieldLimits::assertLength($barcode, 'barcode', 32);
+			$wine->setBarcode($barcode);
 		}
 		return $this->wineMapper->update($wine);
 	}

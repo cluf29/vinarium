@@ -110,6 +110,40 @@ class TastingServiceTest extends TestCase {
 		$this->assertSame($tasting, $result);
 	}
 
+	/** @return array<string, array{string, int}> */
+	public static function freeTextFieldProvider(): array {
+		return [
+			'notes' => ['notes', 10001],
+			'occasion' => ['occasion', 256],
+			'companions' => ['companions', 501],
+		];
+	}
+
+	/** @dataProvider freeTextFieldProvider */
+	public function testCreateRejectsOverlongFreeText(string $field, int $length): void {
+		$this->bottleService->expects($this->once())->method('get')->with(42, 'alice');
+		$this->tastingMapper->expects($this->never())->method('insert');
+
+		$this->expectException(ValidationException::class);
+		$this->service->create('alice', 42, [
+			'tastedAt' => '2026-05-18',
+			$field => str_repeat('x', $length),
+		]);
+	}
+
+	public function testUpdateRejectsOverlongFreeText(): void {
+		$existing = new Tasting();
+		$existing->setId(7);
+		$existing->setBottleId(42);
+		$existing->setTastedAt(new \DateTime('2026-05-18'));
+		$this->tastingMapper->expects($this->once())->method('find')->with(7)->willReturn($existing);
+		$this->bottleService->expects($this->once())->method('get')->with(42, 'alice');
+		$this->tastingMapper->expects($this->never())->method('update');
+
+		$this->expectException(ValidationException::class);
+		$this->service->update(7, 'alice', ['notes' => str_repeat('x', 10001)]);
+	}
+
 	public function testUpdateRejectsFutureDate(): void {
 		$existing = new Tasting();
 		$existing->setId(7);

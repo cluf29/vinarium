@@ -12,7 +12,6 @@ namespace OCA\Vinarium\Tests\Unit\Controller;
 use OCA\Vinarium\Controller\BottleController;
 use OCA\Vinarium\Db\Bottle;
 use OCA\Vinarium\Exception\NotFoundException;
-use OCA\Vinarium\Exception\PermissionDeniedException;
 use OCA\Vinarium\Exception\SlotOccupiedException;
 use OCA\Vinarium\Service\BottleService;
 use OCP\AppFramework\Http;
@@ -67,10 +66,10 @@ class BottleControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_CONFLICT, $response->getStatus());
 	}
 
-	public function testMoveForeignSlotReturns403(): void {
-		$this->service->method('moveBottle')->willThrowException(new PermissionDeniedException('nope'));
+	public function testMoveForeignSlotReturns404(): void {
+		$this->service->method('moveBottle')->willThrowException(new NotFoundException('nope'));
 		$response = $this->controller()->move(1, 99);
-		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}
 
 	public function testShowNotFound(): void {

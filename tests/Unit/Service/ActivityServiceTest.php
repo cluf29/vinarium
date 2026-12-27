@@ -46,6 +46,11 @@ class ActivityServiceTest extends TestCase {
 		$this->service->stream('alice', ['to' => 'gestern']);
 	}
 
+	public function testRejectsAnOffsetAboveTheUpperBound(): void {
+		$this->expectException(ValidationException::class);
+		$this->service->stream('alice', ['offset' => 10001]);
+	}
+
 	/** @param list<array{date: string, label: string}> $events */
 	private function sortLabels(array $events): array {
 		$m = new \ReflectionMethod(ActivityService::class, 'compareByDateDesc');

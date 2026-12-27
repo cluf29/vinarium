@@ -30,7 +30,6 @@ use OCA\Vinarium\Db\VintageMapper;
 use OCA\Vinarium\Db\Wine;
 use OCA\Vinarium\Db\WineMapper;
 use OCA\Vinarium\Exception\NotFoundException;
-use OCA\Vinarium\Exception\PermissionDeniedException;
 use OCA\Vinarium\Service\CellarService;
 use OCA\Vinarium\Tests\Integration\IntegrationTestCase;
 
@@ -150,7 +149,7 @@ class CellarServiceTest extends IntegrationTestCase {
 		$active = $this->service->getActiveCellar($userId);
 		$comp = $active['shelves'][0]['compartments'][0]['compartment'];
 
-		$this->expectException(PermissionDeniedException::class);
+		$this->expectException(NotFoundException::class);
 		$this->service->reconfigureCompartment($comp->getId(), [
 			['columnsFront' => 6, 'columnsBack' => 7],
 		], $this->uniqueId('intruder'));
@@ -184,7 +183,7 @@ class CellarServiceTest extends IntegrationTestCase {
 		$active = $this->service->getActiveCellar($userId);
 		$shelfId = $active['shelves'][0]['shelf']->getId();
 
-		$this->expectException(PermissionDeniedException::class);
+		$this->expectException(NotFoundException::class);
 		$this->service->addCompartmentToShelf($shelfId, $this->uniqueId('intruder'), [
 			['columnsFront' => 4, 'columnsBack' => null],
 		]);
@@ -223,7 +222,7 @@ class CellarServiceTest extends IntegrationTestCase {
 		$active = $this->service->getActiveCellar($userId);
 		$comp = $active['shelves'][0]['compartments'][0]['compartment'];
 
-		$this->expectException(PermissionDeniedException::class);
+		$this->expectException(NotFoundException::class);
 		$this->service->destroyCompartment($comp->getId(), $this->uniqueId('intruder'));
 	}
 
@@ -245,7 +244,7 @@ class CellarServiceTest extends IntegrationTestCase {
 		$active = $this->service->getActiveCellar($userId);
 		$shelfId = $active['shelves'][0]['shelf']->getId();
 
-		$this->expectException(PermissionDeniedException::class);
+		$this->expectException(NotFoundException::class);
 		$this->service->updateShelf($shelfId, $this->uniqueId('intruder'), 'Hacked');
 	}
 
@@ -272,7 +271,7 @@ class CellarServiceTest extends IntegrationTestCase {
 		$active = $this->service->getActiveCellar($userId);
 		$compId = $active['shelves'][0]['compartments'][0]['compartment']->getId();
 
-		$this->expectException(PermissionDeniedException::class);
+		$this->expectException(NotFoundException::class);
 		$this->service->updateCompartmentLabel($compId, $this->uniqueId('intruder'), 'Hacked');
 	}
 

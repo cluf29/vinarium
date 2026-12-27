@@ -143,6 +143,9 @@ class TastingController extends Controller {
 		if ($file['error'] !== UPLOAD_ERR_OK) {
 			return new DataResponse(['error' => 'Upload-Fehler'], Http::STATUS_BAD_REQUEST);
 		}
+		if (($file['size'] ?? 0) > 10 * 1024 * 1024) {
+			return new DataResponse(['error' => 'Datei zu groß. Maximum: 10 MB.'], Http::STATUS_BAD_REQUEST);
+		}
 		if (!is_uploaded_file($file['tmp_name'])) {
 			return new DataResponse(['error' => 'Ungültiger Upload'], Http::STATUS_BAD_REQUEST);
 		}

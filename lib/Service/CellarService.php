@@ -22,7 +22,6 @@ use OCA\Vinarium\Db\Slot;
 use OCA\Vinarium\Db\SlotMapper;
 use OCA\Vinarium\Db\BottleMapper;
 use OCA\Vinarium\Exception\NotFoundException;
-use OCA\Vinarium\Exception\PermissionDeniedException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
@@ -34,6 +33,11 @@ class CellarService {
 	public const DEFAULT_LEVELS = 3;
 	public const DEFAULT_COLUMNS_FRONT = 6;
 	public const DEFAULT_COLUMNS_BACK = 7;
+	public const MAX_COMPARTMENTS = 20;
+	public const MAX_LEVELS = 10;
+	public const MAX_COLUMNS = 30;
+	public const MAX_SLOTS_PER_COMPARTMENT = 400;
+	public const MAX_SLOTS_PER_SHELF_CALL = 2000;
 
 	public function __construct(
 		private readonly CellarMapper $cellarMapper,
@@ -48,6 +52,11 @@ class CellarService {
 
 	/** Creates a first cellar with one default shelf for a new user. */
 	public function createDefaultCellar(string $userId): Cellar {
+		$existing = $this->cellarMapper->findByOwner($userId);
+		if ($existing !== []) {
+			return $existing[0];
+		}
+
 		$this->db->beginTransaction();
 		try {
 			$cellar = new Cellar();
@@ -85,12 +94,17 @@ class CellarService {
 		int $compartmentCount,
 		array $levelsConfig,
 	): Shelf {
-		if ($compartmentCount < 1 || $compartmentCount > 20) {
-			throw new \InvalidArgumentException('compartmentCount must be 1–20');
+		if ($compartmentCount < 1 || $compartmentCount > self::MAX_COMPARTMENTS) {
+			throw new \InvalidArgumentException('compartmentCount must be 1–' . self::MAX_COMPARTMENTS);
 		}
-		if ($levelsConfig === []) {
-			throw new \InvalidArgumentException('levelsConfig must not be empty');
+		$levels = $this->normalizeLevelsConfig($levelsConfig);
+		$slotsPerCompartment = $this->countSlots($levels);
+		if ($compartmentCount * $slotsPerCompartment > self::MAX_SLOTS_PER_SHELF_CALL) {
+			throw new \InvalidArgumentException(
+				'A shelf call may insert at most ' . self::MAX_SLOTS_PER_SHELF_CALL . ' slots'
+			);
 		}
+		FieldLimits::assertLength($name, 'name', FieldLimits::NAME);
 
 		$this->db->beginTransaction();
 		try {
@@ -112,12 +126,8 @@ class CellarService {
 				$comp->setSortOrder($c);
 				$comp = $this->compartmentMapper->insert($comp);
 
-				foreach ($levelsConfig as $idx => $levelDef) {
-					$front = max(0, (int)($levelDef['columnsFront'] ?? 0));
-					$back = isset($levelDef['columnsBack']) && $levelDef['columnsBack'] !== null
-						? max(0, (int)$levelDef['columnsBack'])
-						: null;
-					$this->insertLevelWithSlots($comp->getId(), $idx, $front, $back);
+				foreach ($levels as $idx => $level) {
+					$this->insertLevelWithSlots($comp->getId(), $idx, $level['front'], $level['back']);
 				}
 			}
 
@@ -138,8 +148,9 @@ class CellarService {
 		}
 		$cellar = $this->cellarMapper->find($shelf->getCellarId());
 		if ($cellar->getOwnerUserId() !== $userId) {
-			throw new PermissionDeniedException('Shelf not owned by user');
+			throw new NotFoundException('Shelf not found');
 		}
+		FieldLimits::assertLength($name, 'name', FieldLimits::NAME);
 		$shelf->setName($name);
 		return $this->shelfMapper->update($shelf);
 	}
@@ -162,7 +173,7 @@ class CellarService {
 			throw new NotFoundException("Cellar {$cellarId} not found", 0, $e);
 		}
 		if ($cellar->getOwnerUserId() !== $userId) {
-			throw new PermissionDeniedException('Cellar not owned by user');
+			throw new NotFoundException("Cellar {$cellarId} not found");
 		}
 
 		$existing = $this->shelfMapper->findByCellar($cellarId);
@@ -215,7 +226,7 @@ class CellarService {
 			}
 			$cellar = $this->cellarMapper->find($shelf->getCellarId());
 			if ($cellar->getOwnerUserId() !== $userId) {
-				throw new PermissionDeniedException('Shelf not owned by user');
+				throw new NotFoundException('Shelf not found');
 			}
 
 			$compartments = $this->compartmentMapper->findByShelf($shelfId);
@@ -270,8 +281,9 @@ class CellarService {
 		array $levelsConfig,
 		?string $label = null,
 	): Compartment {
-		if ($levelsConfig === []) {
-			throw new \InvalidArgumentException('levelsConfig must not be empty');
+		$levels = $this->normalizeLevelsConfig($levelsConfig);
+		if ($label !== null && $label !== '') {
+			FieldLimits::assertLength($label, 'label', FieldLimits::NAME);
 		}
 
 		$this->db->beginTransaction();
@@ -283,7 +295,7 @@ class CellarService {
 				throw new NotFoundException("Shelf {$shelfId} not found", 0, $e);
 			}
 			if ($cellar->getOwnerUserId() !== $userId) {
-				throw new PermissionDeniedException('Shelf not owned by user');
+				throw new NotFoundException("Shelf {$shelfId} not found");
 			}
 
 			$existing = $this->compartmentMapper->findByShelf($shelfId);
@@ -295,12 +307,8 @@ class CellarService {
 			$comp->setSortOrder($sortOrder);
 			$comp = $this->compartmentMapper->insert($comp);
 
-			foreach ($levelsConfig as $idx => $levelDef) {
-				$front = max(0, (int)($levelDef['columnsFront'] ?? 0));
-				$back = isset($levelDef['columnsBack']) && $levelDef['columnsBack'] !== null
-					? max(0, (int)$levelDef['columnsBack'])
-					: null;
-				$this->insertLevelWithSlots($comp->getId(), $idx, $front, $back);
+			foreach ($levels as $idx => $level) {
+				$this->insertLevelWithSlots($comp->getId(), $idx, $level['front'], $level['back']);
 			}
 
 			$this->db->commit();
@@ -319,6 +327,7 @@ class CellarService {
 			throw new NotFoundException("Compartment {$compartmentId} not found", 0, $e);
 		}
 		$this->assertCompartmentOwnership($comp, $userId);
+		FieldLimits::assertLength($label, 'label', FieldLimits::NAME);
 		$comp->setLabel($label);
 		return $this->compartmentMapper->update($comp);
 	}
@@ -405,9 +414,7 @@ class CellarService {
 		array $levelsConfig,
 		string $userId,
 	): int {
-		if ($levelsConfig === []) {
-			throw new \InvalidArgumentException('levelsConfig must not be empty');
-		}
+		$levels = $this->normalizeLevelsConfig($levelsConfig);
 
 		$this->db->beginTransaction();
 		try {
@@ -416,12 +423,8 @@ class CellarService {
 
 			$movedBottles = $this->wipeCompartment($compartmentId);
 
-			foreach ($levelsConfig as $idx => $levelDef) {
-				$front = max(0, (int)($levelDef['columnsFront'] ?? 0));
-				$back = isset($levelDef['columnsBack']) && $levelDef['columnsBack'] !== null
-					? max(0, (int)$levelDef['columnsBack'])
-					: null;
-				$this->insertLevelWithSlots($compartmentId, $idx, $front, $back);
+			foreach ($levels as $idx => $level) {
+				$this->insertLevelWithSlots($compartmentId, $idx, $level['front'], $level['back']);
 			}
 
 			$this->db->commit();
@@ -433,6 +436,60 @@ class CellarService {
 	}
 
 	// --- private helpers ---
+
+	/**
+	 * Validates a wizard level configuration and normalizes it to a list of
+	 * front/back column counts.
+	 *
+	 * @param array<int, mixed> $levelsConfig
+	 * @return list<array{front: int, back: ?int}>
+	 * @throws \InvalidArgumentException
+	 */
+	private function normalizeLevelsConfig(array $levelsConfig): array {
+		if ($levelsConfig === []) {
+			throw new \InvalidArgumentException('levelsConfig must not be empty');
+		}
+		if (count($levelsConfig) > self::MAX_LEVELS) {
+			throw new \InvalidArgumentException(
+				'levelsConfig must contain at most ' . self::MAX_LEVELS . ' levels'
+			);
+		}
+		$levels = [];
+		$slots = 0;
+		foreach (array_values($levelsConfig) as $levelDef) {
+			if (!is_array($levelDef)) {
+				throw new \InvalidArgumentException('levelsConfig entries must be objects');
+			}
+			$front = (int)($levelDef['columnsFront'] ?? 0);
+			if ($front < 0 || $front > self::MAX_COLUMNS) {
+				throw new \InvalidArgumentException('columnsFront must be between 0 and ' . self::MAX_COLUMNS);
+			}
+			$back = null;
+			if (isset($levelDef['columnsBack']) && $levelDef['columnsBack'] !== null) {
+				$back = (int)$levelDef['columnsBack'];
+				if ($back < 0 || $back > self::MAX_COLUMNS) {
+					throw new \InvalidArgumentException('columnsBack must be between 0 and ' . self::MAX_COLUMNS);
+				}
+			}
+			$slots += $front + ($back ?? 0);
+			if ($slots > self::MAX_SLOTS_PER_COMPARTMENT) {
+				throw new \InvalidArgumentException(
+					'A compartment may contain at most ' . self::MAX_SLOTS_PER_COMPARTMENT . ' slots'
+				);
+			}
+			$levels[] = ['front' => $front, 'back' => $back];
+		}
+		return $levels;
+	}
+
+	/** @param list<array{front: int, back: ?int}> $levels */
+	private function countSlots(array $levels): int {
+		$total = 0;
+		foreach ($levels as $level) {
+			$total += $level['front'] + ($level['back'] ?? 0);
+		}
+		return $total;
+	}
 
 	private function getOrCreateCellar(string $userId): Cellar {
 		$cellars = $this->cellarMapper->findByOwner($userId);
@@ -522,7 +579,7 @@ class CellarService {
 			throw new NotFoundException('Compartment hierarchy incomplete', 0, $e);
 		}
 		if ($cellar->getOwnerUserId() !== $userId) {
-			throw new PermissionDeniedException('Compartment not owned by user');
+			throw new NotFoundException("Compartment {$comp->getId()} not found");
 		}
 	}
 }

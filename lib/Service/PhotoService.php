@@ -27,7 +27,7 @@ class PhotoService {
 	private const LEGACY_BOTTLES_DIR = 'Vinarium/bottles';
 	private const TASTINGS_DIR = 'Vinarium/tastings';
 	private const MAX_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
-	private const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+	private const ALLOWED_MIME = ['image/jpeg', 'image/png', 'image/webp'];
 
 	public function __construct(
 		private readonly IRootFolder $rootFolder,
@@ -49,7 +49,7 @@ class PhotoService {
 			throw new \InvalidArgumentException('Ungültige Etikettenseite.');
 		}
 		if (!in_array($mimeType, self::ALLOWED_MIME, true)) {
-			throw new \InvalidArgumentException('Ungültiger Dateityp. Erlaubt: JPEG, PNG, WebP, GIF.');
+			throw new \InvalidArgumentException('Ungültiger Dateityp. Erlaubt: JPEG, PNG, WebP.');
 		}
 		if (strlen($content) > self::MAX_SIZE_BYTES) {
 			throw new \InvalidArgumentException('Datei zu groß. Maximum: 10 MB.');
@@ -100,7 +100,7 @@ class PhotoService {
 	 */
 	public function saveTastingPhoto(string $userId, int $tastingId, string $content, string $mimeType): int {
 		if (!in_array($mimeType, self::ALLOWED_MIME, true)) {
-			throw new \InvalidArgumentException('Ungültiger Dateityp. Erlaubt: JPEG, PNG, WebP, GIF.');
+			throw new \InvalidArgumentException('Ungültiger Dateityp. Erlaubt: JPEG, PNG, WebP.');
 		}
 		if (strlen($content) > self::MAX_SIZE_BYTES) {
 			throw new \InvalidArgumentException('Datei zu groß. Maximum: 10 MB.');
@@ -108,7 +108,7 @@ class PhotoService {
 
 		$ext = $this->extensionForMime($mimeType);
 		$dir = $this->getOrCreateTastingDir($userId, $tastingId);
-		$filename = time() . '_' . uniqid() . '.' . $ext;
+		$filename = time() . '_' . bin2hex(random_bytes(8)) . '.' . $ext;
 		$file = $dir->newFile($filename, $content);
 		return $file->getId();
 	}
@@ -212,7 +212,6 @@ class PhotoService {
 			'image/jpeg' => 'jpg',
 			'image/png'  => 'png',
 			'image/webp' => 'webp',
-			'image/gif'  => 'gif',
 			default      => 'jpg',
 		};
 	}

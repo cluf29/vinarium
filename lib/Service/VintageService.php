@@ -148,7 +148,9 @@ class VintageService {
 			$vintage->setAlcoholPercent($data['alcoholPercent'] !== null ? (float)$data['alcoholPercent'] : null);
 		}
 		if (array_key_exists('grapeVarieties', $data)) {
-			$vintage->setGrapeVarieties($data['grapeVarieties'] !== null ? (string)$data['grapeVarieties'] : null);
+			$grapeVarieties = $data['grapeVarieties'] !== null ? (string)$data['grapeVarieties'] : null;
+			FieldLimits::assertLength($grapeVarieties, 'grapeVarieties', FieldLimits::TEXT);
+			$vintage->setGrapeVarieties($grapeVarieties);
 		}
 		if (array_key_exists('drinkFromYear', $data)) {
 			$vintage->setDrinkFromYear($data['drinkFromYear'] !== null ? $this->parseYear($data['drinkFromYear']) : null);
@@ -165,13 +167,19 @@ class VintageService {
 			$vintage->setExternalRating($data['externalRating'] !== null ? (float)$data['externalRating'] : null);
 		}
 		if (array_key_exists('externalRatingSource', $data)) {
-			$vintage->setExternalRatingSource($data['externalRatingSource'] !== null ? (string)$data['externalRatingSource'] : null);
+			$source = $data['externalRatingSource'] !== null ? (string)$data['externalRatingSource'] : null;
+			FieldLimits::assertLength($source, 'externalRatingSource', 100);
+			$vintage->setExternalRatingSource($source);
 		}
 		if (array_key_exists('description', $data)) {
-			$vintage->setDescription($data['description'] !== null ? (string)$data['description'] : null);
+			$description = $data['description'] !== null ? (string)$data['description'] : null;
+			FieldLimits::assertLength($description, 'description', FieldLimits::TEXT);
+			$vintage->setDescription($description);
 		}
 		if (array_key_exists('referenceUrl', $data)) {
-			$vintage->setReferenceUrl($data['referenceUrl'] !== null ? (string)$data['referenceUrl'] : null);
+			$referenceUrl = $data['referenceUrl'] !== null ? (string)$data['referenceUrl'] : null;
+			FieldLimits::assertOptionalUrl($referenceUrl, 'referenceUrl');
+			$vintage->setReferenceUrl($referenceUrl);
 		}
 		if (array_key_exists('sweetness', $data)) {
 			$vintage->setSweetness($this->parseSweetness($data['sweetness']));
