@@ -385,7 +385,13 @@
 		"Hinzufügen": "Add",
 		"Freigabe konnte nicht hinzugefügt werden": "Could not add share",
 		"Freigabe konnte nicht entfernt werden": "Could not remove share",
-		"Geteilter Weinkeller — Eigentümer: {owner}": "Shared wine cellar — owner: {owner}"
+		"Geteilter Weinkeller — Eigentümer: {owner}": "Shared wine cellar — owner: {owner}",
+		"Barcode scannen": "Scan barcode",
+		"Barcode vor die Kamera halten": "Hold the barcode in front of the camera",
+		"Kamera nicht verfügbar. Bitte gib den Barcode manuell ein.": "Camera not available. Please enter the barcode manually.",
+		"Kamerazugriff verweigert. Bitte erlaube den Zugriff oder gib den Barcode manuell ein.": "Camera access denied. Please allow access or enter the barcode manually.",
+		"Kamera konnte nicht gestartet werden. Bitte gib den Barcode manuell ein.": "Could not start the camera. Please enter the barcode manually.",
+		"Barcode eingeben": "Enter barcode"
 	},
 	"pluralForm": "nplurals=2; plural=(n != 1);"
 }

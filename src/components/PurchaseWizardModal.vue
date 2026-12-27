@@ -48,7 +48,13 @@
 						</label>
 						<label class="field"><span>{{ t('vinarium', 'Appellation') }}</span><input v-model="form2.appellation" :disabled="isPicked2" class="input" :placeholder="t('vinarium', 'z. B. Saint-Émilion GC')" /></label>
 					</div>
-					<label class="field"><span>{{ t('vinarium', 'Barcode') }}</span><input v-model="form2.barcode" :disabled="isPicked2" class="input" /></label>
+					<div class="field">
+						<span>{{ t('vinarium', 'Barcode') }}</span>
+						<div class="barcode-row">
+							<input v-model="form2.barcode" :disabled="isPicked2" class="input" :aria-label="t('vinarium', 'Barcode')">
+							<BarcodeScannerButton :disabled="isPicked2" @detected="onBarcodeScanned" />
+						</div>
+					</div>
 					<label class="field"><span>{{ t('vinarium', 'Notizen zur Cuvée') }}</span><textarea v-model="form2.notes" :disabled="isPicked2" class="input" rows="2" :placeholder="t('vinarium', 'z. B. tanninbetonter Saint-Émilion, klassischer Bordeaux-Stil')" /></label>
 				</fieldset>
 			</section>
@@ -189,8 +195,10 @@ import { BOTTLE_SIZES, BOTTLE_SIZE_LABELS, SWEETNESS_LABELS, SWEETNESS_VALUES, W
 import { useWineStore } from '@/stores/wineStore'
 import { createPurchaseViaWizard, listVendors } from '@/api/purchases'
 import { uploadVintagePhoto } from '@/api/vintages'
+import { search } from '@/api/search'
 import CameraIcon from 'vue-material-design-icons/Camera.vue'
 import PhotoCropDialog from '@/components/PhotoCropDialog.vue'
+import BarcodeScannerButton from '@/components/BarcodeScannerButton.vue'
 import { errorMessage } from '@/utils/errorMessage'
 import { localDateIso } from '@/utils/date'
 
@@ -371,6 +379,20 @@ function resetForm3() {
 		drinkFromYear: null, drinkUntilYear: null,
 		externalRating: null, externalRatingSource: '', referenceUrl: '', description: '',
 		sweetness: '',
+	}
+}
+
+async function onBarcodeScanned(code: string) {
+	form2.value.barcode = code
+	if (wineId.value !== null) return
+	try {
+		const results = await search(code)
+		const firstWine = results.find(r => r.type === 'wine')
+		if (firstWine && winesForProducer.value.some(w => w.id === firstWine.id)) {
+			wineId.value = firstWine.id
+		}
+	} catch (e) {
+		console.error('[vinarium] Barcode-Suche fehlgeschlagen:', e)
 	}
 }
 
@@ -567,6 +589,15 @@ async function complete() {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 0.75rem;
+}
+.barcode-row {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+.barcode-row .input {
+	flex: 1;
+	min-width: 0;
 }
 .input {
 	width: 100%;

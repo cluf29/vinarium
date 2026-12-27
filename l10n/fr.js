@@ -377,6 +377,12 @@ OC.L10N.register(
     "Hinzufügen" : "Ajouter",
     "Freigabe konnte nicht hinzugefügt werden" : "Impossible d'ajouter le partage",
     "Freigabe konnte nicht entfernt werden" : "Impossible de retirer le partage",
-    "Geteilter Weinkeller — Eigentümer: {owner}" : "Cave partagée — propriétaire : {owner}"
+    "Geteilter Weinkeller — Eigentümer: {owner}" : "Cave partagée — propriétaire : {owner}",
+    "Barcode scannen" : "Scanner un code-barres",
+    "Barcode vor die Kamera halten" : "Placez le code-barres devant la caméra",
+    "Kamera nicht verfügbar. Bitte gib den Barcode manuell ein." : "Caméra indisponible. Veuillez saisir le code-barres manuellement.",
+    "Kamerazugriff verweigert. Bitte erlaube den Zugriff oder gib den Barcode manuell ein." : "Accès à la caméra refusé. Veuillez autoriser l'accès ou saisir le code-barres manuellement.",
+    "Kamera konnte nicht gestartet werden. Bitte gib den Barcode manuell ein." : "Impossible de démarrer la caméra. Veuillez saisir le code-barres manuellement.",
+    "Barcode eingeben" : "Saisir le code-barres"
 },
 "nplurals=2; plural=(n != 1);");

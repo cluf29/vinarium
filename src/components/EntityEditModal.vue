@@ -19,7 +19,13 @@
 					</select>
 				</label>
 				<label class="field"><span>{{ t('vinarium', 'Appellation') }}</span><input v-model.lazy="wineAppellation" class="input" /></label>
-				<label class="field"><span>{{ t('vinarium', 'Barcode') }}</span><input v-model.lazy="wineBarcode" class="input" /></label>
+				<div class="field">
+					<span>{{ t('vinarium', 'Barcode') }}</span>
+					<div class="barcode-row">
+						<input v-model.lazy="wineBarcode" class="input" :aria-label="t('vinarium', 'Barcode')">
+						<BarcodeScannerButton @detected="onBarcodeScanned" />
+					</div>
+				</div>
 				<label class="field"><span>{{ t('vinarium', 'Notizen zur Cuvée') }}</span><textarea v-model.lazy="wineNotes" class="input" rows="3" /></label>
 			</template>
 
@@ -105,6 +111,7 @@ import { escCloses } from '@/utils/modalEsc'
 import { computed, ref, watch, useId } from 'vue'
 import { translate as t } from '@nextcloud/l10n'
 import LabelPhotoEditor from '@/components/LabelPhotoEditor.vue'
+import BarcodeScannerButton from '@/components/BarcodeScannerButton.vue'
 import type { LabelSide } from '@/api/vintages'
 import NcModal from '@nextcloud/vue/components/NcModal'
 import NcButton from '@nextcloud/vue/components/NcButton'
@@ -282,6 +289,10 @@ watch([() => props.open, () => props.entityId, () => props.type], async () => {
 	}
 }, { immediate: true })
 
+function onBarcodeScanned(code: string) {
+	wineBarcode.value = code
+}
+
 async function save() {
 	saving.value = true
 	try {
@@ -390,6 +401,15 @@ async function save() {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 1rem;
+}
+.barcode-row {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+.barcode-row .input {
+	flex: 1;
+	min-width: 0;
 }
 .actions {
 	display: flex;

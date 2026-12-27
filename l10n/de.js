@@ -377,6 +377,12 @@ OC.L10N.register(
     "Hinzufügen" : "Hinzufügen",
     "Freigabe konnte nicht hinzugefügt werden" : "Freigabe konnte nicht hinzugefügt werden",
     "Freigabe konnte nicht entfernt werden" : "Freigabe konnte nicht entfernt werden",
-    "Geteilter Weinkeller — Eigentümer: {owner}" : "Geteilter Weinkeller — Eigentümer: {owner}"
+    "Geteilter Weinkeller — Eigentümer: {owner}" : "Geteilter Weinkeller — Eigentümer: {owner}",
+    "Barcode scannen" : "Barcode scannen",
+    "Barcode vor die Kamera halten" : "Barcode vor die Kamera halten",
+    "Kamera nicht verfügbar. Bitte gib den Barcode manuell ein." : "Kamera nicht verfügbar. Bitte gib den Barcode manuell ein.",
+    "Kamerazugriff verweigert. Bitte erlaube den Zugriff oder gib den Barcode manuell ein." : "Kamerazugriff verweigert. Bitte erlaube den Zugriff oder gib den Barcode manuell ein.",
+    "Kamera konnte nicht gestartet werden. Bitte gib den Barcode manuell ein." : "Kamera konnte nicht gestartet werden. Bitte gib den Barcode manuell ein.",
+    "Barcode eingeben" : "Barcode eingeben"
 },
 "nplurals=2; plural=(n != 1);");

@@ -23,6 +23,14 @@ vi.mock('@nextcloud/vue/components/NcButton', () => ({
 		template: '<button @click="$emit(\'click\')"><slot /></button>',
 	},
 }))
+vi.mock('@nextcloud/vue/components/NcDialog', () => ({
+	default: {
+		name: 'NcDialog',
+		props: ['open', 'name'],
+		emits: ['update:open'],
+		template: '<div v-if="open" class="stub-dialog"><slot /><slot name="actions" /></div>',
+	},
+}))
 
 import * as producersApi from '@/api/producers'
 import * as vintagesApi from '@/api/vintages'

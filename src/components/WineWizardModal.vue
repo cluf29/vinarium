@@ -45,7 +45,13 @@
 						</label>
 						<label class="field"><span>{{ t('vinarium', 'Appellation') }}</span><input v-model="form2.appellation" class="input" :placeholder="t('vinarium', 'z. B. Saint-Émilion GC')" /></label>
 					</div>
-					<label class="field"><span>{{ t('vinarium', 'Barcode') }}</span><input v-model="form2.barcode" class="input" /></label>
+					<div class="field">
+						<span>{{ t('vinarium', 'Barcode') }}</span>
+						<div class="barcode-row">
+							<input v-model="form2.barcode" class="input" :aria-label="t('vinarium', 'Barcode')">
+							<BarcodeScannerButton @detected="onBarcodeScanned" />
+						</div>
+					</div>
 					<label class="field"><span>{{ t('vinarium', 'Notizen zur Cuvée') }}</span><textarea v-model="form2.notes" class="input" rows="2" :placeholder="t('vinarium', 'z. B. tanninbetonter Saint-Émilion, klassischer Bordeaux-Stil')" /></label>
 					<p v-if="duplicateWineName" class="warn">
 						{{ t('vinarium', 'Dieses Weingut hat bereits einen Wein mit diesem Namen. Anlegen ist möglich, prüfe aber kurz, ob du ihn doppelt erfasst.') }}
@@ -119,6 +125,7 @@ import NcButton from '@nextcloud/vue/components/NcButton'
 import { SWEETNESS_LABELS, SWEETNESS_VALUES, WINE_COLORS, WINE_COLOR_LABELS, type Sweetness, type WineColor } from '@/types/api'
 import { useWineStore } from '@/stores/wineStore'
 import { errorMessage } from '@/utils/errorMessage'
+import BarcodeScannerButton from '@/components/BarcodeScannerButton.vue'
 
 // NcModal :name baut eine Kopfzeile, die ueber der Nextcloud-Leiste schwebt (#314).
 const titleId = useId()
@@ -207,6 +214,10 @@ const canAdvance = computed(() => {
 })
 
 const canComplete = computed(() => form2.value.name.trim() !== '' && !vintageYearInvalid.value)
+
+function onBarcodeScanned(code: string) {
+	form2.value.barcode = code
+}
 
 function reset() {
 	step.value = 1
@@ -369,6 +380,15 @@ async function complete() {
 	display: grid;
 	grid-template-columns: 1fr 1fr;
 	gap: 0.75rem;
+}
+.barcode-row {
+	display: flex;
+	align-items: center;
+	gap: 0.5rem;
+}
+.barcode-row .input {
+	flex: 1;
+	min-width: 0;
 }
 .input {
 	width: 100%;
