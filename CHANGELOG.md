@@ -7,6 +7,18 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.7.1] - 2026-12-27
+
+### Fixed
+- **Partage de cave** : le texte du dialogue annonce désormais la portée réelle du partage (accès complet en lecture/écriture : bouteilles, vins, étagères, dégustations et export CSV), dans les cinq catalogues.
+- **Bornes d'entrée** : maximum 50 compartiments par étagère, 100 étagères par cave, requête de recherche limitée à 200 caractères, maximum 20 photos par dégustation.
+- **Partage** : refus d'accorder l'accès à un utilisateur qui possède déjà sa propre cave (le partage serait sans effet) ; les partages dont le propriétaire n'existe plus sont ignorés.
+- **Photos de dégustation** : suppression refusée (404) pour un fichier n'appartenant pas à la dégustation.
+- Nettoyage : gestionnaire d'exception mort retiré de `ProducerController`.
+
+### Documentation
+- README : le partage de cave donne un contrôle complet (suppression et export compris) ; aucun rôle lecture seule.
+
 ## [0.7.0] - 2026-12-27
 
 Fork `cluf29/vinarium` (cave-a-vin) — première version du fork.
@@ -25,7 +37,6 @@ Fork `cluf29/vinarium` (cave-a-vin) — première version du fork.
 - Photos : noms aléatoires (`random_bytes`), GIF retiré de l'allowlist.
 - 404 au lieu de 403 pour les identifiants d'autrui (pas d'énumération).
 - Dépendances JS : overrides axios/semver/ws/cross-spawn/glob/minimatch, `npm audit` à 0, bundle reconstruit.
-- GitHub Actions épinglées par SHA.
 
 ### Changed
 - Retrait de `appinfo/signature.json` (fork non signé par l'App Store).

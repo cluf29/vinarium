@@ -23,6 +23,8 @@ use OCP\IRequest;
 
 class TastingController extends Controller {
 
+	public const MAX_PHOTOS_PER_TASTING = 20;
+
 	public function __construct(
 		IRequest $request,
 		private readonly ?string $userId,
@@ -157,18 +159,24 @@ class TastingController extends Controller {
 		if (($file['size'] ?? 0) > 10 * 1024 * 1024) {
 			return new DataResponse(['error' => 'Datei zu groß. Maximum: 10 MB.'], Http::STATUS_BAD_REQUEST);
 		}
-		if (!is_uploaded_file($file['tmp_name'])) {
-			return new DataResponse(['error' => 'Ungültiger Upload'], Http::STATUS_BAD_REQUEST);
-		}
 		try {
 			$tasting = $this->tastingService->get($id, $ownerId);
+			$existing = $tasting->getPhotoFileIds() ?? [];
+			if (count($existing) >= self::MAX_PHOTOS_PER_TASTING) {
+				return new DataResponse(
+					['error' => 'Maximal ' . self::MAX_PHOTOS_PER_TASTING . ' Fotos pro Verkostung.'],
+					Http::STATUS_BAD_REQUEST
+				);
+			}
+			if (!is_uploaded_file($file['tmp_name'])) {
+				return new DataResponse(['error' => 'Ungültiger Upload'], Http::STATUS_BAD_REQUEST);
+			}
 			$mimeType = mime_content_type($file['tmp_name']) ?: 'application/octet-stream';
 			$content = file_get_contents($file['tmp_name']);
 			if ($content === false) {
 				return new DataResponse(['error' => 'Datei konnte nicht gelesen werden'], Http::STATUS_INTERNAL_SERVER_ERROR);
 			}
 			$fileId = $this->photoService->saveTastingPhoto($ownerId, $id, $content, $mimeType);
-			$existing = $tasting->getPhotoFileIds() ?? [];
 			$existing[] = $fileId;
 			$tasting->setPhotoFileIds($existing);
 			$this->tastingService->save($tasting);
@@ -188,6 +196,10 @@ class TastingController extends Controller {
 		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
 		try {
 			$tasting = $this->tastingService->get($id, $ownerId);
+			$ids = array_map(static fn($fid) => (int)$fid, $tasting->getPhotoFileIds() ?? []);
+			if (!in_array($fileId, $ids, true)) {
+				return new DataResponse(['error' => 'Foto nicht gefunden'], Http::STATUS_NOT_FOUND);
+			}
 			$this->photoService->deleteTastingPhoto($ownerId, $id, $fileId);
 			$existing = array_values(array_filter(
 				$tasting->getPhotoFileIds() ?? [],

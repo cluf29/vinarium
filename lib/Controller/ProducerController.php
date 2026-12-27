@@ -11,7 +11,6 @@ namespace OCA\Vinarium\Controller;
 
 use OCA\Vinarium\AppInfo\Application;
 use OCA\Vinarium\Exception\NotFoundException;
-use OCA\Vinarium\Exception\PermissionDeniedException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\ProducerService;
@@ -87,8 +86,6 @@ class ProducerController extends Controller {
 			return new DataResponse($this->producerService->update($id, $ownerId, $data));
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
-		} catch (PermissionDeniedException $e) {
-			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_FORBIDDEN);
 		} catch (ValidationException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}

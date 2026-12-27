@@ -38,6 +38,8 @@ class CellarService {
 	public const MAX_COLUMNS = 30;
 	public const MAX_SLOTS_PER_COMPARTMENT = 400;
 	public const MAX_SLOTS_PER_SHELF_CALL = 2000;
+	public const MAX_COMPARTMENTS_PER_SHELF = 50;
+	public const MAX_SHELVES_PER_CELLAR = 100;
 
 	public function __construct(
 		private readonly CellarMapper $cellarMapper,
@@ -111,6 +113,11 @@ class CellarService {
 			$cellar = $this->getOrCreateCellar($userId);
 
 			$existingShelves = $this->shelfMapper->findByCellar($cellar->getId());
+			if (count($existingShelves) + 1 > self::MAX_SHELVES_PER_CELLAR) {
+				throw new \InvalidArgumentException(
+					'A cellar may contain at most ' . self::MAX_SHELVES_PER_CELLAR . ' shelves'
+				);
+			}
 			$sortOrder = count($existingShelves);
 
 			$shelf = new Shelf();
@@ -174,6 +181,11 @@ class CellarService {
 		}
 		if ($cellar->getOwnerUserId() !== $userId) {
 			throw new NotFoundException("Cellar {$cellarId} not found");
+		}
+		if (count($shelfIds) > self::MAX_SHELVES_PER_CELLAR) {
+			throw new ValidationException(
+				'A cellar may contain at most ' . self::MAX_SHELVES_PER_CELLAR . ' shelves'
+			);
 		}
 
 		$existing = $this->shelfMapper->findByCellar($cellarId);
@@ -299,6 +311,11 @@ class CellarService {
 			}
 
 			$existing = $this->compartmentMapper->findByShelf($shelfId);
+			if (count($existing) + 1 > self::MAX_COMPARTMENTS_PER_SHELF) {
+				throw new \InvalidArgumentException(
+					'A shelf may contain at most ' . self::MAX_COMPARTMENTS_PER_SHELF . ' compartments'
+				);
+			}
 			$sortOrder = count($existing);
 
 			$comp = new Compartment();

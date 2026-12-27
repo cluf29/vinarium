@@ -12,7 +12,6 @@ namespace OCA\Vinarium\Tests\Unit\Controller;
 use OCA\Vinarium\Controller\ProducerController;
 use OCA\Vinarium\Db\Producer;
 use OCA\Vinarium\Exception\NotFoundException;
-use OCA\Vinarium\Exception\PermissionDeniedException;
 use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\ProducerService;
 use OCP\AppFramework\Http;
@@ -98,11 +97,11 @@ class ProducerControllerTest extends TestCase {
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}
 
-	public function testUpdatePermissionDeniedReturns403(): void {
-		$this->service->method('update')->willThrowException(new PermissionDeniedException('no'));
+	public function testUpdateNotFoundReturns404(): void {
+		$this->service->method('update')->willThrowException(new NotFoundException('nope'));
 
 		$response = $this->controller()->update(1, ['name' => 'X']);
-		$this->assertSame(Http::STATUS_FORBIDDEN, $response->getStatus());
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
 	}
 
 	public function testDestroyReturns204(): void {

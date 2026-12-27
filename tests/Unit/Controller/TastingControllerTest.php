@@ -10,6 +10,7 @@ declare(strict_types=1);
 namespace OCA\Vinarium\Tests\Unit\Controller;
 
 use OCA\Vinarium\Controller\TastingController;
+use OCA\Vinarium\Db\Tasting;
 use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\PhotoService;
 use OCA\Vinarium\Service\TastingService;
@@ -74,9 +75,59 @@ class TastingControllerTest extends TestCase {
 			'error' => UPLOAD_ERR_OK,
 			'size' => 10,
 		]);
+		$this->tastingService->method('get')->willReturn($this->tasting([]));
 
 		$response = $this->controller()->uploadPhoto(1);
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 		$this->assertSame('Ungültiger Upload', $response->getData()['error']);
+	}
+
+	public function testUploadPhotoRejectsMoreThanTwentyPhotos(): void {
+		$this->request->method('getUploadedFile')->willReturn([
+			'tmp_name' => '/does/not/exist',
+			'error' => UPLOAD_ERR_OK,
+			'size' => 10,
+		]);
+		$this->tastingService->method('get')
+			->willReturn($this->tasting(range(1, TastingController::MAX_PHOTOS_PER_TASTING)));
+		$this->photoService->expects($this->never())->method('saveTastingPhoto');
+
+		$response = $this->controller()->uploadPhoto(1);
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertSame(
+			'Maximal ' . TastingController::MAX_PHOTOS_PER_TASTING . ' Fotos pro Verkostung.',
+			$response->getData()['error']
+		);
+	}
+
+	public function testDeletePhotoRejectsFileNotBelongingToTasting(): void {
+		$this->tastingService->method('get')->willReturn($this->tasting([5, 6]));
+		$this->photoService->expects($this->never())->method('deleteTastingPhoto');
+		$this->tastingService->expects($this->never())->method('save');
+
+		$response = $this->controller()->deletePhoto(1, 99);
+		$this->assertSame(Http::STATUS_NOT_FOUND, $response->getStatus());
+	}
+
+	public function testDeletePhotoRemovesListedFile(): void {
+		$tasting = $this->tasting([5, 6]);
+		$this->tastingService->method('get')->willReturn($tasting);
+		$this->photoService->expects($this->once())->method('deleteTastingPhoto')
+			->with('alice', 1, 5);
+		$this->tastingService->expects($this->once())->method('save')
+			->with($tasting)
+			->willReturnArgument(0);
+
+		$response = $this->controller()->deletePhoto(1, 5);
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame([6], $response->getData()['photo_file_ids']);
+	}
+
+	/** @param list<int> $photoIds */
+	private function tasting(array $photoIds): Tasting {
+		$tasting = new Tasting();
+		$tasting->setId(1);
+		$tasting->setPhotoFileIds($photoIds ?: null);
+		return $tasting;
 	}
 }

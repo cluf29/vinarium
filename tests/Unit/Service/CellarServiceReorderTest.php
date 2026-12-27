@@ -107,6 +107,18 @@ class CellarServiceReorderTest extends TestCase {
 		$this->service->reorderShelves(1, 'alice', [7, 7]);
 	}
 
+	public function testRejectsMoreThanMaximumShelves(): void {
+		$this->givenCellarOwnedBy('alice');
+		$this->db->expects($this->never())->method('beginTransaction');
+
+		$this->expectException(ValidationException::class);
+		$this->service->reorderShelves(
+			1,
+			'alice',
+			range(1, CellarService::MAX_SHELVES_PER_CELLAR + 1),
+		);
+	}
+
 	public function testRejectsAForeignCellar(): void {
 		$this->givenCellarOwnedBy('bob');
 

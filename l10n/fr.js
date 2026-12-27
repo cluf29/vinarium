@@ -370,7 +370,7 @@ OC.L10N.register(
     "Noch keine Neuerungen." : "Aucune nouveauté pour l'instant.",
     "Flaschengröße (ml)" : "Taille de bouteille (ml)",
     "Weinkeller teilen" : "Partager la cave",
-    "Diese Benutzer können Flaschen in deinem Weinkeller hinzufügen, ändern und entfernen." : "Ces utilisateurs peuvent ajouter, modifier et supprimer des bouteilles dans votre cave à vin.",
+    "Diese Benutzer haben vollen Zugriff auf deinen Weinkeller: ansehen, hinzufügen, ändern und löschen (Flaschen, Weine, Regale, Verkostungen) sowie exportieren." : "Ces utilisateurs ont un accès complet à votre cave à vin : consulter, ajouter, modifier et supprimer (bouteilles, vins, étagères, dégustations) ainsi qu'exporter.",
     "Wird geladen…" : "Chargement…",
     "Noch keine Freigaben." : "Aucun partage pour l'instant.",
     "Nextcloud-Benutzername" : "Identifiant Nextcloud",

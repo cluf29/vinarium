@@ -57,6 +57,9 @@ class CellarShareService {
 			} catch (DoesNotExistException) {
 				continue;
 			}
+			if (!$this->userManager->userExists($cellar->getOwnerUserId())) {
+				continue;
+			}
 			return $cellar->getOwnerUserId();
 		}
 		return $userId;
@@ -106,6 +109,9 @@ class CellarShareService {
 
 		if (!$this->userManager->userExists($shareeUserId)) {
 			throw new ValidationException('User not found');
+		}
+		if ($this->cellarMapper->findByOwner($shareeUserId) !== []) {
+			throw new ValidationException('User already has their own cellar');
 		}
 
 		$existing = $this->cellarShareMapper->findOneByCellarAndUser($cellar->getId(), $shareeUserId);

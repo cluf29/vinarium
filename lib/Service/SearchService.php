@@ -19,6 +19,7 @@ use OCP\IDBConnection;
 class SearchService {
 
 	private const MIN_QUERY_LENGTH = 2;
+	private const MAX_QUERY_LENGTH = 200;
 	private const MAX_RESULTS = 20;
 
 	public function __construct(
@@ -32,6 +33,9 @@ class SearchService {
 	public function search(string $userId, string $query): array {
 		$query = trim($query);
 		if (mb_strlen($query) < self::MIN_QUERY_LENGTH) {
+			return [];
+		}
+		if (mb_strlen($query) > self::MAX_QUERY_LENGTH) {
 			return [];
 		}
 

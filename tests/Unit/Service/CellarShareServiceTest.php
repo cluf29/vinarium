@@ -71,8 +71,36 @@ class CellarShareServiceTest extends TestCase {
 		$this->cellarMapper->method('findByOwner')->with('marina')->willReturn([]);
 		$this->shareMapper->method('findBySharedUser')->with('marina')->willReturn([$this->share(1, 7, 'marina')]);
 		$this->cellarMapper->method('find')->with(7)->willReturn($this->cellar(7, 'lucas'));
+		$this->userManager->method('userExists')->with('lucas')->willReturn(true);
 
 		$this->assertSame('lucas', $this->service->resolveDataOwner('marina'));
+	}
+
+	public function testShareToDeletedOwnerIsSkipped(): void {
+		$this->cellarMapper->method('findByOwner')->willReturn([]);
+		$this->shareMapper->method('findBySharedUser')->with('marina')->willReturn([
+			$this->share(1, 8, 'marina'),
+			$this->share(2, 7, 'marina'),
+		]);
+		$this->cellarMapper->method('find')->willReturnMap([
+			[8, $this->cellar(8, 'ghost')],
+			[7, $this->cellar(7, 'lucas')],
+		]);
+		$this->userManager->method('userExists')->willReturnMap([
+			['ghost', false],
+			['lucas', true],
+		]);
+
+		$this->assertSame('lucas', $this->service->resolveDataOwner('marina'));
+	}
+
+	public function testOnlyShareWithDeletedOwnerFallsBackToSelf(): void {
+		$this->cellarMapper->method('findByOwner')->willReturn([]);
+		$this->shareMapper->method('findBySharedUser')->with('marina')->willReturn([$this->share(1, 8, 'marina')]);
+		$this->cellarMapper->method('find')->with(8)->willReturn($this->cellar(8, 'ghost'));
+		$this->userManager->method('userExists')->with('ghost')->willReturn(false);
+
+		$this->assertSame('marina', $this->service->resolveDataOwner('marina'));
 	}
 
 	public function testUserWithoutShareResolvesToSelf(): void {
@@ -104,6 +132,7 @@ class CellarShareServiceTest extends TestCase {
 				return $this->cellar($id, 'lucas');
 			}
 		);
+		$this->userManager->method('userExists')->with('lucas')->willReturn(true);
 
 		$this->assertSame('lucas', $this->service->resolveDataOwner('marina'));
 	}
@@ -166,8 +195,23 @@ class CellarShareServiceTest extends TestCase {
 		$this->service->addShare('lucas', 'nobody');
 	}
 
+	public function testAddShareRejectsUserWithOwnCellar(): void {
+		$this->cellarMapper->method('findByOwner')->willReturnMap([
+			['lucas', [$this->cellar(1, 'lucas')]],
+			['marina', [$this->cellar(2, 'marina')]],
+		]);
+		$this->userManager->method('userExists')->with('marina')->willReturn(true);
+		$this->shareMapper->expects($this->never())->method('insert');
+
+		$this->expectException(ValidationException::class);
+		$this->service->addShare('lucas', 'marina');
+	}
+
 	public function testAddShareIsIdempotent(): void {
-		$this->cellarMapper->method('findByOwner')->with('lucas')->willReturn([$this->cellar(1, 'lucas')]);
+		$this->cellarMapper->method('findByOwner')->willReturnMap([
+			['lucas', [$this->cellar(1, 'lucas')]],
+			['marina', []],
+		]);
 		$this->userManager->method('userExists')->with('marina')->willReturn(true);
 		$this->shareMapper->method('findOneByCellarAndUser')->with(1, 'marina')
 			->willReturn($this->share(5, 1, 'marina'));
@@ -181,7 +225,10 @@ class CellarShareServiceTest extends TestCase {
 	}
 
 	public function testAddShareCapsAtTwenty(): void {
-		$this->cellarMapper->method('findByOwner')->with('lucas')->willReturn([$this->cellar(1, 'lucas')]);
+		$this->cellarMapper->method('findByOwner')->willReturnMap([
+			['lucas', [$this->cellar(1, 'lucas')]],
+			['marina', []],
+		]);
 		$this->userManager->method('userExists')->with('marina')->willReturn(true);
 		$this->shareMapper->method('findOneByCellarAndUser')->with(1, 'marina')->willReturn(null);
 		$existing = [];
@@ -196,7 +243,10 @@ class CellarShareServiceTest extends TestCase {
 	}
 
 	public function testAddShareTrimsAndInserts(): void {
-		$this->cellarMapper->method('findByOwner')->with('lucas')->willReturn([$this->cellar(1, 'lucas')]);
+		$this->cellarMapper->method('findByOwner')->willReturnMap([
+			['lucas', [$this->cellar(1, 'lucas')]],
+			['marina', []],
+		]);
 		$this->userManager->method('userExists')->with('marina')->willReturn(true);
 		$this->userManager->method('get')->with('marina')->willReturn($this->user('marina', 'Marina'));
 		$this->shareMapper->method('findOneByCellarAndUser')->with(1, 'marina')->willReturn(null);

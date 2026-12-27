@@ -2,7 +2,7 @@
 	<NcDialog :open="open" :name="t('vinarium', 'Weinkeller teilen')" @update:open="onUpdateOpen">
 		<div class="share-dialog">
 			<p class="share-dialog__hint">
-				{{ t('vinarium', 'Diese Benutzer können Flaschen in deinem Weinkeller hinzufügen, ändern und entfernen.') }}
+				{{ t('vinarium', 'Diese Benutzer haben vollen Zugriff auf deinen Weinkeller: ansehen, hinzufügen, ändern und löschen (Flaschen, Weine, Regale, Verkostungen) sowie exportieren.') }}
 			</p>
 
 			<p v-if="loading" class="share-dialog__hint">{{ t('vinarium', 'Wird geladen…') }}</p>

@@ -370,7 +370,7 @@ OC.L10N.register(
     "Noch keine Neuerungen." : "Noch keine Neuerungen.",
     "Flaschengröße (ml)" : "Flaschengröße (ml)",
     "Weinkeller teilen" : "Weinkeller teilen",
-    "Diese Benutzer können Flaschen in deinem Weinkeller hinzufügen, ändern und entfernen." : "Diese Benutzer können Flaschen in deinem Weinkeller hinzufügen, ändern und entfernen.",
+    "Diese Benutzer haben vollen Zugriff auf deinen Weinkeller: ansehen, hinzufügen, ändern und löschen (Flaschen, Weine, Regale, Verkostungen) sowie exportieren." : "Diese Benutzer haben vollen Zugriff auf deinen Weinkeller: ansehen, hinzufügen, ändern und löschen (Flaschen, Weine, Regale, Verkostungen) sowie exportieren.",
     "Wird geladen…" : "Wird geladen…",
     "Noch keine Freigaben." : "Noch keine Freigaben.",
     "Nextcloud-Benutzername" : "Nextcloud-Benutzername",

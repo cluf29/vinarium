@@ -136,6 +136,52 @@ class CellarServiceBoundsTest extends TestCase {
 		$this->assertSame($existing, $this->service->createDefaultCellar('alice'));
 	}
 
+	public function testCreateShelfRejectsMoreThanMaximumShelves(): void {
+		$cellar = new Cellar();
+		$cellar->setId(1);
+		$cellar->setOwnerUserId('alice');
+		$this->cellarMapper->method('findByOwner')->with('alice')->willReturn([$cellar]);
+		$shelves = [];
+		for ($i = 0; $i < CellarService::MAX_SHELVES_PER_CELLAR; $i++) {
+			$shelf = new Shelf();
+			$shelf->setId($i + 1);
+			$shelf->setCellarId(1);
+			$shelves[] = $shelf;
+		}
+		$this->shelfMapper->method('findByCellar')->with(1)->willReturn($shelves);
+		$this->shelfMapper->expects($this->never())->method('insert');
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->once())->method('rollBack');
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->service->createShelf('alice', 'Shelf', 1, [['columnsFront' => 1, 'columnsBack' => null]]);
+	}
+
+	public function testAddCompartmentRejectsMoreThanMaximumCompartments(): void {
+		$shelf = new Shelf();
+		$shelf->setId(5);
+		$shelf->setCellarId(1);
+		$cellar = new Cellar();
+		$cellar->setId(1);
+		$cellar->setOwnerUserId('alice');
+		$this->shelfMapper->method('find')->with(5)->willReturn($shelf);
+		$this->cellarMapper->method('find')->with(1)->willReturn($cellar);
+		$existing = [];
+		for ($i = 0; $i < CellarService::MAX_COMPARTMENTS_PER_SHELF; $i++) {
+			$comp = new Compartment();
+			$comp->setId($i + 1);
+			$comp->setShelfId(5);
+			$existing[] = $comp;
+		}
+		$this->compartmentMapper->method('findByShelf')->with(5)->willReturn($existing);
+		$this->compartmentMapper->expects($this->never())->method('insert');
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->once())->method('rollBack');
+
+		$this->expectException(\InvalidArgumentException::class);
+		$this->service->addCompartmentToShelf(5, 'alice', [['columnsFront' => 1, 'columnsBack' => null]]);
+	}
+
 	public function testUpdateShelfOfForeignOwnerIsNotFound(): void {
 		$shelf = new Shelf();
 		$shelf->setId(5);

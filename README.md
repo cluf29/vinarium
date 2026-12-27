@@ -21,13 +21,15 @@ partagée en écriture).
   complet à sa cave à un autre utilisateur Nextcloud (sans cave propre).
   Gestion dans l'interface (bouton « Partager la cave »). Un utilisateur qui
   possède déjà sa propre cave continue d'utiliser la sienne.
+  Le partage donne un contrôle complet : consultation, ajout, modification et
+  suppression des données (bouteilles, vins, étagères, dégustations) ainsi que
+  l'export CSV. Il n'existe pas de rôle lecture seule.
 
 ## Différences avec l'amont
 
 - Durcissement sécurité : bornes d'entrée, export CSV, pré-contrôle des
   uploads, migration 000103 sans effacement global, 404 au lieu de 403 pour
-  les identifiants d'autrui, dépendances JS à jour (`npm audit` : 0),
-  GitHub Actions épinglées par SHA.
+  les identifiants d'autrui, dépendances JS à jour (`npm audit` : 0).
 - Traduction française complète.
 - Scan EAN caméra (front, sans dépendance).
 - Partage de cave (`vinarium_cellar_share`, modèle « effective owner » —
