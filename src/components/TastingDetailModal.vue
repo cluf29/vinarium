@@ -328,7 +328,7 @@ function truncate(text: string, max = 60): string {
 	color: var(--color-text-maxcontrast);
 }
 .error-text {
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 .detail-modal__actions {
 	display: flex;
@@ -392,6 +392,6 @@ function truncate(text: string, max = 60): string {
 	font-size: 0.8rem;
 	font-weight: 600;
 }
-.rebuy-badge--yes { background: #eaf5ee; color: #2f7d49; }
-.rebuy-badge--no { background: #fbecea; color: #b03b33; }
+.rebuy-badge--yes { background: var(--color-success); color: var(--color-success-text); }
+.rebuy-badge--no { background: var(--color-error); color: var(--color-error-text); }
 </style>

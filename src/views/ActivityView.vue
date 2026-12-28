@@ -141,6 +141,9 @@ onMounted(reload)
 	padding: 20px 24px;
 	max-width: 1000px;
 }
+@media (max-width: 1024px) {
+	.activity-view { padding-left: 56px; }
+}
 .activity-view__header {
 	display: flex;
 	align-items: baseline;
@@ -221,18 +224,18 @@ onMounted(reload)
 	justify-content: center;
 	white-space: nowrap;
 }
-.chip--purchase { background: #eaf5ee; color: #2f7d49; }
-.chip--tasting { background: #eeeeee; color: #5a5a5a; }
-.chip--gifted { background: #fbf3e6; color: #9a6c25; }
-.chip--lost { background: #fbecea; color: #b03b33; }
+.chip--purchase { background: var(--color-success); color: var(--color-success-text); }
+.chip--tasting { background: var(--color-background-dark); color: var(--color-text-maxcontrast); }
+.chip--gifted { background: var(--color-warning); color: var(--color-warning-text); }
+.chip--lost { background: var(--color-error); color: var(--color-error-text); }
 .empty {
 	color: var(--color-text-maxcontrast);
 	padding: 24px 0;
 }
 .error {
 	padding: 0.75rem;
-	background: var(--color-error, #c62828);
-	color: white;
+	background: var(--color-error);
+	color: var(--color-error-text);
 	border-radius: var(--border-radius);
 	margin-bottom: 1rem;
 }

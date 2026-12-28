@@ -521,7 +521,7 @@ async function complete() {
 	gap: 6px;
 	padding: 8px 14px;
 	background: var(--color-primary-element, #0082c9);
-	color: #fff;
+	color: var(--color-primary-element-text);
 	font-size: 13px;
 	font-weight: 600;
 	border-radius: var(--border-radius-element, 8px);
@@ -624,8 +624,8 @@ async function complete() {
 }
 .error {
 	padding: 0.75rem;
-	background: var(--color-error, #c62828);
-	color: white;
+	background: var(--color-error);
+	color: var(--color-error-text);
 	border-radius: var(--border-radius);
 	margin-top: 1rem;
 }

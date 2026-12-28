@@ -145,10 +145,10 @@ async function submit() {
 .submit-error {
 	margin: 1rem 0 0;
 	padding: 0.5rem 0.75rem;
-	background: rgba(198, 40, 40, 0.1);
-	border-left: 3px solid #c62828;
+	background: var(--color-error);
+	border-left: 3px solid var(--color-element-error);
 	border-radius: var(--border-radius);
-	color: #c62828;
+	color: var(--color-error-text);
 	font-size: 0.9rem;
 }
 </style>

@@ -129,13 +129,13 @@ async function submit() {
 .config-dialog__warning {
 	margin-top: 1rem;
 	padding: 0.5rem 0.75rem;
-	background: var(--color-warning-text, #7a4a00);
-	color: white;
+	background: var(--color-warning);
+	color: var(--color-warning-text);
 	border-radius: var(--border-radius);
 	font-size: 0.85rem;
 }
 .config-dialog__error {
-	color: var(--color-error, #c62828);
+	color: var(--color-error-text);
 	margin-top: 0.75rem;
 	font-size: 0.85rem;
 }
@@ -159,7 +159,7 @@ async function submit() {
 	background: none;
 	border: none;
 	cursor: pointer;
-	color: #c0392b;
+	color: var(--color-element-error);
 	font-size: 1rem;
 	font-weight: bold;
 	padding: 0 4px;

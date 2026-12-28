@@ -202,6 +202,6 @@ async function remove(userId: string) {
 .share-dialog__error {
 	margin: 0.75rem 0 0 0;
 	font-size: 0.85rem;
-	color: var(--color-error);
+	color: var(--color-error-text);
 }
 </style>

@@ -416,12 +416,12 @@ async function complete() {
 .warn {
 	margin-top: 0.5rem;
 	font-size: 0.85rem;
-	color: var(--color-warning-text, #8a6d00);
+	color: var(--color-warning-text, #664700);
 }
 .error {
 	padding: 0.75rem;
-	background: var(--color-error, #c62828);
-	color: white;
+	background: var(--color-error);
+	color: var(--color-error-text);
 	border-radius: var(--border-radius);
 	margin-top: 1rem;
 }

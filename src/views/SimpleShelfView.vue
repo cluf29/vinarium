@@ -919,7 +919,7 @@ async function loadAllSlots() {
 	display: flex;
 	flex-direction: column;
 	max-height: calc(100vh - 140px);
-	background: #fff;
+	background: var(--color-main-background);
 	border: 1px solid var(--color-border, #d2d4d7);
 	border-radius: 12px;
 	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
@@ -941,8 +941,8 @@ async function loadAllSlots() {
 .parkzone__count {
 	font-size: 11.5px;
 	font-weight: 600;
-	background: #e9f0f9;
-	color: #5481b8;
+	background: var(--color-primary-element-light);
+	color: var(--color-primary-element-light-text);
 	border-radius: 10px;
 	padding: 2px 9px;
 }
@@ -972,15 +972,15 @@ async function loadAllSlots() {
 .park-list { scrollbar-width: thin; scrollbar-color: var(--color-background-dark) transparent; }
 .park-list::-webkit-scrollbar { width: 6px; }
 .park-list::-webkit-scrollbar-thumb { background: var(--color-background-dark); border-radius: 3px; }
-.park-list::-webkit-scrollbar-thumb:hover { background: #c8c9cc; }
+.park-list::-webkit-scrollbar-thumb:hover { background: var(--color-border-maxcontrast); }
 
 .park-card {
 	display: flex;
 	align-items: center;
 	gap: 8px;
 	padding: 8px 10px;
-	background: #fff;
-	border: 1px solid var(--color-border-light, #e2e3e5);
+	background: var(--color-main-background);
+	border: 1px solid var(--color-border, #d2d4d7);
 	border-radius: var(--border-radius-element, 8px);
 	cursor: grab;
 	user-select: none;
@@ -1078,7 +1078,7 @@ async function loadAllSlots() {
 	display: inline-flex;
 	align-items: center;
 	height: var(--default-clickable-area, 44px);
-	background: #fff;
+	background: var(--color-main-background);
 	border: 1px solid var(--color-border, #d2d4d7);
 	border-radius: var(--border-radius-element, 8px);
 	color: var(--color-text-maxcontrast);
@@ -1088,7 +1088,7 @@ async function loadAllSlots() {
 .shelf-tab.active {
 	background: var(--color-primary-element, #0082c9);
 	border-color: var(--color-primary-element, #0082c9);
-	color: #fff;
+	color: var(--color-primary-element-text);
 }
 /* Regal-Umsortierung (#191): nur der Griff startet den Drag — der Tab selbst
    bleibt klickbar und ein Flaschen-Drag greift hier nicht mit. */
@@ -1179,7 +1179,7 @@ async function loadAllSlots() {
 
 /* Compartment als self-fitting Card (Card-System aus Dashboard v4) */
 .compartment {
-	background: #fff;
+	background: var(--color-main-background);
 	border: 1px solid var(--color-border, #d2d4d7);
 	border-radius: 12px;
 	box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
@@ -1236,12 +1236,12 @@ async function loadAllSlots() {
 .compartment:hover .compartment__config-btn,
 .compartment:hover .compartment__delete-btn { opacity: 0.7; }
 .compartment__config-btn:hover { background: var(--color-background-hover); opacity: 1 !important; color: var(--color-main-text); }
-.compartment__delete-btn:hover { background: var(--color-background-hover); opacity: 1 !important; color: #b03b33; }
+.compartment__delete-btn:hover { background: var(--color-background-hover); opacity: 1 !important; color: var(--color-error-text); }
 
 /* Ebene als Sub-Sektion innerhalb der Compartment-Card */
 .level {
 	padding: 14px 18px;
-	border-bottom: 1px solid #c8c8c8;
+	border-bottom: 1px solid var(--color-border-dark, #dbdbdb);
 	/* Fixe Slot-Größe — alle Slots gleich groß, völlig unabhängig vom Container */
 	--slot-w: 138px;
 	--gap: 8px;
@@ -1302,7 +1302,7 @@ async function loadAllSlots() {
 	width: var(--slot-w);
 	height: 72px;
 	border: 1px solid var(--color-border, #d2d4d7);
-	background: #fff;
+	background: var(--color-main-background);
 	color: var(--color-text-maxcontrast);
 	display: flex;
 	align-items: center;
@@ -1339,7 +1339,7 @@ async function loadAllSlots() {
 	color: rgba(255, 255, 255, 0.85);
 }
 .slot:not(.occupied) .slot__id {
-	color: #555;
+	color: var(--color-text-maxcontrast);
 }
 .slot__id-h {
 	margin-left: 1px;
@@ -1414,14 +1414,14 @@ async function loadAllSlots() {
 .legend-sw--dessert { background: linear-gradient(160deg, #c89352, #8e6128); }
 .legend-sw--fortified { background: linear-gradient(160deg, #86462f, #532b1f); }
 .legend-sw--empty {
-	background: #fcfcfd;
-	border: 1px solid var(--color-border-light, #e2e3e5);
+	background: var(--color-main-background);
+	border: 1px solid var(--color-border, #d2d4d7);
 }
 .error {
 	margin-top: 1rem;
 	padding: 0.75rem;
-	background: var(--color-error, #c62828);
-	color: white;
+	background: var(--color-error);
+	color: var(--color-error-text);
 	border-radius: var(--border-radius);
 }
 </style>

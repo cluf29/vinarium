@@ -464,11 +464,14 @@ function goToActivity() {
 	padding: 20px 24px;
 	max-width: 1200px;
 }
+@media (max-width: 1024px) {
+	.dashboard { padding-left: 56px; }
+}
 
 .error {
 	padding: 0.75rem;
-	background: #c62828;
-	color: #fff;
+	background: var(--color-error);
+	color: var(--color-error-text);
 	border-radius: var(--border-radius);
 	margin-bottom: 1rem;
 }
@@ -581,7 +584,7 @@ function goToActivity() {
 
 /* Bestand-Hero */
 .stock {
-	background: #fff;
+	background: var(--color-main-background);
 	border: 1px solid var(--color-border, #d2d4d7);
 	border-radius: 12px;
 	padding: 20px 24px;
@@ -658,7 +661,7 @@ function goToActivity() {
 
 /* Hero "Bald trinken" — vereinheitlichtes Padding/Spacing mit Bestand-Hero */
 .hero {
-	background: linear-gradient(180deg, #fafbfc 0%, #fff 100%);
+	background: linear-gradient(180deg, var(--color-background-hover) 0%, var(--color-main-background) 100%);
 	border: 1px solid var(--color-border, #d2d4d7);
 	border-radius: 12px;
 	padding: 20px 24px;
@@ -696,8 +699,8 @@ function goToActivity() {
 	.hero__cards { grid-template-columns: repeat(2, 1fr); }
 }
 .hcard {
-	background: #fff;
-	border: 1px solid var(--color-border-light, #e2e3e5);
+	background: var(--color-main-background);
+	border: 1px solid var(--color-border, #d2d4d7);
 	border-radius: 10px;
 	overflow: hidden;
 	cursor: pointer;
@@ -731,7 +734,7 @@ function goToActivity() {
 	top: 8px;
 	right: 10px;
 	background: rgba(255, 255, 255, 0.92);
-	color: var(--color-main-text);
+	color: #222;
 	font-size: 11px;
 	font-weight: 700;
 	border-radius: 10px;
@@ -746,7 +749,7 @@ function goToActivity() {
 	margin-bottom: 3px;
 }
 .hcard__meta { font-size: 12px; color: var(--color-text-maxcontrast); }
-.hcard__meta--urgent { color: #b03b33; font-weight: 600; }
+.hcard__meta--urgent { color: var(--color-error-text); font-weight: 600; }
 
 /* Top & Flop */
 .topflop {
@@ -783,7 +786,7 @@ function goToActivity() {
 	margin-bottom: 6px;
 }
 .topflop__label--top { color: var(--color-primary-element, #0082c9); }
-.topflop__label--flop { color: #b03b33; }
+.topflop__label--flop { color: var(--color-error-text); }
 .topflop .lst li {
 	display: grid;
 	grid-template-columns: auto 1fr auto auto;
@@ -806,7 +809,7 @@ function goToActivity() {
 	.row-2 { grid-template-columns: 1fr; }
 }
 .dash-card {
-	background: #fff;
+	background: var(--color-main-background);
 	border: 1px solid var(--color-border, #d2d4d7);
 	border-radius: var(--border-radius, 8px);
 	padding: 16px 18px;
@@ -832,7 +835,7 @@ function goToActivity() {
 .lst { list-style: none; padding: 0; margin: 0; }
 .lst li {
 	padding: 10px 0;
-	border-top: 1px solid var(--color-border-light, #e2e3e5);
+	border-top: 1px solid var(--color-border, #d2d4d7);
 	display: flex;
 	align-items: center;
 	gap: 10px;
@@ -880,7 +883,7 @@ function goToActivity() {
 .lst-activity { list-style: none; padding: 0; margin: 0; }
 .lst-activity li {
 	padding: 10px 0;
-	border-top: 1px solid var(--color-border-light, #e2e3e5);
+	border-top: 1px solid var(--color-border, #d2d4d7);
 	display: grid;
 	grid-template-columns: 90px 1fr auto;
 	align-items: center;
@@ -907,8 +910,8 @@ function goToActivity() {
 	white-space: nowrap;
 	justify-self: start;
 }
-.chip--purchase { background: #eaf5ee; color: #2f7d49; }
-.chip--tasting { background: #eeeeee; color: #5a5a5a; }
-.chip--gifted { background: #fbf3e6; color: #9a6c25; }
-.chip--lost { background: #fbecea; color: #b03b33; }
+.chip--purchase { background: var(--color-success); color: var(--color-success-text); }
+.chip--tasting { background: var(--color-background-dark); color: var(--color-text-maxcontrast); }
+.chip--gifted { background: var(--color-warning); color: var(--color-warning-text); }
+.chip--lost { background: var(--color-error); color: var(--color-error-text); }
 </style>

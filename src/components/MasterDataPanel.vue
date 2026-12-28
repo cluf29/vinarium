@@ -403,7 +403,7 @@ async function performDelete() {
 }
 .md-tbl td {
 	padding: 11px 10px;
-	border-bottom: 1px solid var(--color-border-light, #e2e3e5);
+	border-bottom: 1px solid var(--color-border, #d2d4d7);
 	vertical-align: middle;
 }
 .md-tbl tbody tr:last-child td { border-bottom: none; }
@@ -456,7 +456,7 @@ async function performDelete() {
 	right: 0;
 	bottom: 0;
 	height: 1px;
-	background: var(--color-border-light, #e2e3e5);
+	background: var(--color-border, #d2d4d7);
 }
 .md-wines-grouped tbody tr.vintage-row:not(.is-last) td:first-child::after {
 	left: 30px;
@@ -471,7 +471,7 @@ async function performDelete() {
 	right: 0;
 	top: 0;
 	height: 1px;
-	background: var(--color-border-light, #e2e3e5);
+	background: var(--color-border, #d2d4d7);
 }
 .md-wines-grouped tbody tr.wine-head + tr.vintage-row td:first-child::before {
 	left: 30px;
@@ -489,9 +489,9 @@ async function performDelete() {
 	white-space: nowrap;
 	font-variant-numeric: tabular-nums;
 }
-.tw.future { background: #fff5e0; color: #b87600; }
-.tw.active { background: #e6f4e8; color: #1e6b2a; }
-.tw.past   { background: #fce8e8; color: #8a2828; }
+.tw.future { background: var(--color-warning); color: var(--color-warning-text); }
+.tw.active { background: var(--color-success); color: var(--color-success-text); }
+.tw.past   { background: var(--color-error); color: var(--color-error-text); }
 
 /* Rating bar mirrors InventoryView .rat */
 .rat {
@@ -541,7 +541,7 @@ async function performDelete() {
 	font-family: inherit;
 	font-size: 13px;
 	font-weight: 600;
-	color: #555;
+	color: var(--color-text-maxcontrast);
 	background: none;
 	border: none;
 	padding: 6px 14px;
@@ -549,7 +549,7 @@ async function performDelete() {
 	cursor: pointer;
 }
 .master-data__tab--active {
-	background: #fff;
+	background: var(--color-main-background);
 	color: var(--color-primary-element, #0082c9);
 	box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
 }
@@ -574,10 +574,10 @@ async function performDelete() {
 .master-data__error {
 	margin: 1rem 0 0;
 	padding: 0.5rem 0.75rem;
-	background: rgba(198, 40, 40, 0.1);
-	border-left: 3px solid #c62828;
+	background: var(--color-error);
+	border-left: 3px solid var(--color-element-error);
 	border-radius: var(--border-radius);
-	color: #c62828;
+	color: var(--color-error-text);
 	font-size: 0.9rem;
 }
 </style>

@@ -283,17 +283,17 @@ async function submit() {
 	transition: border-color 0.12s, color 0.12s, background 0.12s;
 }
 .rebuy__opt:hover { border-color: var(--color-border-dark) !important; }
-.rebuy__opt--yes, .rebuy__opt--yes:focus { background: #eaf5ee !important; border-color: #2f7d49 !important; color: #2f7d49 !important; }
-.rebuy__opt--no, .rebuy__opt--no:focus { background: #fbecea !important; border-color: #b03b33 !important; color: #b03b33 !important; }
+.rebuy__opt--yes, .rebuy__opt--yes:focus { background: var(--color-success) !important; border-color: var(--color-element-success) !important; color: var(--color-success-text) !important; }
+.rebuy__opt--no, .rebuy__opt--no:focus { background: var(--color-error) !important; border-color: var(--color-element-error) !important; color: var(--color-error-text) !important; }
 .rebuy__state { font-size: 0.82rem; color: var(--color-text-maxcontrast); margin-left: 0.25rem; }
 .actions { display: flex; justify-content: flex-end; gap: 0.5rem; margin-top: 1.5rem; }
 .submit-error {
 	margin: 1rem 0 0;
 	padding: 0.5rem 0.75rem;
-	background: rgba(198, 40, 40, 0.1);
-	border-left: 3px solid #c62828;
+	background: var(--color-error);
+	border-left: 3px solid var(--color-element-error);
 	border-radius: var(--border-radius);
-	color: #c62828;
+	color: var(--color-error-text);
 	font-size: 0.9rem;
 }
 
@@ -366,7 +366,7 @@ async function submit() {
 .photo-file-input { display: none; }
 .photo-error {
 	font-size: 0.8rem;
-	color: var(--color-error, #c62828);
+	color: var(--color-error-text);
 	margin: 0.25rem 0 0;
 }
 </style>

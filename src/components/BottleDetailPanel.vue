@@ -610,7 +610,7 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKeydown))
 
 .bd-error {
 	font-size: 12px;
-	color: var(--color-error, #c62828);
+	color: var(--color-error-text);
 	margin: 12px 0 0;
 }
 

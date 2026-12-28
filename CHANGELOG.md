@@ -7,6 +7,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.7.2] - 2026-12-28
+
+### Fixed
+- **Compatibilité thème sombre Nextcloud** : cartes, champs, onglets, puces de statut et bandeaux d'erreur utilisent les variables de thème Nextcloud, lisibles en clair comme en sombre ; les couleurs de vin, étiquettes et photos restent inchangées.
+- **Mobile** : marge gauche des vues sous 1024 px pour dégager le bouton de navigation Nextcloud.
+
 ## [0.7.1] - 2026-12-27
 
 ### Fixed

@@ -188,7 +188,7 @@ function confirm() {
 	gap: 8px;
 }
 .crop-dialog__error {
-	color: #c62828;
+	color: var(--color-error-text);
 	font-size: 13px;
 	margin: 0;
 }

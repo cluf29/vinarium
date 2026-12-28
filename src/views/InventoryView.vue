@@ -505,6 +505,9 @@ function formatSlotLabel(b: { status: BottleStatus; slot_id: number | null; slot
 	padding: 20px 24px;
 	max-width: 1400px;
 }
+@media (max-width: 1024px) {
+	.inventory-view { padding-left: 56px; }
+}
 .inventory-view__header {
 	display: flex;
 	align-items: baseline;
@@ -588,7 +591,7 @@ function formatSlotLabel(b: { status: BottleStatus; slot_id: number | null; slot
 	align-items: end;
 	margin-bottom: 0;
 	padding: 0.875rem 1rem;
-	background: #fff;
+	background: var(--color-main-background);
 	border: 1px solid var(--color-border, #d2d4d7);
 	border-radius: var(--border-radius);
 }
@@ -679,10 +682,10 @@ function formatSlotLabel(b: { status: BottleStatus; slot_id: number | null; slot
 	gap: 5px;
 	white-space: nowrap;
 }
-.chip--stk { background: #eaf5ee; color: #2f7d49; }
-.chip--csm { background: #eeeeee; color: #5a5a5a; }
-.chip--gft { background: #fbf3e6; color: #9a6c25; }
-.chip--lst { background: #fbecea; color: #b03b33; }
+.chip--stk { background: var(--color-success); color: var(--color-success-text); }
+.chip--csm { background: var(--color-background-dark); color: var(--color-text-maxcontrast); }
+.chip--gft { background: var(--color-warning); color: var(--color-warning-text); }
+.chip--lst { background: var(--color-error); color: var(--color-error-text); }
 /* Süße ist eine Zusatzinfo neben dem Weinnamen, kein Status — daher
    zurückhaltender als die Status-Chips (#89). */
 .chip--swt {
@@ -734,10 +737,10 @@ function formatSlotLabel(b: { status: BottleStatus; slot_id: number | null; slot
 .restore-error {
 	margin: 1rem 0 0;
 	padding: 0.5rem 0.75rem;
-	background: rgba(198, 40, 40, 0.1);
-	border-left: 3px solid #c62828;
+	background: var(--color-error);
+	border-left: 3px solid var(--color-element-error);
 	border-radius: var(--border-radius);
-	color: #c62828;
+	color: var(--color-error-text);
 	font-size: 0.9rem;
 }
 .actions-cell {
@@ -752,7 +755,7 @@ function formatSlotLabel(b: { status: BottleStatus; slot_id: number | null; slot
 	vertical-align: middle;
 }
 .bottles td {
-	border-bottom: 1px solid var(--color-border-light, #e2e3e5);
+	border-bottom: 1px solid var(--color-border, #d2d4d7);
 }
 .bottles tbody tr:last-child td { border-bottom: none; }
 .bottles th {

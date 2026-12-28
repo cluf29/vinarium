@@ -296,6 +296,9 @@ onMounted(async () => {
 
 <style scoped>
 .tastings-view { padding: 20px 24px; max-width: 1400px; }
+@media (max-width: 1024px) {
+	.tastings-view { padding-left: 56px; }
+}
 .tastings-view__header {
 	display: flex;
 	justify-content: space-between;
@@ -423,7 +426,7 @@ onMounted(async () => {
 }
 .tastings-table td {
 	padding: 11px 10px;
-	border-bottom: 1px solid var(--color-border-light, #e2e3e5);
+	border-bottom: 1px solid var(--color-border, #d2d4d7);
 	vertical-align: middle;
 }
 .tastings-table tbody tr:last-child td { border-bottom: none; }
@@ -442,10 +445,10 @@ onMounted(async () => {
 .picker-error {
 	margin: 0;
 	padding: 0.5rem 0.75rem;
-	background: rgba(198, 40, 40, 0.1);
-	border-left: 3px solid #c62828;
+	background: var(--color-error);
+	border-left: 3px solid var(--color-element-error);
 	border-radius: var(--border-radius);
-	color: #c62828;
+	color: var(--color-error-text);
 	font-size: 0.9rem;
 }
 .picker { padding: 0.5rem 0; min-width: 400px; }

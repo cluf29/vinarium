@@ -205,7 +205,7 @@ async function submit() {
 	background: none;
 	border: none;
 	cursor: pointer;
-	color: #c0392b;
+	color: var(--color-element-error);
 	font-size: 1rem;
 	font-weight: bold;
 	padding: 0 4px;
@@ -231,7 +231,7 @@ async function submit() {
 	font-size: 0.9rem;
 }
 .wizard__error {
-	color: var(--color-error, #c62828);
+	color: var(--color-error-text);
 	margin-top: 0.75rem;
 	font-size: 0.85rem;
 }

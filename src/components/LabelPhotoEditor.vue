@@ -200,11 +200,11 @@ async function onRemove(side: LabelSide) {
 }
 .label-photos__remove {
 	background: none; border: none; cursor: pointer;
-	color: var(--color-error);
+	color: var(--color-error-text);
 	padding: 0 4px;
 }
 .label-photos__error {
-	color: var(--color-error);
+	color: var(--color-error-text);
 	font-size: 0.85em;
 }
 </style>

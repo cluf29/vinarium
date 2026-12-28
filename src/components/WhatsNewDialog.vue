@@ -194,7 +194,7 @@ defineExpose({ openArchive })
 	align-items: center;
 	justify-content: center;
 	background: var(--color-primary-element-light, #e5f2fa);
-	color: var(--color-primary-element, #0082c9);
+	color: var(--color-primary-element-light-text, #0082c9);
 }
 .whatsnew__body {
 	flex: 1;
