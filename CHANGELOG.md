@@ -7,6 +7,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.8.2] - 2026-12-31
+
+### Added
+- **Fenêtre « Nouveautés »** : `whatsnew/whatsnew.json` documente désormais les versions du fork — 0.7.0 (partage de cave, scan EAN, traduction française), 0.7.2 (thème sombre), 0.8.0 (application Android et synchronisation Nextcloud) et 0.8.2 (ce panneau) — en allemand, anglais et français. Le panneau « Nouveautés » (en bas à gauche) et le popup après mise à jour puisent dans ce catalogue local servi par l'app.
+
 ## [0.8.1] - 2026-12-31
 
 ### Fixed

@@ -1,4 +1,120 @@
 {
+	"0.8.2": [
+		{
+			"title": {
+				"de": "Neuerungen der Keller-App",
+				"en": "What's new for the cellar app",
+				"fr": "Les nouveautés de la cave Vinarium"
+			},
+			"text": {
+				"de": "Das Fenster „Neuerungen“ nennt jetzt auch die Änderungen dieses Forks: Kellerfreigabe, Barcode-Scan, französische Übersetzung, Android-App und Abgleich mit Nextcloud.",
+				"en": "The “What's new” window now covers the changes in this fork: cellar sharing, barcode scan, French translation, Android app and Nextcloud sync.",
+				"fr": "Le panneau « Nouveautés » présente désormais aussi les évolutions de ce fork : partage de cave, scan de codes-barres, traduction française, application Android et synchronisation Nextcloud."
+			},
+			"icon": "star",
+			"where": {
+				"de": "Navigation, unten links",
+				"en": "Navigation, bottom left",
+				"fr": "Navigation, en bas à gauche"
+			}
+		}
+	],
+	"0.8.0": [
+		{
+			"title": {
+				"de": "Android-App und Abgleich mit Nextcloud",
+				"en": "Android app and Nextcloud sync",
+				"fr": "Application Android et synchronisation Nextcloud"
+			},
+			"text": {
+				"de": "Die eigenständige Android-App Vinarium lässt sich ohne Nextcloud nutzen und optional mit dieser Instanz verbinden; Keller, Weine, Flaschen und Verkostungen werden in beide Richtungen abgeglichen.",
+				"en": "The standalone Vinarium Android app works without Nextcloud and can link to this instance; cellar, wines, bottles and tastings sync both ways.",
+				"fr": "L'application Android autonome Vinarium fonctionne sans Nextcloud et peut se lier à cette instance ; cave, vins, bouteilles et dégustations se synchronisent dans les deux sens."
+			},
+			"icon": "bottle-wine",
+			"where": {
+				"de": "Android-App, Einstellungen",
+				"en": "Android app, settings",
+				"fr": "Application Android, réglages"
+			}
+		}
+	],
+	"0.7.2": [
+		{
+			"title": {
+				"de": "Dunkles Design",
+				"en": "Dark mode",
+				"fr": "Thème sombre"
+			},
+			"text": {
+				"de": "Die Oberfläche folgt dem dunklen Nextcloud-Design; Karten, Felder und Hinweise bleiben in beiden Designs gut lesbar.",
+				"en": "The interface follows the dark Nextcloud theme; cards, fields and notices stay readable in both themes.",
+				"fr": "L'interface suit le thème sombre de Nextcloud ; cartes, champs et messages restent lisibles dans les deux thèmes."
+			},
+			"icon": "grid",
+			"where": {
+				"de": "Ganze App",
+				"en": "Whole app",
+				"fr": "Toute l'application"
+			}
+		}
+	],
+	"0.7.0": [
+		{
+			"title": {
+				"de": "Keller gemeinsam nutzen",
+				"en": "Share your cellar",
+				"fr": "Partager votre cave"
+			},
+			"text": {
+				"de": "Ein Keller lässt sich für eine andere Nextcloud-Person zur gemeinsamen Bearbeitung freigeben – mit vollem Zugriff auf Flaschen, Weine, Regale und Verkostungen.",
+				"en": "A cellar can be shared with another Nextcloud user for joint editing, with full access to bottles, wines, shelves and tastings.",
+				"fr": "Une cave peut être partagée avec un autre utilisateur Nextcloud pour une édition commune, avec accès complet aux bouteilles, vins, étagères et dégustations."
+			},
+			"icon": "folder",
+			"where": {
+				"de": "Keller, Freigabe",
+				"en": "Cellar, sharing",
+				"fr": "Cave, partage"
+			}
+		},
+		{
+			"title": {
+				"de": "Barcodes scannen",
+				"en": "Scan barcodes",
+				"fr": "Scanner les codes-barres"
+			},
+			"text": {
+				"de": "Weinetiketten lassen sich per Kamera am Barcode erfassen; ein bereits bekannter Wein wird lokal vorgeschlagen.",
+				"en": "Wine labels can be scanned by camera barcode; an already known wine is suggested locally.",
+				"fr": "Les étiquettes peuvent être scannées à la caméra ; un vin déjà connu est proposé localement."
+			},
+			"icon": "camera",
+			"where": {
+				"de": "Kauf erfassen, Wein bearbeiten",
+				"en": "Record purchase, edit wine",
+				"fr": "Enregistrer un achat, modifier un vin"
+			}
+		},
+		{
+			"title": {
+				"de": "Französische Übersetzung",
+				"en": "French translation",
+				"fr": "Traduction française"
+			},
+			"text": {
+				"de": "Vinarium steht vollständig auf Französisch zur Verfügung.",
+				"en": "Vinarium is now fully available in French.",
+				"fr": "Vinarium est entièrement disponible en français."
+			},
+			"icon": "translate",
+			"where": {
+				"de": "Ganze App",
+				"en": "Whole app",
+				"fr": "Toute l'application"
+			}
+		}
+	],
 	"0.6.0": [
 		{
 			"title": {
