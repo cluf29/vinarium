@@ -22,6 +22,7 @@ use OCA\Vinarium\Exception\SlotOccupiedException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\DB\Exception as DBException;
 use OCP\IDBConnection;
 use Throwable;
 
@@ -41,6 +42,35 @@ class BottleService {
 	}
 
 	/**
+	 * Create a purchase and its bottles as one atomic unit: nothing is left
+	 * behind if any step (purchase validation, bottle UUID collision, ...) fails.
+	 *
+	 * @param array<string, mixed> $purchaseData
+	 * @param list<string>|null $bottleUuids optional client uuids, one per bottle in order
+	 * @return array{purchase: Purchase, bottles: Bottle[]}
+	 */
+	public function createPurchaseWithBottles(
+		string $userId,
+		int $vintageId,
+		array $purchaseData,
+		?string $purchaseUuid = null,
+		?array $bottleUuids = null,
+	): array {
+		$this->db->beginTransaction();
+		try {
+			$purchase = $purchaseUuid !== null
+				? $this->purchaseService->create($userId, $vintageId, $purchaseData, $purchaseUuid)
+				: $this->purchaseService->create($userId, $vintageId, $purchaseData);
+			$bottles = $this->createBottlesForPurchase((int)$purchase->getId(), $userId, $bottleUuids);
+			$this->db->commit();
+			return ['purchase' => $purchase, 'bottles' => $bottles];
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
+	}
+
+	/**
 	 * Bulk-create N bottles for a purchase, all parked (slot_id = NULL, status = in_storage).
 	 *
 	 * @param list<string>|null $bottleUuids optional client uuids, one per bottle in order
@@ -50,6 +80,13 @@ class BottleService {
 		$purchase = $this->purchaseService->get($purchaseId, $userId);
 		$count = $purchase->getQuantity();
 		$uuids = $bottleUuids !== null ? $this->normalizeBottleUuids($bottleUuids, $count) : null;
+		if ($uuids !== null) {
+			foreach ($uuids as $candidate) {
+				if ($this->bottleMapper->uuidExists($candidate)) {
+					throw new ValidationException('UUID already in use');
+				}
+			}
+		}
 		// Nothing to inherit since #190: the label hangs on the vintage, so every new
 		// bottle of it shows the existing photo without carrying a copy of the reference.
 
@@ -61,7 +98,14 @@ class BottleService {
 				$bottle->setUuid($uuids[$i] ?? Uuid::generate());
 				$bottle->setPurchaseId($purchase->getId());
 				$bottle->setStatus(Bottle::STATUS_IN_STORAGE);
-				$bottle = $this->bottleMapper->insert($bottle);
+				try {
+					$bottle = $this->bottleMapper->insert($bottle);
+				} catch (DBException $e) {
+					if ($e->getReason() === DBException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+						throw new ValidationException('UUID already in use', 0, $e);
+					}
+					throw $e;
+				}
 				$this->syncLog?->record($userId, 'bottle', (int)$bottle->getId(), 'create');
 				$bottles[] = $bottle;
 			}

@@ -16,6 +16,7 @@ use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\DB\Exception as DBException;
 
 class PurchaseService {
 
@@ -64,6 +65,9 @@ class PurchaseService {
 		$this->vintageService->get($vintageId, $userId);
 		$this->validate($data);
 		$uuidValue = $this->resolveUuid($uuid);
+		if ($this->purchaseMapper->uuidExists($uuidValue)) {
+			throw new ValidationException('UUID already in use');
+		}
 
 		$purchase = new Purchase();
 		$purchase->setUuid($uuidValue);
@@ -75,7 +79,14 @@ class PurchaseService {
 		$purchase->setQuantity((int)($data['quantity'] ?? 1));
 		$purchase->setBottleSizeMl((int)($data['bottleSizeMl'] ?? 750));
 		$purchase->setNotes(isset($data['notes']) ? (string)$data['notes'] : null);
-		$purchase = $this->purchaseMapper->insert($purchase);
+		try {
+			$purchase = $this->purchaseMapper->insert($purchase);
+		} catch (DBException $e) {
+			if ($e->getReason() === DBException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+				throw new ValidationException('UUID already in use', 0, $e);
+			}
+			throw $e;
+		}
 		$this->syncLog?->record($userId, 'purchase', (int)$purchase->getId(), 'create');
 		return $purchase;
 	}

@@ -142,16 +142,14 @@ class PurchaseController extends Controller {
 					(int)($data['quantity'] ?? 1),
 				);
 			}
-			$purchase = $normalizedUuid !== null
-				? $this->purchaseService->create($ownerId, $vintageId, $data, $normalizedUuid)
-				: $this->purchaseService->create($ownerId, $vintageId, $data);
-			$bottles = $normalizedBottleUuids !== null
-				? $this->bottleService->createBottlesForPurchase($purchase->getId(), $ownerId, $normalizedBottleUuids)
-				: $this->bottleService->createBottlesForPurchase($purchase->getId(), $ownerId);
-			return new DataResponse([
-				'purchase' => $purchase,
-				'bottles' => $bottles,
-			], Http::STATUS_CREATED);
+			$result = $this->bottleService->createPurchaseWithBottles(
+				$ownerId,
+				$vintageId,
+				$data,
+				$normalizedUuid,
+				$normalizedBottleUuids,
+			);
+			return new DataResponse($result, Http::STATUS_CREATED);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (ValidationException $e) {

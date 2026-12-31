@@ -159,6 +159,44 @@ class TastingServiceTest extends TestCase {
 		$this->service->update(7, 'alice', ['tastedAt' => $future]);
 	}
 
+	public function testCreateRejectsNonScalarTastedAt(): void {
+		$this->bottleService->expects($this->once())->method('get')->with(42, 'alice');
+		$this->tastingMapper->expects($this->never())->method('insert');
+
+		$this->expectException(ValidationException::class);
+		$this->expectExceptionMessage('Invalid tasting date');
+		$this->service->create('alice', 42, ['tastedAt' => []]);
+	}
+
+	public function testUpdateRejectsNonScalarTastedAt(): void {
+		$existing = new Tasting();
+		$existing->setId(7);
+		$existing->setBottleId(42);
+		$this->tastingMapper->expects($this->once())->method('find')->with(7)->willReturn($existing);
+		$this->bottleService->expects($this->once())->method('get')->with(42, 'alice');
+		$this->tastingMapper->expects($this->never())->method('update');
+
+		$this->expectException(ValidationException::class);
+		$this->expectExceptionMessage('Invalid tasting date');
+		$this->service->update(7, 'alice', ['tastedAt' => ['2026-05-18']]);
+	}
+
+	public function testCreateRejectsUuidAlreadyInUse(): void {
+		$this->bottleService->expects($this->once())->method('get')->with(42, 'alice');
+		$this->tastingMapper->expects($this->once())->method('uuidExists')
+			->with('11111111-1111-4111-8111-111111111111')->willReturn(true);
+		$this->tastingMapper->expects($this->never())->method('insert');
+
+		$this->expectException(ValidationException::class);
+		$this->expectExceptionMessage('UUID already in use');
+		$this->service->create(
+			'alice',
+			42,
+			['tastedAt' => '2026-05-18'],
+			'11111111-1111-4111-8111-111111111111',
+		);
+	}
+
 	public function testStatsCountTheUserMonthShortlyAfterMidnight(): void {
 		$service = new TastingService($this->tastingMapper, $this->bottleService, $this->db, UserClockTest::clock($this, '2026-11-30T23:30:00Z'));
 		$this->tastingMapper->expects($this->once())->method('countByOwnerYear')->with('alice', 2026);

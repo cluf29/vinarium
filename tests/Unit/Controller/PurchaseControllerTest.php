@@ -43,25 +43,25 @@ class PurchaseControllerTest extends TestCase {
 		return new PurchaseController($this->request, $userId, $this->purchaseService, $this->bottleService, $this->purchaseWizardService, $this->cellarShareService);
 	}
 
-	public function testCreateAlsoCreatesBottles(): void {
+	public function testCreateAlsoCreatesBottlesAtomically(): void {
 		$purchase = new Purchase();
 		$purchase->setId(42);
 		$purchase->setQuantity(6);
-		$bottle = new Bottle();
-		$this->purchaseService->expects($this->once())->method('create')
-			->with('alice', 7, ['quantity' => 6, 'bottleSizeMl' => 750])
-			->willReturn($purchase);
-		$this->bottleService->expects($this->once())->method('createBottlesForPurchase')
-			->with(42, 'alice')
-			->willReturn([$bottle, $bottle, $bottle, $bottle, $bottle, $bottle]);
+		$bottles = array_fill(0, 6, new Bottle());
+		$this->purchaseService->expects($this->never())->method('create');
+		$this->bottleService->expects($this->once())->method('createPurchaseWithBottles')
+			->with('alice', 7, ['quantity' => 6, 'bottleSizeMl' => 750], null, null)
+			->willReturn(['purchase' => $purchase, 'bottles' => $bottles]);
 
 		$response = $this->controller()->create(7, ['quantity' => 6, 'bottleSizeMl' => 750]);
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+		$this->assertSame($purchase, $response->getData()['purchase']);
 		$this->assertCount(6, $response->getData()['bottles']);
 	}
 
 	public function testCreateValidationError(): void {
-		$this->purchaseService->method('create')->willThrowException(new ValidationException('bad'));
+		$this->bottleService->method('createPurchaseWithBottles')
+			->willThrowException(new ValidationException('bad'));
 		$response = $this->controller()->create(7, ['quantity' => 0]);
 		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
 	}

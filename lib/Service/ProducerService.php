@@ -15,6 +15,7 @@ use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\DB\Exception as DBException;
 
 class ProducerService {
 
@@ -60,6 +61,9 @@ class ProducerService {
 		FieldLimits::assertOptionalUrl($website, 'website');
 		FieldLimits::assertLength($notes, 'notes', FieldLimits::TEXT);
 		$uuidValue = $this->resolveUuid($uuid);
+		if ($this->producerMapper->uuidExists($uuidValue)) {
+			throw new ValidationException('UUID already in use');
+		}
 
 		$producer = new Producer();
 		$producer->setUuid($uuidValue);
@@ -69,7 +73,14 @@ class ProducerService {
 		$producer->setRegion($region);
 		$producer->setWebsite($website);
 		$producer->setNotes($notes);
-		$producer = $this->producerMapper->insert($producer);
+		try {
+			$producer = $this->producerMapper->insert($producer);
+		} catch (DBException $e) {
+			if ($e->getReason() === DBException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+				throw new ValidationException('UUID already in use', 0, $e);
+			}
+			throw $e;
+		}
 		$this->syncLog?->record($userId, 'producer', (int)$producer->getId(), 'create');
 		return $producer;
 	}

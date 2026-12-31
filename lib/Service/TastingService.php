@@ -17,6 +17,7 @@ use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\DB\Exception as DBException;
 use OCP\IDBConnection;
 
 class TastingService {
@@ -65,15 +66,14 @@ class TastingService {
 	public function create(string $userId, int $bottleId, array $data, ?string $uuid = null): Tasting {
 		$this->bottleService->get($bottleId, $userId);
 		$uuidValue = $this->resolveUuid($uuid);
+		if ($this->tastingMapper->uuidExists($uuidValue)) {
+			throw new ValidationException('UUID already in use');
+		}
 
 		$tasting = new Tasting();
 		$tasting->setUuid($uuidValue);
 		$tasting->setBottleId($bottleId);
-		try {
-			$tastedAt = new DateTime($data['tastedAt'] ?? 'now', new \DateTimeZone('UTC'));
-		} catch (\Exception $e) {
-			throw new ValidationException('Invalid tasting date');
-		}
+		$tastedAt = $this->parseTastedAt($data['tastedAt'] ?? 'now');
 		$this->assertTastedAtNotInFuture($tastedAt);
 		$tasting->setTastedAt($tastedAt);
 
@@ -97,7 +97,14 @@ class TastingService {
 			$tasting->setWouldRebuy($data['wouldRebuy'] === null ? null : (bool)$data['wouldRebuy']);
 		}
 
-		$tasting = $this->tastingMapper->insert($tasting);
+		try {
+			$tasting = $this->tastingMapper->insert($tasting);
+		} catch (DBException $e) {
+			if ($e->getReason() === DBException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+				throw new ValidationException('UUID already in use', 0, $e);
+			}
+			throw $e;
+		}
 		$this->syncLog?->record($userId, 'tasting', (int)$tasting->getId(), 'create');
 		return $tasting;
 	}
@@ -195,11 +202,7 @@ class TastingService {
 		$tasting = $this->get($id, $userId);
 
 		if (isset($data['tastedAt'])) {
-			try {
-				$tastedAt = new DateTime($data['tastedAt'], new \DateTimeZone('UTC'));
-			} catch (\Exception $e) {
-				throw new ValidationException('Invalid tasting date');
-			}
+			$tastedAt = $this->parseTastedAt($data['tastedAt']);
 			$this->assertTastedAtNotInFuture($tastedAt);
 			$tasting->setTastedAt($tastedAt);
 		}
@@ -266,6 +269,17 @@ class TastingService {
 			'best_wine' => $this->tastingMapper->findBestRatedByOwner($userId),
 			'with_photos_count' => $this->tastingMapper->countWithPhotosByOwner($userId),
 		];
+	}
+
+	private function parseTastedAt(mixed $value): DateTime {
+		if (!is_string($value)) {
+			throw new ValidationException('Invalid tasting date');
+		}
+		try {
+			return new DateTime($value, new \DateTimeZone('UTC'));
+		} catch (\Exception $e) {
+			throw new ValidationException('Invalid tasting date', 0, $e);
+		}
 	}
 
 	/**

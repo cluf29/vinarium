@@ -15,6 +15,7 @@ use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\DB\Exception as DBException;
 
 class WineService {
 
@@ -65,6 +66,9 @@ class WineService {
 			32,
 		);
 		$uuidValue = $this->resolveUuid($uuid);
+		if ($this->wineMapper->uuidExists($uuidValue)) {
+			throw new ValidationException('UUID already in use');
+		}
 
 		$wine = new Wine();
 		$wine->setUuid($uuidValue);
@@ -74,7 +78,14 @@ class WineService {
 		$wine->setAppellation($data['appellation'] ?? null);
 		$wine->setNotes($data['notes'] ?? null);
 		$wine->setBarcode($data['barcode'] ?? null);
-		$wine = $this->wineMapper->insert($wine);
+		try {
+			$wine = $this->wineMapper->insert($wine);
+		} catch (DBException $e) {
+			if ($e->getReason() === DBException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+				throw new ValidationException('UUID already in use', 0, $e);
+			}
+			throw $e;
+		}
 		$this->syncLog?->record($userId, 'wine', (int)$wine->getId(), 'create');
 		return $wine;
 	}

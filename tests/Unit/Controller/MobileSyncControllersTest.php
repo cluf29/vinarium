@@ -174,11 +174,10 @@ class MobileSyncControllersTest extends TestCase {
 		$purchase->setId(42);
 		$data = ['quantity' => 2, 'bottleSizeMl' => 750];
 		$purchaseService->method('findByUuid')->willReturn(null);
-		$purchaseService->expects($this->once())->method('create')
-			->with('alice', 7, $data, self::UUID_A)->willReturn($purchase);
-		$bottleService->expects($this->once())->method('createBottlesForPurchase')
-			->with(42, 'alice', [self::UUID_B, self::UUID_C])
-			->willReturn([new Bottle(), new Bottle()]);
+		$purchaseService->expects($this->never())->method('create');
+		$bottleService->expects($this->once())->method('createPurchaseWithBottles')
+			->with('alice', 7, $data, self::UUID_A, [self::UUID_B, self::UUID_C])
+			->willReturn(['purchase' => $purchase, 'bottles' => [new Bottle(), new Bottle()]]);
 
 		$controller = new PurchaseController(
 			$this->request, 'alice', $purchaseService, $bottleService,
@@ -187,6 +186,7 @@ class MobileSyncControllersTest extends TestCase {
 		$response = $controller->create(7, $data, self::UUID_A, [self::UUID_B, self::UUID_C]);
 
 		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+		$this->assertSame($purchase, $response->getData()['purchase']);
 		$this->assertCount(2, $response->getData()['bottles']);
 	}
 
@@ -194,6 +194,7 @@ class MobileSyncControllersTest extends TestCase {
 		$purchaseService = $this->createMock(PurchaseService::class);
 		$bottleService = $this->createMock(BottleService::class);
 		$purchaseService->expects($this->never())->method('create');
+		$bottleService->expects($this->never())->method('createPurchaseWithBottles');
 		$bottleService->expects($this->never())->method('createBottlesForPurchase');
 
 		$controller = new PurchaseController(

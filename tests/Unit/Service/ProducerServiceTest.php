@@ -82,4 +82,27 @@ class ProducerServiceTest extends TestCase {
 		$this->expectException(ValidationException::class);
 		$this->service->create('alice', 'P', notes: str_repeat('x', 10001));
 	}
+
+	public function testCreateRejectsUuidAlreadyInUse(): void {
+		$this->producerMapper->expects($this->once())->method('uuidExists')
+			->with('11111111-1111-4111-8111-111111111111')->willReturn(true);
+		$this->producerMapper->expects($this->never())->method('insert');
+
+		$this->expectException(ValidationException::class);
+		$this->expectExceptionMessage('UUID already in use');
+		$this->service->create('alice', 'P', uuid: '11111111-1111-4111-8111-111111111111');
+	}
+
+	public function testCreateMapsUniqueConstraintViolationToValidationError(): void {
+		$this->producerMapper->method('uuidExists')->willReturn(false);
+		$dbException = $this->createMock(\OCP\DB\Exception::class);
+		$dbException->method('getReason')
+			->willReturn(\OCP\DB\Exception::REASON_UNIQUE_CONSTRAINT_VIOLATION);
+		$this->producerMapper->expects($this->once())->method('insert')
+			->willThrowException($dbException);
+
+		$this->expectException(ValidationException::class);
+		$this->expectExceptionMessage('UUID already in use');
+		$this->service->create('alice', 'P', uuid: '11111111-1111-4111-8111-111111111111');
+	}
 }

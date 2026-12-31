@@ -16,6 +16,7 @@ use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\DB\Exception as DBException;
 
 class VintageService {
 
@@ -66,13 +67,23 @@ class VintageService {
 		$this->wineService->get($wineId, $userId);
 		$this->assertValidYear($year);
 		$uuidValue = $this->resolveUuid($uuid);
+		if ($this->vintageMapper->uuidExists($uuidValue)) {
+			throw new ValidationException('UUID already in use');
+		}
 
 		$vintage = new Vintage();
 		$vintage->setUuid($uuidValue);
 		$vintage->setWineId($wineId);
 		$vintage->setYear($year);
 		$this->applyOptionalFields($vintage, $data);
-		$vintage = $this->vintageMapper->insert($vintage);
+		try {
+			$vintage = $this->vintageMapper->insert($vintage);
+		} catch (DBException $e) {
+			if ($e->getReason() === DBException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+				throw new ValidationException('UUID already in use', 0, $e);
+			}
+			throw $e;
+		}
 		$this->syncLog?->record($userId, 'vintage', (int)$vintage->getId(), 'create');
 		return $vintage;
 	}
