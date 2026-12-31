@@ -92,7 +92,7 @@ class UserDeletedListenerTest extends TestCase {
 		$this->assertEqualsCanonicalizing([
 			'tasting', 'bottle', 'purchase', 'vintage', 'wine', 'producer',
 			'slot', 'level', 'compartment', 'shelf', 'cellar',
-			'cellar_share', 'cellar_share',
+			'cellar_share', 'cellar_share', 'sync_log',
 		], $this->deletedTables());
 	}
 

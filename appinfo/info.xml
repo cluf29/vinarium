@@ -21,7 +21,7 @@ Application Nextcloud privée pour gérer une cave à vin : inventaire, emplacem
 - **Filtres & recherche** — couleur, région, millésime, fenêtre de dégustation
     ]]></description>
 
-    <version>0.7.2</version>
+    <version>0.8.1</version>
     <licence>AGPL-3.0-or-later</licence>
 
     <author mail="axel.deffner@cpcmomentum.com" homepage="https://github.com/cpcMomentum">Axel Deffner</author>

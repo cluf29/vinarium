@@ -15,6 +15,7 @@ use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\PhotoService;
 use OCA\Vinarium\Service\VintageService;
+use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -77,13 +78,26 @@ class VintageController extends Controller {
 	}
 
 	#[NoAdminRequired]
-	public function create(int $wineId, int $year, array $data = []): DataResponse {
+	public function create(int $wineId, int $year, array $data = [], ?string $uuid = null): DataResponse {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		$normalizedUuid = null;
+		if ($uuid !== null) {
+			$normalizedUuid = Uuid::normalize($uuid);
+			if ($normalizedUuid === null) {
+				return new DataResponse(['error' => 'Invalid UUID (expected UUID v4)'], Http::STATUS_BAD_REQUEST);
+			}
+			$existing = $this->vintageService->findByUuid($normalizedUuid, $ownerId);
+			if ($existing !== null) {
+				return new DataResponse($existing);
+			}
+		}
 		try {
-			$vintage = $this->vintageService->create($ownerId, $wineId, $year, $data);
+			$vintage = $normalizedUuid !== null
+				? $this->vintageService->create($ownerId, $wineId, $year, $data, $normalizedUuid)
+				: $this->vintageService->create($ownerId, $wineId, $year, $data);
 			return new DataResponse($vintage, Http::STATUS_CREATED);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);

@@ -141,6 +141,7 @@ class UserDeletedListener implements IEventListener {
 			'cellar_share_shared_with' => 'DELETE FROM `*PREFIX*vinarium_cellar_share` WHERE shared_with_user_id = ?',
 			'cellar_share_owner' => 'DELETE FROM `*PREFIX*vinarium_cellar_share` WHERE cellar_id IN (SELECT ce.id FROM `*PREFIX*vinarium_cellar` ce WHERE ce.owner_user_id = ?)',
 			'cellar' => 'DELETE FROM `*PREFIX*vinarium_cellar` WHERE owner_user_id = ?',
+			'sync_log' => 'DELETE FROM `*PREFIX*vinarium_sync_log` WHERE owner_user_id = ?',
 		];
 	}
 }

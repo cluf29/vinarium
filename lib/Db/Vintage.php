@@ -14,6 +14,8 @@ use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 
 /**
+ * @method ?string getUuid()
+ * @method void setUuid(?string $uuid)
  * @method int getWineId()
  * @method void setWineId(int $wineId)
  * @method int getYear()
@@ -42,6 +44,7 @@ use OCP\DB\Types;
  * @method void setPhotoBackFileId(?int $photoBackFileId)
  */
 class Vintage extends Entity implements JsonSerializable {
+	protected ?string $uuid = null;
 	protected ?int $wineId = null;
 	protected ?int $year = null;
 	protected ?float $alcoholPercent = null;
@@ -80,11 +83,13 @@ class Vintage extends Entity implements JsonSerializable {
 		$this->addType('sweetness', Types::STRING);
 		$this->addType('photoFrontFileId', Types::INTEGER);
 		$this->addType('photoBackFileId', Types::INTEGER);
+		$this->addType('uuid', Types::STRING);
 	}
 
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),
+			'uuid' => $this->getUuid(),
 			'wineId' => $this->getWineId(),
 			'year' => $this->getYear(),
 			'alcoholPercent' => $this->getAlcoholPercent(),

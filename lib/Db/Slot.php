@@ -14,6 +14,8 @@ use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 
 /**
+ * @method ?string getUuid()
+ * @method void setUuid(?string $uuid)
  * @method int getCompartmentId()
  * @method void setCompartmentId(int $compartmentId)
  * @method int getLevel()
@@ -24,6 +26,7 @@ use OCP\DB\Types;
  * @method void setColumn(int $column)
  */
 class Slot extends Entity implements JsonSerializable {
+	protected ?string $uuid = null;
 	protected ?int $compartmentId = null;
 	protected ?int $level = null;
 	protected ?string $row = null;
@@ -34,11 +37,13 @@ class Slot extends Entity implements JsonSerializable {
 		$this->addType('level', Types::INTEGER);
 		$this->addType('row', Types::STRING);
 		$this->addType('column', Types::INTEGER);
+		$this->addType('uuid', Types::STRING);
 	}
 
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),
+			'uuid' => $this->getUuid(),
 			'compartmentId' => $this->getCompartmentId(),
 			'level' => $this->getLevel(),
 			'row' => $this->getRow(),

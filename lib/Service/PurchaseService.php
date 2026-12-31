@@ -14,7 +14,9 @@ use OCA\Vinarium\Db\Purchase;
 use OCA\Vinarium\Db\PurchaseMapper;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
+use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\DB\Exception as DBException;
 
 class PurchaseService {
 
@@ -25,6 +27,7 @@ class PurchaseService {
 		private readonly PurchaseMapper $purchaseMapper,
 		private readonly VintageService $vintageService,
 		private readonly UserClock $clock,
+		private readonly ?SyncLogService $syncLog = null,
 	) {
 	}
 
@@ -44,17 +47,30 @@ class PurchaseService {
 		return $this->purchaseMapper->findByVintage($vintageId);
 	}
 
+	public function findByUuid(string $uuid, string $userId): ?Purchase {
+		try {
+			return $this->purchaseMapper->findOneByUuid($uuid, $userId);
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}
+
 	public function get(int $id, string $userId): Purchase {
 		$purchase = $this->findPurchase($id);
 		$this->vintageService->get($purchase->getVintageId(), $userId);
 		return $purchase;
 	}
 
-	public function create(string $userId, int $vintageId, array $data): Purchase {
+	public function create(string $userId, int $vintageId, array $data, ?string $uuid = null): Purchase {
 		$this->vintageService->get($vintageId, $userId);
 		$this->validate($data);
+		$uuidValue = $this->resolveUuid($uuid);
+		if ($this->purchaseMapper->uuidExists($uuidValue)) {
+			throw new ValidationException('UUID already in use');
+		}
 
 		$purchase = new Purchase();
+		$purchase->setUuid($uuidValue);
 		$purchase->setVintageId($vintageId);
 		$purchase->setPurchasedAt($this->parseDate($data['purchasedAt'] ?? null) ?? $this->clock->today($userId));
 		$purchase->setVendor(isset($data['vendor']) ? (string)$data['vendor'] : null);
@@ -63,7 +79,16 @@ class PurchaseService {
 		$purchase->setQuantity((int)($data['quantity'] ?? 1));
 		$purchase->setBottleSizeMl((int)($data['bottleSizeMl'] ?? 750));
 		$purchase->setNotes(isset($data['notes']) ? (string)$data['notes'] : null);
-		return $this->purchaseMapper->insert($purchase);
+		try {
+			$purchase = $this->purchaseMapper->insert($purchase);
+		} catch (DBException $e) {
+			if ($e->getReason() === DBException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+				throw new ValidationException('UUID already in use', 0, $e);
+			}
+			throw $e;
+		}
+		$this->syncLog?->record($userId, 'purchase', (int)$purchase->getId(), 'create');
+		return $purchase;
 	}
 
 	public function update(int $id, string $userId, array $data): Purchase {
@@ -91,7 +116,9 @@ class PurchaseService {
 		if (array_key_exists('notes', $data)) {
 			$purchase->setNotes($data['notes'] !== null ? (string)$data['notes'] : null);
 		}
-		return $this->purchaseMapper->update($purchase);
+		$purchase = $this->purchaseMapper->update($purchase);
+		$this->syncLog?->record($userId, 'purchase', (int)$purchase->getId(), 'update');
+		return $purchase;
 	}
 
 	public function delete(int $id, string $userId): Purchase {
@@ -102,7 +129,10 @@ class PurchaseService {
 				"{$bottleCount} Flasche(n) sind diesem Kauf zugeordnet. Erst die Flaschen entsorgen, verschenken oder trinken, bevor der Kauf gelöscht wird."
 			);
 		}
-		return $this->purchaseMapper->delete($purchase);
+		$purchaseId = (int)$purchase->getId();
+		$deleted = $this->purchaseMapper->delete($purchase);
+		$this->syncLog?->record($userId, 'purchase', $purchaseId, 'delete');
+		return $deleted;
 	}
 
 	private function validate(array $data, bool $partial = false): void {
@@ -152,5 +182,16 @@ class PurchaseService {
 		} catch (DoesNotExistException $e) {
 			throw new NotFoundException('Purchase not found', 0, $e);
 		}
+	}
+
+	private function resolveUuid(?string $uuid): string {
+		if ($uuid === null) {
+			return Uuid::generate();
+		}
+		$normalized = Uuid::normalize($uuid);
+		if ($normalized === null) {
+			throw new ValidationException('Invalid UUID (expected UUID v4)');
+		}
+		return $normalized;
 	}
 }

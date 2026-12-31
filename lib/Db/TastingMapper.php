@@ -249,4 +249,48 @@ class TastingMapper extends QBMapper {
 		$result->closeCursor();
 		return (int)($row['cnt'] ?? 0);
 	}
+
+	/**
+	 * @throws DoesNotExistException
+	 */
+	public function findOneByOwner(int $id, string $ownerUserId): Tasting {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('t.*')->from($this->tableName, 't')
+			->innerJoin('t', 'vinarium_bottle', 'b', 't.bottle_id = b.id')
+			->innerJoin('b', 'vinarium_purchase', 'pu', 'b.purchase_id = pu.id')
+			->innerJoin('pu', 'vinarium_vintage', 'v', 'pu.vintage_id = v.id')
+			->innerJoin('v', 'vinarium_wine', 'w', 'v.wine_id = w.id')
+			->innerJoin('w', 'vinarium_producer', 'p', 'w.producer_id = p.id')
+			->where($qb->expr()->eq('t.id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('p.owner_user_id', $qb->createNamedParameter($ownerUserId)));
+		return $this->findEntity($qb);
+	}
+
+	/**
+	 * @throws DoesNotExistException
+	 */
+	public function findOneByUuid(string $uuid, string $ownerUserId): Tasting {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('t.*')->from($this->tableName, 't')
+			->innerJoin('t', 'vinarium_bottle', 'b', 't.bottle_id = b.id')
+			->innerJoin('b', 'vinarium_purchase', 'pu', 'b.purchase_id = pu.id')
+			->innerJoin('pu', 'vinarium_vintage', 'v', 'pu.vintage_id = v.id')
+			->innerJoin('v', 'vinarium_wine', 'w', 'v.wine_id = w.id')
+			->innerJoin('w', 'vinarium_producer', 'p', 'w.producer_id = p.id')
+			->where($qb->expr()->eq('t.uuid', $qb->createNamedParameter($uuid)))
+			->andWhere($qb->expr()->eq('p.owner_user_id', $qb->createNamedParameter($ownerUserId)));
+		return $this->findEntity($qb);
+	}
+
+	/** Whether the uuid is taken by any owner (the unique index is global). */
+	public function uuidExists(string $uuid): bool {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->func()->count('id'))
+			->from($this->tableName)
+			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)));
+		$result = $qb->executeQuery();
+		$count = (int)$result->fetchOne();
+		$result->closeCursor();
+		return $count > 0;
+	}
 }

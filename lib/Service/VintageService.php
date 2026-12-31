@@ -14,7 +14,9 @@ use OCA\Vinarium\Db\Vintage;
 use OCA\Vinarium\Db\VintageMapper;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
+use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\DB\Exception as DBException;
 
 class VintageService {
 
@@ -25,6 +27,7 @@ class VintageService {
 		private readonly VintageMapper $vintageMapper,
 		private readonly WineService $wineService,
 		private readonly BottleMapper $bottleMapper,
+		private readonly ?SyncLogService $syncLog = null,
 	) {
 	}
 
@@ -46,21 +49,43 @@ class VintageService {
 		return $this->bottleMapper->countInStorageByVintage($userId);
 	}
 
+	public function findByUuid(string $uuid, string $userId): ?Vintage {
+		try {
+			return $this->vintageMapper->findOneByUuid($uuid, $userId);
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}
+
 	public function get(int $id, string $userId): Vintage {
 		$vintage = $this->findVintage($id);
 		$this->wineService->get($vintage->getWineId(), $userId);
 		return $vintage;
 	}
 
-	public function create(string $userId, int $wineId, int $year, array $data = []): Vintage {
+	public function create(string $userId, int $wineId, int $year, array $data = [], ?string $uuid = null): Vintage {
 		$this->wineService->get($wineId, $userId);
 		$this->assertValidYear($year);
+		$uuidValue = $this->resolveUuid($uuid);
+		if ($this->vintageMapper->uuidExists($uuidValue)) {
+			throw new ValidationException('UUID already in use');
+		}
 
 		$vintage = new Vintage();
+		$vintage->setUuid($uuidValue);
 		$vintage->setWineId($wineId);
 		$vintage->setYear($year);
 		$this->applyOptionalFields($vintage, $data);
-		return $this->vintageMapper->insert($vintage);
+		try {
+			$vintage = $this->vintageMapper->insert($vintage);
+		} catch (DBException $e) {
+			if ($e->getReason() === DBException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+				throw new ValidationException('UUID already in use', 0, $e);
+			}
+			throw $e;
+		}
+		$this->syncLog?->record($userId, 'vintage', (int)$vintage->getId(), 'create');
+		return $vintage;
 	}
 
 	public function update(int $id, string $userId, array $data): Vintage {
@@ -78,12 +103,17 @@ class VintageService {
 			$fields = $data['data'] + $fields;
 		}
 		$this->applyOptionalFields($vintage, $fields);
-		return $this->vintageMapper->update($vintage);
+		$vintage = $this->vintageMapper->update($vintage);
+		$this->syncLog?->record($userId, 'vintage', (int)$vintage->getId(), 'update');
+		return $vintage;
 	}
 
 	public function delete(int $id, string $userId): Vintage {
 		$vintage = $this->get($id, $userId);
-		return $this->vintageMapper->delete($vintage);
+		$vintageId = (int)$vintage->getId();
+		$deleted = $this->vintageMapper->delete($vintage);
+		$this->syncLog?->record($userId, 'vintage', $vintageId, 'delete');
+		return $deleted;
 	}
 
 	/**
@@ -99,6 +129,7 @@ class VintageService {
 		$previous = $this->readPhoto($vintage, $side);
 		$this->writePhoto($vintage, $side, $fileId);
 		$this->vintageMapper->update($vintage);
+		$this->syncLog?->record($userId, 'vintage', (int)$vintage->getId(), 'update');
 		return $previous !== $fileId ? $previous : null;
 	}
 
@@ -111,6 +142,7 @@ class VintageService {
 		}
 		$this->writePhoto($vintage, $side, null);
 		$this->vintageMapper->update($vintage);
+		$this->syncLog?->record($userId, 'vintage', (int)$vintage->getId(), 'update');
 		return $previous;
 	}
 
@@ -226,6 +258,17 @@ class VintageService {
 		} catch (DoesNotExistException $e) {
 			throw new NotFoundException('Vintage not found', 0, $e);
 		}
+	}
+
+	private function resolveUuid(?string $uuid): string {
+		if ($uuid === null) {
+			return Uuid::generate();
+		}
+		$normalized = Uuid::normalize($uuid);
+		if ($normalized === null) {
+			throw new ValidationException('Invalid UUID (expected UUID v4)');
+		}
+		return $normalized;
 	}
 
 	private function assertValidYear(int $year): void {

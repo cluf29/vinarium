@@ -14,6 +14,8 @@ use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 
 /**
+ * @method ?string getUuid()
+ * @method void setUuid(?string $uuid)
  * @method int getProducerId()
  * @method void setProducerId(int $producerId)
  * @method string getName()
@@ -40,6 +42,7 @@ class Wine extends Entity implements JsonSerializable {
 		self::COLOR_SPARKLING, self::COLOR_DESSERT, self::COLOR_FORTIFIED,
 	];
 
+	protected ?string $uuid = null;
 	protected ?int $producerId = null;
 	protected ?string $name = null;
 	protected ?string $color = null;
@@ -54,11 +57,13 @@ class Wine extends Entity implements JsonSerializable {
 		$this->addType('appellation', Types::STRING);
 		$this->addType('notes', Types::TEXT);
 		$this->addType('barcode', Types::STRING);
+		$this->addType('uuid', Types::STRING);
 	}
 
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),
+			'uuid' => $this->getUuid(),
 			'producerId' => $this->getProducerId(),
 			'name' => $this->getName(),
 			'color' => $this->getColor(),

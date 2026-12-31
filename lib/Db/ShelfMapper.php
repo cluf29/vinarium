@@ -32,6 +32,18 @@ class ShelfMapper extends QBMapper {
 		return $this->findEntity($qb);
 	}
 
+	/**
+	 * @throws DoesNotExistException
+	 */
+	public function findOneByOwner(int $id, string $ownerUserId): Shelf {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('s.*')->from($this->tableName, 's')
+			->innerJoin('s', 'vinarium_cellar', 'c', 's.cellar_id = c.id')
+			->where($qb->expr()->eq('s.id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('c.owner_user_id', $qb->createNamedParameter($ownerUserId)));
+		return $this->findEntity($qb);
+	}
+
 	/** @return Shelf[] */
 	public function findByCellar(int $cellarId): array {
 		$qb = $this->db->getQueryBuilder();

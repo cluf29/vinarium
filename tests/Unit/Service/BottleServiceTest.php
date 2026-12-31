@@ -35,6 +35,7 @@ class BottleServiceTest extends TestCase {
 	private ShelfMapper&MockObject $shelfMapper;
 	private CellarMapper&MockObject $cellarMapper;
 	private PurchaseService&MockObject $purchaseService;
+	private IDBConnection&MockObject $db;
 	private BottleService $service;
 
 	protected function setUp(): void {
@@ -44,6 +45,7 @@ class BottleServiceTest extends TestCase {
 		$this->shelfMapper = $this->createMock(ShelfMapper::class);
 		$this->cellarMapper = $this->createMock(CellarMapper::class);
 		$this->purchaseService = $this->createMock(PurchaseService::class);
+		$this->db = $this->createMock(IDBConnection::class);
 		$this->service = new BottleService(
 			$this->bottleMapper,
 			$this->slotMapper,
@@ -51,7 +53,7 @@ class BottleServiceTest extends TestCase {
 			$this->shelfMapper,
 			$this->cellarMapper,
 			$this->purchaseService,
-			$this->createMock(IDBConnection::class),
+			$this->db,
 			UserClockTest::clock($this, '2026-01-15T12:00:00Z'),
 		);
 	}
@@ -112,5 +114,88 @@ class BottleServiceTest extends TestCase {
 
 		$this->expectException(ValidationException::class);
 		$this->service->loseBottle(1, 'alice', '2026-05-20', str_repeat('x', 10001));
+	}
+
+	public function testCreateBottlesRejectsUuidUsedByAnotherOwner(): void {
+		$purchase = new Purchase();
+		$purchase->setId(42);
+		$purchase->setQuantity(1);
+		$this->purchaseService->method('get')->with(42, 'alice')->willReturn($purchase);
+		$this->bottleMapper->expects($this->once())->method('uuidExists')
+			->with('11111111-1111-4111-8111-111111111111')->willReturn(true);
+		$this->bottleMapper->expects($this->never())->method('insert');
+		$this->db->expects($this->never())->method('beginTransaction');
+
+		$this->expectException(ValidationException::class);
+		$this->expectExceptionMessage('UUID already in use');
+		$this->service->createBottlesForPurchase(42, 'alice', ['11111111-1111-4111-8111-111111111111']);
+	}
+
+	public function testCreatePurchaseWithBottlesRollsBackPurchaseOnBottleFailure(): void {
+		$purchase = new Purchase();
+		$purchase->setId(42);
+		$purchase->setQuantity(1);
+		$this->purchaseService->expects($this->once())->method('create')
+			->with('alice', 7, ['quantity' => 1, 'bottleSizeMl' => 750], '22222222-2222-4222-a222-222222222222')
+			->willReturn($purchase);
+		$this->purchaseService->expects($this->once())->method('get')
+			->with(42, 'alice')->willReturn($purchase);
+		$this->bottleMapper->method('uuidExists')->willReturn(true);
+		$this->bottleMapper->expects($this->never())->method('insert');
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->never())->method('commit');
+		$this->db->expects($this->once())->method('rollBack');
+
+		$this->expectException(ValidationException::class);
+		$this->service->createPurchaseWithBottles(
+			'alice',
+			7,
+			['quantity' => 1, 'bottleSizeMl' => 750],
+			'22222222-2222-4222-a222-222222222222',
+			['11111111-1111-4111-8111-111111111111'],
+		);
+	}
+
+	public function testCreatePurchaseWithBottlesCommitsBothParts(): void {
+		$purchase = new Purchase();
+		$purchase->setId(42);
+		$purchase->setQuantity(1);
+		$events = [];
+		$this->db->method('beginTransaction')->willReturnCallback(function () use (&$events): void {
+			$events[] = 'begin';
+		});
+		$this->db->method('commit')->willReturnCallback(function () use (&$events): void {
+			$events[] = 'commit';
+		});
+		$this->db->method('rollBack')->willReturnCallback(function () use (&$events): void {
+			$events[] = 'rollback';
+		});
+		$this->purchaseService->expects($this->once())->method('create')
+			->with('alice', 7, ['quantity' => 1, 'bottleSizeMl' => 750])
+			->willReturnCallback(function () use ($purchase, &$events): Purchase {
+				$events[] = 'purchase';
+				return $purchase;
+			});
+		$this->purchaseService->expects($this->once())->method('get')
+			->with(42, 'alice')->willReturn($purchase);
+		$this->bottleMapper->method('uuidExists')->willReturn(false);
+		$this->bottleMapper->expects($this->once())->method('insert')
+			->willReturnCallback(function (Bottle $bottle) use (&$events): Bottle {
+				$bottle->setId(7);
+				$events[] = 'bottle';
+				return $bottle;
+			});
+
+		$result = $this->service->createPurchaseWithBottles(
+			'alice',
+			7,
+			['quantity' => 1, 'bottleSizeMl' => 750],
+		);
+
+		$this->assertSame($purchase, $result['purchase']);
+		$this->assertCount(1, $result['bottles']);
+		$this->assertSame(7, $result['bottles'][0]->getId());
+		// Nested savepoint: outer begin, purchase, inner begin, bottle, inner commit, outer commit.
+		$this->assertSame(['begin', 'purchase', 'begin', 'bottle', 'commit', 'commit'], $events);
 	}
 }

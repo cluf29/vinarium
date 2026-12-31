@@ -85,4 +85,20 @@ class PurchaseServiceTest extends TestCase {
 			'notes' => str_repeat('x', 10001),
 		]);
 	}
+
+	public function testCreateRejectsUuidAlreadyInUse(): void {
+		$this->vintageService->expects($this->once())->method('get')->with(7, 'alice');
+		$this->purchaseMapper->expects($this->once())->method('uuidExists')
+			->with('11111111-1111-4111-8111-111111111111')->willReturn(true);
+		$this->purchaseMapper->expects($this->never())->method('insert');
+
+		$this->expectException(ValidationException::class);
+		$this->expectExceptionMessage('UUID already in use');
+		$this->service->create(
+			'alice',
+			7,
+			['quantity' => 1, 'bottleSizeMl' => 750],
+			'11111111-1111-4111-8111-111111111111',
+		);
+	}
 }

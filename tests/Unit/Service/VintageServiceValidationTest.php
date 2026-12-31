@@ -91,4 +91,21 @@ class VintageServiceValidationTest extends TestCase {
 		$this->expectException(ValidationException::class);
 		$this->service->update(1, 'alice', ['externalRatingSource' => str_repeat('x', 101)]);
 	}
+
+	public function testCreateRejectsUuidAlreadyInUse(): void {
+		$this->wineService->expects($this->once())->method('get')->with(5, 'alice');
+		$this->vintageMapper->expects($this->once())->method('uuidExists')
+			->with('11111111-1111-4111-8111-111111111111')->willReturn(true);
+		$this->vintageMapper->expects($this->never())->method('insert');
+
+		$this->expectException(ValidationException::class);
+		$this->expectExceptionMessage('UUID already in use');
+		$this->service->create(
+			'alice',
+			5,
+			2020,
+			[],
+			'11111111-1111-4111-8111-111111111111',
+		);
+	}
 }

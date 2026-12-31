@@ -83,6 +83,7 @@ return [
 
 		// Tastings
 		['name' => 'tasting#uploadPhoto', 'url' => '/api/v1/tastings/{id}/photo',            'verb' => 'POST'],
+		['name' => 'tasting#getPhoto',    'url' => '/api/v1/tastings/{id}/photo/{fileId}',   'verb' => 'GET'],
 		['name' => 'tasting#deletePhoto', 'url' => '/api/v1/tastings/{id}/photo/{fileId}',   'verb' => 'DELETE'],
 		['name' => 'tasting#details',  'url' => '/api/v1/tastings/{id}/details',     'verb' => 'GET'],
 		['name' => 'tasting#stats',    'url' => '/api/v1/tastings/stats',            'verb' => 'GET'],
@@ -102,6 +103,9 @@ return [
 
 		// Search (full-text over producers / wines / vintages)
 		['name' => 'search#index', 'url' => '/api/v1/search', 'verb' => 'GET'],
+
+		// Mobile delta sync
+		['name' => 'sync#changes', 'url' => '/api/v1/sync/changes', 'verb' => 'GET'],
 
 		// „Was ist neu?"-Fenster (#284)
 		['name' => 'whatsNew#index', 'url' => '/api/v1/whatsnew',      'verb' => 'GET'],

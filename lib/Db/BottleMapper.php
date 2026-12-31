@@ -124,7 +124,7 @@ class BottleMapper extends QBMapper {
 	public function findFilteredByOwner(string $userId, array $filter = []): array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select(
-			'b.id', 'b.purchase_id', 'b.slot_id', 'b.status', 'b.notes',
+			'b.id', 'b.uuid', 'b.purchase_id', 'b.slot_id', 'b.status', 'b.notes',
 			'b.event_date', 'b.event_recipient', 'b.event_note',
 			'v.id AS vintage_id', 'v.year', 'v.photo_front_file_id',
 			'w.id AS wine_id', 'w.name AS wine_name', 'w.color AS wine_color',
@@ -200,7 +200,7 @@ class BottleMapper extends QBMapper {
 	public function findDetails(int $id, string $userId): ?array {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select(
-			'b.id', 'b.purchase_id', 'b.slot_id', 'b.status', 'b.notes',
+			'b.id', 'b.uuid', 'b.purchase_id', 'b.slot_id', 'b.status', 'b.notes',
 			'b.event_date', 'b.event_recipient', 'b.event_note',
 			'v.id AS vintage_id', 'v.year', 'v.grape_varieties', 'v.drink_from_year', 'v.drink_until_year',
 			'v.alcohol_percent', 'v.external_rating', 'v.external_rating_source', 'v.sweetness',
@@ -250,5 +250,63 @@ class BottleMapper extends QBMapper {
 			->set('slot_id', $qb->createNamedParameter(null, IQueryBuilder::PARAM_NULL))
 			->where($qb->expr()->in('slot_id', $qb->createNamedParameter($slotIds, IQueryBuilder::PARAM_INT_ARRAY)));
 		return $qb->executeStatement();
+	}
+
+	/** Owner of the bottle resolved through its purchase chain, or null if missing. */
+	public function findOwnerUserId(int $bottleId): ?string {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('p.owner_user_id')
+			->from($this->tableName, 'b')
+			->innerJoin('b', 'vinarium_purchase', 'pu', 'b.purchase_id = pu.id')
+			->innerJoin('pu', 'vinarium_vintage', 'v', 'pu.vintage_id = v.id')
+			->innerJoin('v', 'vinarium_wine', 'w', 'v.wine_id = w.id')
+			->innerJoin('w', 'vinarium_producer', 'p', 'w.producer_id = p.id')
+			->where($qb->expr()->eq('b.id', $qb->createNamedParameter($bottleId, IQueryBuilder::PARAM_INT)));
+		$result = $qb->executeQuery();
+		$owner = $result->fetchOne();
+		$result->closeCursor();
+		return $owner !== false && $owner !== null ? (string)$owner : null;
+	}
+
+	/**
+	 * @throws DoesNotExistException
+	 */
+	public function findOneByOwner(int $id, string $ownerUserId): Bottle {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('b.*')->from($this->tableName, 'b')
+			->innerJoin('b', 'vinarium_purchase', 'pu', 'b.purchase_id = pu.id')
+			->innerJoin('pu', 'vinarium_vintage', 'v', 'pu.vintage_id = v.id')
+			->innerJoin('v', 'vinarium_wine', 'w', 'v.wine_id = w.id')
+			->innerJoin('w', 'vinarium_producer', 'p', 'w.producer_id = p.id')
+			->where($qb->expr()->eq('b.id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('p.owner_user_id', $qb->createNamedParameter($ownerUserId)));
+		return $this->findEntity($qb);
+	}
+
+	/**
+	 * @throws DoesNotExistException
+	 */
+	public function findOneByUuid(string $uuid, string $ownerUserId): Bottle {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('b.*')->from($this->tableName, 'b')
+			->innerJoin('b', 'vinarium_purchase', 'pu', 'b.purchase_id = pu.id')
+			->innerJoin('pu', 'vinarium_vintage', 'v', 'pu.vintage_id = v.id')
+			->innerJoin('v', 'vinarium_wine', 'w', 'v.wine_id = w.id')
+			->innerJoin('w', 'vinarium_producer', 'p', 'w.producer_id = p.id')
+			->where($qb->expr()->eq('b.uuid', $qb->createNamedParameter($uuid)))
+			->andWhere($qb->expr()->eq('p.owner_user_id', $qb->createNamedParameter($ownerUserId)));
+		return $this->findEntity($qb);
+	}
+
+	/** Whether the uuid is taken by any owner (the unique index is global). */
+	public function uuidExists(string $uuid): bool {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->func()->count('id'))
+			->from($this->tableName)
+			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)));
+		$result = $qb->executeQuery();
+		$count = (int)$result->fetchOne();
+		$result->closeCursor();
+		return $count > 0;
 	}
 }

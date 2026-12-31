@@ -13,13 +13,16 @@ use OCA\Vinarium\Db\Wine;
 use OCA\Vinarium\Db\WineMapper;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
+use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Db\DoesNotExistException;
+use OCP\DB\Exception as DBException;
 
 class WineService {
 
 	public function __construct(
 		private readonly WineMapper $wineMapper,
 		private readonly ProducerService $producerService,
+		private readonly ?SyncLogService $syncLog = null,
 	) {
 	}
 
@@ -29,13 +32,21 @@ class WineService {
 		return $this->wineMapper->findByProducer($producerId);
 	}
 
+	public function findByUuid(string $uuid, string $userId): ?Wine {
+		try {
+			return $this->wineMapper->findOneByUuid($uuid, $userId);
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}
+
 	public function get(int $id, string $userId): Wine {
 		$wine = $this->findWine($id);
 		$this->producerService->get($wine->getProducerId(), $userId);
 		return $wine;
 	}
 
-	public function create(string $userId, int $producerId, string $name, string $color, array $data = []): Wine {
+	public function create(string $userId, int $producerId, string $name, string $color, array $data = [], ?string $uuid = null): Wine {
 		$this->producerService->get($producerId, $userId);
 		$this->assertValidColor($color);
 		FieldLimits::assertLength($name, 'name', FieldLimits::NAME);
@@ -54,15 +65,29 @@ class WineService {
 			'barcode',
 			32,
 		);
+		$uuidValue = $this->resolveUuid($uuid);
+		if ($this->wineMapper->uuidExists($uuidValue)) {
+			throw new ValidationException('UUID already in use');
+		}
 
 		$wine = new Wine();
+		$wine->setUuid($uuidValue);
 		$wine->setProducerId($producerId);
 		$wine->setName($name);
 		$wine->setColor($color);
 		$wine->setAppellation($data['appellation'] ?? null);
 		$wine->setNotes($data['notes'] ?? null);
 		$wine->setBarcode($data['barcode'] ?? null);
-		return $this->wineMapper->insert($wine);
+		try {
+			$wine = $this->wineMapper->insert($wine);
+		} catch (DBException $e) {
+			if ($e->getReason() === DBException::REASON_UNIQUE_CONSTRAINT_VIOLATION) {
+				throw new ValidationException('UUID already in use', 0, $e);
+			}
+			throw $e;
+		}
+		$this->syncLog?->record($userId, 'wine', (int)$wine->getId(), 'create');
+		return $wine;
 	}
 
 	public function update(int $id, string $userId, array $data): Wine {
@@ -97,12 +122,28 @@ class WineService {
 			FieldLimits::assertLength($barcode, 'barcode', 32);
 			$wine->setBarcode($barcode);
 		}
-		return $this->wineMapper->update($wine);
+		$wine = $this->wineMapper->update($wine);
+		$this->syncLog?->record($userId, 'wine', (int)$wine->getId(), 'update');
+		return $wine;
 	}
 
 	public function delete(int $id, string $userId): Wine {
 		$wine = $this->get($id, $userId);
-		return $this->wineMapper->delete($wine);
+		$wineId = (int)$wine->getId();
+		$deleted = $this->wineMapper->delete($wine);
+		$this->syncLog?->record($userId, 'wine', $wineId, 'delete');
+		return $deleted;
+	}
+
+	private function resolveUuid(?string $uuid): string {
+		if ($uuid === null) {
+			return Uuid::generate();
+		}
+		$normalized = Uuid::normalize($uuid);
+		if ($normalized === null) {
+			throw new ValidationException('Invalid UUID (expected UUID v4)');
+		}
+		return $normalized;
 	}
 
 	private function findWine(int $id): Wine {

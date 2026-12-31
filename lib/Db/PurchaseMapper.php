@@ -97,4 +97,44 @@ class PurchaseMapper extends QBMapper {
 		$result->closeCursor();
 		return $vendors;
 	}
+
+	/**
+	 * @throws DoesNotExistException
+	 */
+	public function findOneByOwner(int $id, string $ownerUserId): Purchase {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('pu.*')->from($this->tableName, 'pu')
+			->innerJoin('pu', 'vinarium_vintage', 'v', 'pu.vintage_id = v.id')
+			->innerJoin('v', 'vinarium_wine', 'w', 'v.wine_id = w.id')
+			->innerJoin('w', 'vinarium_producer', 'p', 'w.producer_id = p.id')
+			->where($qb->expr()->eq('pu.id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('p.owner_user_id', $qb->createNamedParameter($ownerUserId)));
+		return $this->findEntity($qb);
+	}
+
+	/**
+	 * @throws DoesNotExistException
+	 */
+	public function findOneByUuid(string $uuid, string $ownerUserId): Purchase {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('pu.*')->from($this->tableName, 'pu')
+			->innerJoin('pu', 'vinarium_vintage', 'v', 'pu.vintage_id = v.id')
+			->innerJoin('v', 'vinarium_wine', 'w', 'v.wine_id = w.id')
+			->innerJoin('w', 'vinarium_producer', 'p', 'w.producer_id = p.id')
+			->where($qb->expr()->eq('pu.uuid', $qb->createNamedParameter($uuid)))
+			->andWhere($qb->expr()->eq('p.owner_user_id', $qb->createNamedParameter($ownerUserId)));
+		return $this->findEntity($qb);
+	}
+
+	/** Whether the uuid is taken by any owner (the unique index is global). */
+	public function uuidExists(string $uuid): bool {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select($qb->func()->count('id'))
+			->from($this->tableName)
+			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)));
+		$result = $qb->executeQuery();
+		$count = (int)$result->fetchOne();
+		$result->closeCursor();
+		return $count > 0;
+	}
 }

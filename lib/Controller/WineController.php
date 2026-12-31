@@ -14,6 +14,7 @@ use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\WineService;
+use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -58,7 +59,7 @@ class WineController extends Controller {
 	}
 
 	#[NoAdminRequired]
-	public function create(int $producerId, string $name, string $color, array $data = []): DataResponse {
+	public function create(int $producerId, string $name, string $color, array $data = [], ?string $uuid = null): DataResponse {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
@@ -66,8 +67,21 @@ class WineController extends Controller {
 			return new DataResponse(['error' => 'Name is required'], Http::STATUS_BAD_REQUEST);
 		}
 		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		$normalizedUuid = null;
+		if ($uuid !== null) {
+			$normalizedUuid = Uuid::normalize($uuid);
+			if ($normalizedUuid === null) {
+				return new DataResponse(['error' => 'Invalid UUID (expected UUID v4)'], Http::STATUS_BAD_REQUEST);
+			}
+			$existing = $this->wineService->findByUuid($normalizedUuid, $ownerId);
+			if ($existing !== null) {
+				return new DataResponse($existing);
+			}
+		}
 		try {
-			$wine = $this->wineService->create($ownerId, $producerId, $name, $color, $data);
+			$wine = $normalizedUuid !== null
+				? $this->wineService->create($ownerId, $producerId, $name, $color, $data, $normalizedUuid)
+				: $this->wineService->create($ownerId, $producerId, $name, $color, $data);
 			return new DataResponse($wine, Http::STATUS_CREATED);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);

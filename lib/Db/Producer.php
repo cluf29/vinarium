@@ -14,6 +14,8 @@ use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 
 /**
+ * @method ?string getUuid()
+ * @method void setUuid(?string $uuid)
  * @method string getOwnerUserId()
  * @method void setOwnerUserId(string $ownerUserId)
  * @method string getName()
@@ -28,6 +30,7 @@ use OCP\DB\Types;
  * @method void setNotes(?string $notes)
  */
 class Producer extends Entity implements JsonSerializable {
+	protected ?string $uuid = null;
 	protected ?string $ownerUserId = null;
 	protected ?string $name = null;
 	protected ?string $country = null;
@@ -42,11 +45,13 @@ class Producer extends Entity implements JsonSerializable {
 		$this->addType('region', Types::STRING);
 		$this->addType('website', Types::STRING);
 		$this->addType('notes', Types::TEXT);
+		$this->addType('uuid', Types::STRING);
 	}
 
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),
+			'uuid' => $this->getUuid(),
 			'ownerUserId' => $this->getOwnerUserId(),
 			'name' => $this->getName(),
 			'country' => $this->getCountry(),
