@@ -7,6 +7,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-31
+
+### Fixed
+- **Sync — contrôle de propriétaire** : les entités de structure (`shelf`, `compartment`, `level`, `slot`) sont chargées via une requête filtrée sur le propriétaire de la cave ; une entrée visant une ligne d'un autre propriétaire est exposée comme suppression (`data: null`).
+- **Collision d'uuid inter-utilisateurs** : une création avec un `uuid` déjà utilisé (y compris `bottleUuids` et dégustations) renvoie une erreur 400 « UUID already in use » au lieu d'une erreur serveur, sans révéler ni écraser l'entité existante.
+- **Dégustations** : un `tastedAt` non scalaire (tableau, objet) est rejeté en 400 au lieu de provoquer une erreur 500.
+- **Achats** : la création d'un achat et de ses bouteilles est atomique (transaction commune) ; un échec ne laisse plus d'achat sans bouteilles.
+
 ## [0.8.0] - 2026-12-31
 
 ### Added
