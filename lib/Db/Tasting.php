@@ -15,6 +15,8 @@ use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 
 /**
+ * @method ?string getUuid()
+ * @method void setUuid(?string $uuid)
  * @method int getBottleId()
  * @method void setBottleId(int $bottleId)
  * @method DateTime getTastedAt()
@@ -33,6 +35,7 @@ use OCP\DB\Types;
  * @method void setWouldRebuy(?bool $wouldRebuy)
  */
 class Tasting extends Entity implements JsonSerializable {
+	protected ?string $uuid = null;
 	protected ?int $bottleId = null;
 	protected ?DateTime $tastedAt = null;
 	protected ?float $rating = null;
@@ -51,11 +54,13 @@ class Tasting extends Entity implements JsonSerializable {
 		$this->addType('companions', Types::STRING);
 		$this->addType('photoFileIds', Types::JSON);
 		$this->addType('wouldRebuy', Types::BOOLEAN);
+		$this->addType('uuid', Types::STRING);
 	}
 
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),
+			'uuid' => $this->getUuid(),
 			'bottleId' => $this->getBottleId(),
 			'tastedAt' => $this->getTastedAt()?->format(DateTime::ATOM),
 			'rating' => $this->getRating(),

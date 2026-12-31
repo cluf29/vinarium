@@ -15,6 +15,8 @@ use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 
 /**
+ * @method ?string getUuid()
+ * @method void setUuid(?string $uuid)
  * @method int getPurchaseId()
  * @method void setPurchaseId(int $purchaseId)
  * @method ?int getSlotId()
@@ -41,6 +43,7 @@ class Bottle extends Entity implements JsonSerializable {
 		self::STATUS_GIFTED, self::STATUS_LOST,
 	];
 
+	protected ?string $uuid = null;
 	protected ?int $purchaseId = null;
 	protected ?int $slotId = null;
 	protected ?string $status = null;
@@ -57,11 +60,13 @@ class Bottle extends Entity implements JsonSerializable {
 		$this->addType('eventDate', Types::DATE);
 		$this->addType('eventRecipient', Types::STRING);
 		$this->addType('eventNote', Types::TEXT);
+		$this->addType('uuid', Types::STRING);
 	}
 
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),
+			'uuid' => $this->getUuid(),
 			'purchaseId' => $this->getPurchaseId(),
 			'slotId' => $this->getSlotId(),
 			'status' => $this->getStatus(),

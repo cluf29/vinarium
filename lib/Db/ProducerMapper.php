@@ -51,4 +51,15 @@ class ProducerMapper extends QBMapper {
 			->andWhere($qb->expr()->eq('owner_user_id', $qb->createNamedParameter($userId)));
 		return $this->findEntity($qb);
 	}
+
+	/**
+	 * @throws DoesNotExistException
+	 */
+	public function findOneByUuid(string $uuid, string $userId): Producer {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')->from($this->tableName)
+			->where($qb->expr()->eq('uuid', $qb->createNamedParameter($uuid)))
+			->andWhere($qb->expr()->eq('owner_user_id', $qb->createNamedParameter($userId)));
+		return $this->findEntity($qb);
+	}
 }

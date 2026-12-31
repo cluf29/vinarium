@@ -23,6 +23,7 @@ use OCA\Vinarium\Db\SlotMapper;
 use OCA\Vinarium\Db\BottleMapper;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
+use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 use Throwable;
@@ -49,6 +50,7 @@ class CellarService {
 		private readonly SlotMapper $slotMapper,
 		private readonly BottleMapper $bottleMapper,
 		private readonly IDBConnection $db,
+		private readonly ?SyncLogService $syncLog = null,
 	) {
 	}
 
@@ -62,10 +64,12 @@ class CellarService {
 		$this->db->beginTransaction();
 		try {
 			$cellar = new Cellar();
+			$cellar->setUuid(Uuid::generate());
 			$cellar->setOwnerUserId($userId);
 			$cellar->setName('Mein Weinkeller');
 			$cellar->setCreatedAt(new DateTime());
 			$cellar = $this->cellarMapper->insert($cellar);
+			$this->syncLog?->record($userId, 'cellar', (int)$cellar->getId(), 'create');
 
 			$this->createShelfInternal(
 				$cellar->getId(),
@@ -75,6 +79,7 @@ class CellarService {
 				self::DEFAULT_LEVELS,
 				self::DEFAULT_COLUMNS_FRONT,
 				self::DEFAULT_COLUMNS_BACK,
+				$userId,
 			);
 
 			$this->db->commit();
@@ -121,20 +126,24 @@ class CellarService {
 			$sortOrder = count($existingShelves);
 
 			$shelf = new Shelf();
+			$shelf->setUuid(Uuid::generate());
 			$shelf->setCellarId($cellar->getId());
 			$shelf->setName($name);
 			$shelf->setSortOrder($sortOrder);
 			$shelf = $this->shelfMapper->insert($shelf);
+			$this->syncLog?->record($userId, 'shelf', (int)$shelf->getId(), 'create');
 
 			for ($c = 0; $c < $compartmentCount; $c++) {
 				$comp = new Compartment();
+				$comp->setUuid(Uuid::generate());
 				$comp->setShelfId($shelf->getId());
 				$comp->setLabel('Fach ' . ($c + 1));
 				$comp->setSortOrder($c);
 				$comp = $this->compartmentMapper->insert($comp);
+				$this->syncLog?->record($userId, 'compartment', (int)$comp->getId(), 'create');
 
 				foreach ($levels as $idx => $level) {
-					$this->insertLevelWithSlots($comp->getId(), $idx, $level['front'], $level['back']);
+					$this->insertLevelWithSlots($comp->getId(), $idx, $level['front'], $level['back'], $userId);
 				}
 			}
 
@@ -159,7 +168,9 @@ class CellarService {
 		}
 		FieldLimits::assertLength($name, 'name', FieldLimits::NAME);
 		$shelf->setName($name);
-		return $this->shelfMapper->update($shelf);
+		$shelf = $this->shelfMapper->update($shelf);
+		$this->syncLog?->record($userId, 'shelf', (int)$shelf->getId(), 'update');
+		return $shelf;
 	}
 
 	/**
@@ -216,7 +227,9 @@ class CellarService {
 			foreach ($shelfIds as $position => $shelfId) {
 				$shelf = $byId[(int)$shelfId];
 				$shelf->setSortOrder($position);
-				$ordered[] = $this->shelfMapper->update($shelf);
+				$shelf = $this->shelfMapper->update($shelf);
+				$this->syncLog?->record($userId, 'shelf', (int)$shelf->getId(), 'update');
+				$ordered[] = $shelf;
 			}
 			$this->db->commit();
 			return $ordered;
@@ -244,10 +257,14 @@ class CellarService {
 			$compartments = $this->compartmentMapper->findByShelf($shelfId);
 			$movedBottles = 0;
 			foreach ($compartments as $comp) {
-				$movedBottles += $this->wipeCompartment($comp->getId());
+				$movedBottles += $this->wipeCompartment($comp->getId(), $userId);
+				$compartmentId = (int)$comp->getId();
 				$this->compartmentMapper->delete($comp);
+				$this->syncLog?->record($userId, 'compartment', $compartmentId, 'delete');
 			}
+			$shelfIdValue = (int)$shelf->getId();
 			$this->shelfMapper->delete($shelf);
+			$this->syncLog?->record($userId, 'shelf', $shelfIdValue, 'delete');
 
 			$this->db->commit();
 			return $movedBottles;
@@ -319,13 +336,15 @@ class CellarService {
 			$sortOrder = count($existing);
 
 			$comp = new Compartment();
+			$comp->setUuid(Uuid::generate());
 			$comp->setShelfId($shelfId);
 			$comp->setLabel($label !== null && $label !== '' ? $label : $this->nextDefaultLabel($existing));
 			$comp->setSortOrder($sortOrder);
 			$comp = $this->compartmentMapper->insert($comp);
+			$this->syncLog?->record($userId, 'compartment', (int)$comp->getId(), 'create');
 
 			foreach ($levels as $idx => $level) {
-				$this->insertLevelWithSlots($comp->getId(), $idx, $level['front'], $level['back']);
+				$this->insertLevelWithSlots($comp->getId(), $idx, $level['front'], $level['back'], $userId);
 			}
 
 			$this->db->commit();
@@ -346,7 +365,9 @@ class CellarService {
 		$this->assertCompartmentOwnership($comp, $userId);
 		FieldLimits::assertLength($label, 'label', FieldLimits::NAME);
 		$comp->setLabel($label);
-		return $this->compartmentMapper->update($comp);
+		$comp = $this->compartmentMapper->update($comp);
+		$this->syncLog?->record($userId, 'compartment', (int)$comp->getId(), 'update');
+		return $comp;
 	}
 
 	/**
@@ -364,9 +385,11 @@ class CellarService {
 			$this->assertCompartmentOwnership($comp, $userId);
 
 			$shelfId = $comp->getShelfId();
-			$movedBottles = $this->wipeCompartment($compartmentId);
+			$movedBottles = $this->wipeCompartment($compartmentId, $userId);
+			$compartmentIdValue = (int)$comp->getId();
 			$this->compartmentMapper->delete($comp);
-			$this->renumberDefaultLabels($shelfId);
+			$this->syncLog?->record($userId, 'compartment', $compartmentIdValue, 'delete');
+			$this->renumberDefaultLabels($shelfId, $userId);
 
 			$this->db->commit();
 			return $movedBottles;
@@ -403,7 +426,7 @@ class CellarService {
 	 *
 	 * Must be called inside an open transaction.
 	 */
-	private function renumberDefaultLabels(int $shelfId): void {
+	private function renumberDefaultLabels(int $shelfId, string $userId): void {
 		$compartments = $this->compartmentMapper->findByShelf($shelfId);
 		// findByShelf already orders by sort_order ASC
 		$defaultIndex = 0;
@@ -414,7 +437,8 @@ class CellarService {
 				$desired = 'Fach ' . $defaultIndex;
 				if ($label !== $desired) {
 					$comp->setLabel($desired);
-					$this->compartmentMapper->update($comp);
+					$comp = $this->compartmentMapper->update($comp);
+					$this->syncLog?->record($userId, 'compartment', (int)$comp->getId(), 'update');
 				}
 			}
 		}
@@ -438,10 +462,10 @@ class CellarService {
 			$comp = $this->compartmentMapper->find($compartmentId);
 			$this->assertCompartmentOwnership($comp, $userId);
 
-			$movedBottles = $this->wipeCompartment($compartmentId);
+			$movedBottles = $this->wipeCompartment($compartmentId, $userId);
 
 			foreach ($levels as $idx => $level) {
-				$this->insertLevelWithSlots($compartmentId, $idx, $level['front'], $level['back']);
+				$this->insertLevelWithSlots($compartmentId, $idx, $level['front'], $level['back'], $userId);
 			}
 
 			$this->db->commit();
@@ -514,10 +538,13 @@ class CellarService {
 			return $cellars[0];
 		}
 		$cellar = new Cellar();
+		$cellar->setUuid(Uuid::generate());
 		$cellar->setOwnerUserId($userId);
 		$cellar->setName('Mein Weinkeller');
 		$cellar->setCreatedAt(new DateTime());
-		return $this->cellarMapper->insert($cellar);
+		$cellar = $this->cellarMapper->insert($cellar);
+		$this->syncLog?->record($userId, 'cellar', (int)$cellar->getId(), 'create');
+		return $cellar;
 	}
 
 	private function createShelfInternal(
@@ -528,64 +555,84 @@ class CellarService {
 		int $levels,
 		int $columnsFront,
 		?int $columnsBack,
+		string $userId,
 	): Shelf {
 		$shelf = new Shelf();
+		$shelf->setUuid(Uuid::generate());
 		$shelf->setCellarId($cellarId);
 		$shelf->setName($name);
 		$shelf->setSortOrder($sortOrder);
 		$shelf = $this->shelfMapper->insert($shelf);
+		$this->syncLog?->record($userId, 'shelf', (int)$shelf->getId(), 'create');
 
 		for ($c = 0; $c < $compartmentCount; $c++) {
 			$comp = new Compartment();
+			$comp->setUuid(Uuid::generate());
 			$comp->setShelfId($shelf->getId());
 			$comp->setLabel('Fach ' . ($c + 1));
 			$comp->setSortOrder($c);
 			$comp = $this->compartmentMapper->insert($comp);
+			$this->syncLog?->record($userId, 'compartment', (int)$comp->getId(), 'create');
 
 			for ($l = 0; $l < $levels; $l++) {
-				$this->insertLevelWithSlots($comp->getId(), $l, $columnsFront, $columnsBack);
+				$this->insertLevelWithSlots($comp->getId(), $l, $columnsFront, $columnsBack, $userId);
 			}
 		}
 
 		return $shelf;
 	}
 
-	private function insertLevelWithSlots(int $compId, int $levelNumber, int $front, ?int $back): void {
+	private function insertLevelWithSlots(int $compId, int $levelNumber, int $front, ?int $back, string $userId): void {
 		$level = new Level();
+		$level->setUuid(Uuid::generate());
 		$level->setCompartmentId($compId);
 		$level->setLevelNumber($levelNumber);
 		$level->setColumnsFront($front);
 		$level->setColumnsBack($back);
 		$level->setSortOrder($levelNumber);
-		$this->levelMapper->insert($level);
+		$level = $this->levelMapper->insert($level);
+		$this->syncLog?->record($userId, 'level', (int)$level->getId(), 'create');
 
 		for ($col = 0; $col < $front; $col++) {
-			$this->insertSlot($compId, $levelNumber, 'front', $col);
+			$this->insertSlot($compId, $levelNumber, 'front', $col, $userId);
 		}
 		if ($back !== null) {
 			for ($col = 0; $col < $back; $col++) {
-				$this->insertSlot($compId, $levelNumber, 'back', $col);
+				$this->insertSlot($compId, $levelNumber, 'back', $col, $userId);
 			}
 		}
 	}
 
 	/** Clears all slots and levels for a compartment, moves bottles to Parkzone. */
-	private function wipeCompartment(int $compartmentId): int {
+	private function wipeCompartment(int $compartmentId, string $userId): int {
 		$slots = $this->slotMapper->findByCompartment($compartmentId);
 		$slotIds = array_map(static fn (Slot $s): int => (int)$s->getId(), $slots);
+		$levels = $this->levelMapper->findByCompartment($compartmentId);
+		$bottles = $slotIds !== [] ? $this->bottleMapper->findBySlotIds($slotIds) : [];
 		$moved = $slotIds !== [] ? $this->bottleMapper->clearSlotForSlotIds($slotIds) : 0;
+		foreach ($bottles as $bottle) {
+			$this->syncLog?->record($userId, 'bottle', (int)$bottle->getId(), 'update');
+		}
 		$this->slotMapper->deleteByCompartment($compartmentId);
+		foreach ($slots as $slot) {
+			$this->syncLog?->record($userId, 'slot', (int)$slot->getId(), 'delete');
+		}
 		$this->levelMapper->deleteByCompartment($compartmentId);
+		foreach ($levels as $level) {
+			$this->syncLog?->record($userId, 'level', (int)$level->getId(), 'delete');
+		}
 		return $moved;
 	}
 
-	private function insertSlot(int $compartmentId, int $level, string $row, int $col): void {
+	private function insertSlot(int $compartmentId, int $level, string $row, int $col, string $userId): void {
 		$slot = new Slot();
+		$slot->setUuid(Uuid::generate());
 		$slot->setCompartmentId($compartmentId);
 		$slot->setLevel($level);
 		$slot->setRow($row);
 		$slot->setColumn($col);
-		$this->slotMapper->insert($slot);
+		$slot = $this->slotMapper->insert($slot);
+		$this->syncLog?->record($userId, 'slot', (int)$slot->getId(), 'create');
 	}
 
 	private function assertCompartmentOwnership(Compartment $comp, string $userId): void {

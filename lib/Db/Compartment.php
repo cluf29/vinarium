@@ -14,6 +14,8 @@ use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 
 /**
+ * @method ?string getUuid()
+ * @method void setUuid(?string $uuid)
  * @method int getShelfId()
  * @method void setShelfId(int $shelfId)
  * @method string getLabel()
@@ -22,6 +24,7 @@ use OCP\DB\Types;
  * @method void setSortOrder(int $sortOrder)
  */
 class Compartment extends Entity implements JsonSerializable {
+	protected ?string $uuid = null;
 	protected ?int $shelfId = null;
 	protected ?string $label = null;
 	protected ?int $sortOrder = null;
@@ -30,11 +33,13 @@ class Compartment extends Entity implements JsonSerializable {
 		$this->addType('shelfId', Types::INTEGER);
 		$this->addType('label', Types::STRING);
 		$this->addType('sortOrder', Types::INTEGER);
+		$this->addType('uuid', Types::STRING);
 	}
 
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),
+			'uuid' => $this->getUuid(),
 			'shelfId' => $this->getShelfId(),
 			'label' => $this->getLabel(),
 			'sortOrder' => $this->getSortOrder(),

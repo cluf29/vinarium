@@ -14,6 +14,8 @@ use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 
 /**
+ * @method ?string getUuid()
+ * @method void setUuid(?string $uuid)
  * @method int getCompartmentId()
  * @method void setCompartmentId(int $compartmentId)
  * @method int getLevelNumber()
@@ -26,6 +28,7 @@ use OCP\DB\Types;
  * @method void setSortOrder(int $sortOrder)
  */
 class Level extends Entity implements JsonSerializable {
+	protected ?string $uuid = null;
 	protected ?int $compartmentId = null;
 	protected ?int $levelNumber = null;
 	protected ?int $columnsFront = null;
@@ -38,11 +41,13 @@ class Level extends Entity implements JsonSerializable {
 		$this->addType('columnsFront', Types::INTEGER);
 		$this->addType('columnsBack', Types::INTEGER);
 		$this->addType('sortOrder', Types::INTEGER);
+		$this->addType('uuid', Types::STRING);
 	}
 
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),
+			'uuid' => $this->getUuid(),
 			'compartmentId' => $this->getCompartmentId(),
 			'levelNumber' => $this->getLevelNumber(),
 			'columnsFront' => $this->getColumnsFront(),

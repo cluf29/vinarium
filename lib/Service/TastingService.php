@@ -10,10 +10,12 @@ declare(strict_types=1);
 namespace OCA\Vinarium\Service;
 
 use DateTime;
+use OCA\Vinarium\Db\Bottle;
 use OCA\Vinarium\Db\Tasting;
 use OCA\Vinarium\Db\TastingMapper;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
+use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
 
@@ -24,6 +26,7 @@ class TastingService {
 		private readonly BottleService $bottleService,
 		private readonly IDBConnection $db,
 		private readonly UserClock $clock,
+		private readonly ?SyncLogService $syncLog = null,
 	) {
 	}
 
@@ -47,10 +50,24 @@ class TastingService {
 		return $this->tastingMapper->findByBottle($bottleId);
 	}
 
-	public function create(string $userId, int $bottleId, array $data): Tasting {
+	public function findByUuid(string $uuid, string $userId): ?Tasting {
+		try {
+			return $this->tastingMapper->findOneByUuid($uuid, $userId);
+		} catch (DoesNotExistException) {
+			return null;
+		}
+	}
+
+	public function getBottle(int $bottleId, string $userId): Bottle {
+		return $this->bottleService->get($bottleId, $userId);
+	}
+
+	public function create(string $userId, int $bottleId, array $data, ?string $uuid = null): Tasting {
 		$this->bottleService->get($bottleId, $userId);
+		$uuidValue = $this->resolveUuid($uuid);
 
 		$tasting = new Tasting();
+		$tasting->setUuid($uuidValue);
 		$tasting->setBottleId($bottleId);
 		try {
 			$tastedAt = new DateTime($data['tastedAt'] ?? 'now', new \DateTimeZone('UTC'));
@@ -80,17 +97,19 @@ class TastingService {
 			$tasting->setWouldRebuy($data['wouldRebuy'] === null ? null : (bool)$data['wouldRebuy']);
 		}
 
-		return $this->tastingMapper->insert($tasting);
+		$tasting = $this->tastingMapper->insert($tasting);
+		$this->syncLog?->record($userId, 'tasting', (int)$tasting->getId(), 'create');
+		return $tasting;
 	}
 
 	/**
 	 * Consume a bottle AND create a tasting in one atomic action.
 	 */
-	public function consumeWithTasting(string $userId, int $bottleId, array $tastingData): array {
+	public function consumeWithTasting(string $userId, int $bottleId, array $tastingData, ?string $uuid = null): array {
 		$this->db->beginTransaction();
 		try {
 			$bottle = $this->bottleService->consumeBottle($bottleId, $userId);
-			$tasting = $this->create($userId, $bottleId, $tastingData);
+			$tasting = $this->create($userId, $bottleId, $tastingData, $uuid);
 			$this->db->commit();
 			return ['bottle' => $bottle, 'tasting' => $tasting];
 		} catch (\Throwable $e) {
@@ -211,16 +230,25 @@ class TastingService {
 			$tasting->setWouldRebuy($data['wouldRebuy'] === null ? null : (bool)$data['wouldRebuy']);
 		}
 
-		return $this->tastingMapper->update($tasting);
+		$tasting = $this->tastingMapper->update($tasting);
+		$this->syncLog?->record($userId, 'tasting', (int)$tasting->getId(), 'update');
+		return $tasting;
 	}
 
-	public function save(Tasting $tasting): Tasting {
-		return $this->tastingMapper->update($tasting);
+	public function save(Tasting $tasting, ?string $userId = null): Tasting {
+		$tasting = $this->tastingMapper->update($tasting);
+		if ($userId !== null) {
+			$this->syncLog?->record($userId, 'tasting', (int)$tasting->getId(), 'update');
+		}
+		return $tasting;
 	}
 
 	public function delete(int $id, string $userId): Tasting {
 		$tasting = $this->get($id, $userId);
-		return $this->tastingMapper->delete($tasting);
+		$tastingId = (int)$tasting->getId();
+		$deleted = $this->tastingMapper->delete($tasting);
+		$this->syncLog?->record($userId, 'tasting', $tastingId, 'delete');
+		return $deleted;
 	}
 
 	/** @return array{year: int, month: int, count_year: int, count_current_month: int, total_count: int, avg_rating: float|null, best_wine: array{wine_name:string,producer_name:string,year:int,rating:float}|null, with_photos_count: int} */
@@ -250,5 +278,16 @@ class TastingService {
 		if ($tastedAt > $limit) {
 			throw new ValidationException('Tasting date cannot be in the future');
 		}
+	}
+
+	private function resolveUuid(?string $uuid): string {
+		if ($uuid === null) {
+			return Uuid::generate();
+		}
+		$normalized = Uuid::normalize($uuid);
+		if ($normalized === null) {
+			throw new ValidationException('Invalid UUID (expected UUID v4)');
+		}
+		return $normalized;
 	}
 }

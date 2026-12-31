@@ -15,6 +15,8 @@ use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 
 /**
+ * @method ?string getUuid()
+ * @method void setUuid(?string $uuid)
  * @method int getVintageId()
  * @method void setVintageId(int $vintageId)
  * @method DateTime getPurchasedAt()
@@ -33,6 +35,7 @@ use OCP\DB\Types;
  * @method void setNotes(?string $notes)
  */
 class Purchase extends Entity implements JsonSerializable {
+	protected ?string $uuid = null;
 	protected ?int $vintageId = null;
 	protected ?DateTime $purchasedAt = null;
 	protected ?string $vendor = null;
@@ -51,11 +54,13 @@ class Purchase extends Entity implements JsonSerializable {
 		$this->addType('quantity', Types::INTEGER);
 		$this->addType('bottleSizeMl', Types::INTEGER);
 		$this->addType('notes', Types::TEXT);
+		$this->addType('uuid', Types::STRING);
 	}
 
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),
+			'uuid' => $this->getUuid(),
 			'vintageId' => $this->getVintageId(),
 			'purchasedAt' => $this->getPurchasedAt()?->format(DateTime::ATOM),
 			'vendor' => $this->getVendor(),

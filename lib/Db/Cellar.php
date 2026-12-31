@@ -15,6 +15,8 @@ use OCP\AppFramework\Db\Entity;
 use OCP\DB\Types;
 
 /**
+ * @method ?string getUuid()
+ * @method void setUuid(?string $uuid)
  * @method string getOwnerUserId()
  * @method void setOwnerUserId(string $ownerUserId)
  * @method string getName()
@@ -23,6 +25,7 @@ use OCP\DB\Types;
  * @method void setCreatedAt(DateTime $createdAt)
  */
 class Cellar extends Entity implements JsonSerializable {
+	protected ?string $uuid = null;
 	protected ?string $ownerUserId = null;
 	protected ?string $name = null;
 	protected ?DateTime $createdAt = null;
@@ -31,11 +34,13 @@ class Cellar extends Entity implements JsonSerializable {
 		$this->addType('ownerUserId', Types::STRING);
 		$this->addType('name', Types::STRING);
 		$this->addType('createdAt', Types::DATETIME);
+		$this->addType('uuid', Types::STRING);
 	}
 
 	public function jsonSerialize(): array {
 		return [
 			'id' => $this->getId(),
+			'uuid' => $this->getUuid(),
 			'ownerUserId' => $this->getOwnerUserId(),
 			'name' => $this->getName(),
 			'createdAt' => $this->getCreatedAt()?->format(DateTime::ATOM),

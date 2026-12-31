@@ -40,4 +40,28 @@ class WineMapper extends QBMapper {
 			->orderBy('name', 'ASC');
 		return $this->findEntities($qb);
 	}
+
+	/**
+	 * @throws DoesNotExistException
+	 */
+	public function findOneByOwner(int $id, string $ownerUserId): Wine {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('w.*')->from($this->tableName, 'w')
+			->innerJoin('w', 'vinarium_producer', 'p', 'w.producer_id = p.id')
+			->where($qb->expr()->eq('w.id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('p.owner_user_id', $qb->createNamedParameter($ownerUserId)));
+		return $this->findEntity($qb);
+	}
+
+	/**
+	 * @throws DoesNotExistException
+	 */
+	public function findOneByUuid(string $uuid, string $ownerUserId): Wine {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('w.*')->from($this->tableName, 'w')
+			->innerJoin('w', 'vinarium_producer', 'p', 'w.producer_id = p.id')
+			->where($qb->expr()->eq('w.uuid', $qb->createNamedParameter($uuid)))
+			->andWhere($qb->expr()->eq('p.owner_user_id', $qb->createNamedParameter($ownerUserId)));
+		return $this->findEntity($qb);
+	}
 }
