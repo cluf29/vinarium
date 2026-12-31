@@ -14,6 +14,7 @@ use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\ProducerService;
+use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -60,6 +61,7 @@ class ProducerController extends Controller {
 		?string $region = null,
 		?string $website = null,
 		?string $notes = null,
+		?string $uuid = null,
 	): DataResponse {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
@@ -68,8 +70,21 @@ class ProducerController extends Controller {
 			return new DataResponse(['error' => 'Name is required'], Http::STATUS_BAD_REQUEST);
 		}
 		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		$normalizedUuid = null;
+		if ($uuid !== null) {
+			$normalizedUuid = Uuid::normalize($uuid);
+			if ($normalizedUuid === null) {
+				return new DataResponse(['error' => 'Invalid UUID (expected UUID v4)'], Http::STATUS_BAD_REQUEST);
+			}
+			$existing = $this->producerService->findByUuid($normalizedUuid, $ownerId);
+			if ($existing !== null) {
+				return new DataResponse($existing);
+			}
+		}
 		try {
-			$producer = $this->producerService->create($ownerId, $name, $country, $region, $website, $notes);
+			$producer = $normalizedUuid !== null
+				? $this->producerService->create($ownerId, $name, $country, $region, $website, $notes, $normalizedUuid)
+				: $this->producerService->create($ownerId, $name, $country, $region, $website, $notes);
 			return new DataResponse($producer, Http::STATUS_CREATED);
 		} catch (ValidationException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);

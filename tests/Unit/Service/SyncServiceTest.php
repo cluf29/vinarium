@@ -1,0 +1,165 @@
+<?php
+
+declare(strict_types=1);
+
+/**
+ * SPDX-FileCopyrightText: 2026 cpcMomentum
+ * SPDX-License-Identifier: AGPL-3.0-or-later
+ */
+
+namespace OCA\Vinarium\Tests\Unit\Service;
+
+use OCA\Vinarium\Db\BottleMapper;
+use OCA\Vinarium\Db\CellarMapper;
+use OCA\Vinarium\Db\CompartmentMapper;
+use OCA\Vinarium\Db\LevelMapper;
+use OCA\Vinarium\Db\Producer;
+use OCA\Vinarium\Db\ProducerMapper;
+use OCA\Vinarium\Db\PurchaseMapper;
+use OCA\Vinarium\Db\Shelf;
+use OCA\Vinarium\Db\ShelfMapper;
+use OCA\Vinarium\Db\SlotMapper;
+use OCA\Vinarium\Db\TastingMapper;
+use OCA\Vinarium\Db\VintageMapper;
+use OCA\Vinarium\Db\WineMapper;
+use OCA\Vinarium\Service\SyncLogService;
+use OCA\Vinarium\Service\SyncService;
+use OCP\AppFramework\Db\DoesNotExistException;
+use PHPUnit\Framework\MockObject\MockObject;
+use PHPUnit\Framework\TestCase;
+
+class SyncServiceTest extends TestCase {
+	private SyncLogService&MockObject $log;
+	private CellarMapper&MockObject $cellarMapper;
+	private ShelfMapper&MockObject $shelfMapper;
+	private CompartmentMapper&MockObject $compartmentMapper;
+	private LevelMapper&MockObject $levelMapper;
+	private SlotMapper&MockObject $slotMapper;
+	private ProducerMapper&MockObject $producerMapper;
+	private WineMapper&MockObject $wineMapper;
+	private VintageMapper&MockObject $vintageMapper;
+	private PurchaseMapper&MockObject $purchaseMapper;
+	private BottleMapper&MockObject $bottleMapper;
+	private TastingMapper&MockObject $tastingMapper;
+	private SyncService $service;
+
+	protected function setUp(): void {
+		$this->log = $this->createMock(SyncLogService::class);
+		$this->cellarMapper = $this->createMock(CellarMapper::class);
+		$this->shelfMapper = $this->createMock(ShelfMapper::class);
+		$this->compartmentMapper = $this->createMock(CompartmentMapper::class);
+		$this->levelMapper = $this->createMock(LevelMapper::class);
+		$this->slotMapper = $this->createMock(SlotMapper::class);
+		$this->producerMapper = $this->createMock(ProducerMapper::class);
+		$this->wineMapper = $this->createMock(WineMapper::class);
+		$this->vintageMapper = $this->createMock(VintageMapper::class);
+		$this->purchaseMapper = $this->createMock(PurchaseMapper::class);
+		$this->bottleMapper = $this->createMock(BottleMapper::class);
+		$this->tastingMapper = $this->createMock(TastingMapper::class);
+		$this->service = new SyncService(
+			$this->log,
+			$this->cellarMapper,
+			$this->shelfMapper,
+			$this->compartmentMapper,
+			$this->levelMapper,
+			$this->slotMapper,
+			$this->producerMapper,
+			$this->wineMapper,
+			$this->vintageMapper,
+			$this->purchaseMapper,
+			$this->bottleMapper,
+			$this->tastingMapper,
+		);
+	}
+
+	public function testEmptyLogReturnsSinceAsCursor(): void {
+		$this->log->expects($this->once())->method('findSince')
+			->with('alice', 42, 11)
+			->willReturn([]);
+
+		$result = $this->service->changes('alice', 42, 10);
+
+		$this->assertSame(['cursor' => 42, 'hasMore' => false, 'changes' => []], $result);
+	}
+
+	public function testPaginatesAndSetsHasMoreWhenExtraRowExists(): void {
+		$this->log->method('findSince')->with('alice', 0, 3)->willReturn([
+			['id' => 10, 'entity' => 'shelf', 'entity_id' => 1, 'action' => 'delete'],
+			['id' => 11, 'entity' => 'slot', 'entity_id' => 2, 'action' => 'delete'],
+			['id' => 12, 'entity' => 'cellar', 'entity_id' => 3, 'action' => 'delete'],
+		]);
+
+		$result = $this->service->changes('alice', 0, 2);
+
+		$this->assertTrue($result['hasMore']);
+		$this->assertSame(11, $result['cursor']);
+		$this->assertCount(2, $result['changes']);
+		$this->assertSame(10, $result['changes'][0]['seq']);
+		$this->assertSame(11, $result['changes'][1]['seq']);
+	}
+
+	public function testCreateEntrySerializesCurrentEntityWithUuid(): void {
+		$producer = new Producer();
+		$producer->setId(5);
+		$producer->setUuid('123e4567-e89b-42d3-a456-426614174000');
+		$producer->setOwnerUserId('alice');
+		$producer->setName('Domaine');
+		$this->producerMapper->expects($this->once())->method('findOneByOwner')
+			->with(5, 'alice')->willReturn($producer);
+		$this->log->method('findSince')->willReturn([
+			['id' => 33, 'entity' => 'producer', 'entity_id' => 5, 'action' => 'create'],
+		]);
+
+		$result = $this->service->changes('alice', 0, 10);
+
+		$this->assertSame(33, $result['cursor']);
+		$this->assertFalse($result['hasMore']);
+		$this->assertSame('create', $result['changes'][0]['action']);
+		$this->assertSame('123e4567-e89b-42d3-a456-426614174000', $result['changes'][0]['data']['uuid']);
+		$this->assertSame('Domaine', $result['changes'][0]['data']['name']);
+	}
+
+	public function testMissingEntityOnNonDeleteEntryBecomesDelete(): void {
+		$this->producerMapper->method('findOneByOwner')
+			->willThrowException(new DoesNotExistException('gone'));
+		$this->log->method('findSince')->willReturn([
+			['id' => 4, 'entity' => 'producer', 'entity_id' => 99, 'action' => 'update'],
+		]);
+
+		$result = $this->service->changes('alice', 0, 10);
+
+		$this->assertSame('delete', $result['changes'][0]['action']);
+		$this->assertNull($result['changes'][0]['data']);
+	}
+
+	public function testExplicitDeleteSkipsLoading(): void {
+		$this->producerMapper->expects($this->never())->method('findOneByOwner');
+		$this->log->method('findSince')->willReturn([
+			['id' => 7, 'entity' => 'producer', 'entity_id' => 99, 'action' => 'delete'],
+		]);
+
+		$result = $this->service->changes('alice', 0, 10);
+
+		$this->assertSame([
+			'seq' => 7, 'entity' => 'producer', 'action' => 'delete', 'id' => 99, 'data' => null,
+		], $result['changes'][0]);
+	}
+
+	public function testStructureEntitiesLoadDirectlyViaMapper(): void {
+		$shelf = new Shelf();
+		$shelf->setId(8);
+		$shelf->setUuid('123e4567-e89b-42d3-a456-426614174001');
+		$shelf->setCellarId(1);
+		$shelf->setName('Regal');
+		$shelf->setSortOrder(0);
+		$this->shelfMapper->expects($this->once())->method('find')->with(8)->willReturn($shelf);
+		$this->log->method('findSince')->willReturn([
+			['id' => 1, 'entity' => 'shelf', 'entity_id' => 8, 'action' => 'create'],
+		]);
+
+		$result = $this->service->changes('alice', 0, 10);
+
+		$this->assertSame('Regal', $result['changes'][0]['data']['name']);
+		$this->assertSame('123e4567-e89b-42d3-a456-426614174001', $result['changes'][0]['data']['uuid']);
+	}
+}

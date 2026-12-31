@@ -16,6 +16,7 @@ use OCA\Vinarium\Service\BottleService;
 use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\PurchaseService;
 use OCA\Vinarium\Service\PurchaseWizardService;
+use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
@@ -109,14 +110,44 @@ class PurchaseController extends Controller {
 	 * Creates a purchase AND bulk-creates the matching bottles in the parkzone.
 	 */
 	#[NoAdminRequired]
-	public function create(int $vintageId, array $data = []): DataResponse {
+	public function create(
+		int $vintageId,
+		array $data = [],
+		?string $uuid = null,
+		?array $bottleUuids = null,
+	): DataResponse {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
 		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		$normalizedUuid = null;
+		if ($uuid !== null) {
+			$normalizedUuid = Uuid::normalize($uuid);
+			if ($normalizedUuid === null) {
+				return new DataResponse(['error' => 'Invalid UUID (expected UUID v4)'], Http::STATUS_BAD_REQUEST);
+			}
+			$existing = $this->purchaseService->findByUuid($normalizedUuid, $ownerId);
+			if ($existing !== null) {
+				return new DataResponse([
+					'purchase' => $existing,
+					'bottles' => $this->bottleService->listByPurchase($existing->getId(), $ownerId),
+				]);
+			}
+		}
+		$normalizedBottleUuids = null;
 		try {
-			$purchase = $this->purchaseService->create($ownerId, $vintageId, $data);
-			$bottles = $this->bottleService->createBottlesForPurchase($purchase->getId(), $ownerId);
+			if ($bottleUuids !== null) {
+				$normalizedBottleUuids = $this->normalizeBottleUuids(
+					$bottleUuids,
+					(int)($data['quantity'] ?? 1),
+				);
+			}
+			$purchase = $normalizedUuid !== null
+				? $this->purchaseService->create($ownerId, $vintageId, $data, $normalizedUuid)
+				: $this->purchaseService->create($ownerId, $vintageId, $data);
+			$bottles = $normalizedBottleUuids !== null
+				? $this->bottleService->createBottlesForPurchase($purchase->getId(), $ownerId, $normalizedBottleUuids)
+				: $this->bottleService->createBottlesForPurchase($purchase->getId(), $ownerId);
 			return new DataResponse([
 				'purchase' => $purchase,
 				'bottles' => $bottles,
@@ -126,6 +157,35 @@ class PurchaseController extends Controller {
 		} catch (ValidationException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
+	}
+
+	/**
+	 * @param array<mixed> $bottleUuids
+	 * @return list<string>
+	 */
+	private function normalizeBottleUuids(array $bottleUuids, int $expectedCount): array {
+		if (count($bottleUuids) !== $expectedCount) {
+			throw new ValidationException(
+				sprintf('bottleUuids must contain exactly %d entries', $expectedCount)
+			);
+		}
+		$normalized = [];
+		$seen = [];
+		foreach ($bottleUuids as $candidate) {
+			if (!is_string($candidate)) {
+				throw new ValidationException('Invalid bottle UUID (expected UUID v4)');
+			}
+			$uuid = Uuid::normalize($candidate);
+			if ($uuid === null) {
+				throw new ValidationException('Invalid bottle UUID (expected UUID v4)');
+			}
+			if (isset($seen[$uuid])) {
+				throw new ValidationException('Duplicate bottle UUID');
+			}
+			$seen[$uuid] = true;
+			$normalized[] = $uuid;
+		}
+		return $normalized;
 	}
 
 	#[NoAdminRequired]

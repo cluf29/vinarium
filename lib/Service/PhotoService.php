@@ -114,6 +114,21 @@ class PhotoService {
 	}
 
 	/**
+	 * Return the raw content + mime for one photo of a tasting, restricted to
+	 * that tasting's folder inside the owner's storage.
+	 *
+	 * @return array{content: string, mimeType: string}
+	 * @throws NotFoundException
+	 */
+	public function serveTastingPhoto(string $userId, int $tastingId, int $fileId): array {
+		$file = $this->getTastingPhotoFile($userId, $tastingId, $fileId);
+		return [
+			'content' => $file->getContent(),
+			'mimeType' => $file->getMimeType(),
+		];
+	}
+
+	/**
 	 * Delete all photos for a tasting (the entire tasting subfolder).
 	 */
 	public function deleteTastingFolder(string $userId, int $tastingId): void {
@@ -177,6 +192,28 @@ class PhotoService {
 			}
 		}
 		throw new NotFoundException('Foto liegt nicht im erwarteten Verzeichnis');
+	}
+
+	/**
+	 * Resolve a file only when it lives in the given tasting's folder.
+	 *
+	 * @throws NotFoundException
+	 */
+	private function getTastingPhotoFile(string $userId, int $tastingId, int $fileId): File {
+		$userFolder = $this->rootFolder->getUserFolder($userId);
+		$nodes = $userFolder->getById($fileId);
+		if (empty($nodes)) {
+			throw new NotFoundException('Foto nicht gefunden');
+		}
+		$node = $nodes[0];
+		if (!$node instanceof File) {
+			throw new NotFoundException('Foto nicht gefunden');
+		}
+		$expectedPrefix = $userFolder->getPath() . '/' . self::TASTINGS_DIR . '/' . $tastingId . '/';
+		if (!str_starts_with($node->getPath() . '/', $expectedPrefix)) {
+			throw new NotFoundException('Foto gehört nicht zu dieser Verkostung');
+		}
+		return $node;
 	}
 
 	private function getOrCreateTastingDir(string $userId, int $tastingId): Folder {

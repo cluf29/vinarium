@@ -115,7 +115,7 @@ class TastingControllerTest extends TestCase {
 		$this->photoService->expects($this->once())->method('deleteTastingPhoto')
 			->with('alice', 1, 5);
 		$this->tastingService->expects($this->once())->method('save')
-			->with($tasting)
+			->with($tasting, 'alice')
 			->willReturnArgument(0);
 
 		$response = $this->controller()->deletePhoto(1, 5);

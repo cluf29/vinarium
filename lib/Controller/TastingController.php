@@ -15,9 +15,12 @@ use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\PhotoService;
 use OCA\Vinarium\Service\TastingService;
+use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Controller;
 use OCP\AppFramework\Http;
 use OCP\AppFramework\Http\Attribute\NoAdminRequired;
+use OCP\AppFramework\Http\Attribute\NoCSRFRequired;
+use OCP\AppFramework\Http\DataDisplayResponse;
 use OCP\AppFramework\Http\DataResponse;
 use OCP\IRequest;
 
@@ -80,13 +83,26 @@ class TastingController extends Controller {
 	}
 
 	#[NoAdminRequired]
-	public function create(int $bottleId, array $data = []): DataResponse {
+	public function create(int $bottleId, array $data = [], ?string $uuid = null): DataResponse {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		$normalizedUuid = null;
+		if ($uuid !== null) {
+			$normalizedUuid = Uuid::normalize($uuid);
+			if ($normalizedUuid === null) {
+				return new DataResponse(['error' => 'Invalid UUID (expected UUID v4)'], Http::STATUS_BAD_REQUEST);
+			}
+			$existing = $this->tastingService->findByUuid($normalizedUuid, $ownerId);
+			if ($existing !== null) {
+				return new DataResponse($existing);
+			}
+		}
 		try {
-			$tasting = $this->tastingService->create($ownerId, $bottleId, $data);
+			$tasting = $normalizedUuid !== null
+				? $this->tastingService->create($ownerId, $bottleId, $data, $normalizedUuid)
+				: $this->tastingService->create($ownerId, $bottleId, $data);
 			return new DataResponse($tasting, Http::STATUS_CREATED);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
@@ -97,13 +113,29 @@ class TastingController extends Controller {
 
 	/** Consume bottle + create tasting in one call */
 	#[NoAdminRequired]
-	public function consume(int $bottleId, array $data = []): DataResponse {
+	public function consume(int $bottleId, array $data = [], ?string $uuid = null): DataResponse {
 		if ($this->userId === null) {
 			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
 		}
 		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		$normalizedUuid = null;
+		if ($uuid !== null) {
+			$normalizedUuid = Uuid::normalize($uuid);
+			if ($normalizedUuid === null) {
+				return new DataResponse(['error' => 'Invalid UUID (expected UUID v4)'], Http::STATUS_BAD_REQUEST);
+			}
+			$existing = $this->tastingService->findByUuid($normalizedUuid, $ownerId);
+			if ($existing !== null) {
+				return new DataResponse([
+					'bottle' => $this->tastingService->getBottle($existing->getBottleId(), $ownerId),
+					'tasting' => $existing,
+				]);
+			}
+		}
 		try {
-			$result = $this->tastingService->consumeWithTasting($ownerId, $bottleId, $data);
+			$result = $normalizedUuid !== null
+				? $this->tastingService->consumeWithTasting($ownerId, $bottleId, $data, $normalizedUuid)
+				: $this->tastingService->consumeWithTasting($ownerId, $bottleId, $data);
 			return new DataResponse($result, Http::STATUS_CREATED);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
@@ -179,7 +211,7 @@ class TastingController extends Controller {
 			$fileId = $this->photoService->saveTastingPhoto($ownerId, $id, $content, $mimeType);
 			$existing[] = $fileId;
 			$tasting->setPhotoFileIds($existing);
-			$this->tastingService->save($tasting);
+			$this->tastingService->save($tasting, $ownerId);
 			return new DataResponse(['photo_file_ids' => $existing], Http::STATUS_CREATED);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
@@ -206,8 +238,32 @@ class TastingController extends Controller {
 				fn($fid) => (int)$fid !== $fileId
 			));
 			$tasting->setPhotoFileIds($existing ?: null);
-			$this->tastingService->save($tasting);
+			$this->tastingService->save($tasting, $ownerId);
 			return new DataResponse(['photo_file_ids' => $existing]);
+		} catch (NotFoundException $e) {
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		} catch (\InvalidArgumentException $e) {
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+	}
+
+	#[NoAdminRequired]
+	#[NoCSRFRequired]
+	public function getPhoto(int $id, int $fileId): DataResponse|DataDisplayResponse {
+		if ($this->userId === null) {
+			return new DataResponse(['error' => 'Not authenticated'], Http::STATUS_UNAUTHORIZED);
+		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		try {
+			$tasting = $this->tastingService->get($id, $ownerId);
+			$ids = array_map(static fn($fid) => (int)$fid, $tasting->getPhotoFileIds() ?? []);
+			if (!in_array($fileId, $ids, true)) {
+				return new DataResponse(['error' => 'Foto nicht gefunden'], Http::STATUS_NOT_FOUND);
+			}
+			$photo = $this->photoService->serveTastingPhoto($ownerId, $id, $fileId);
+			$response = new DataDisplayResponse($photo['content'], Http::STATUS_OK, ['Content-Type' => $photo['mimeType']]);
+			$response->cacheFor(3600);
+			return $response;
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (\InvalidArgumentException $e) {
