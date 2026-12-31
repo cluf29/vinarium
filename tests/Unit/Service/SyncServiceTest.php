@@ -11,13 +11,16 @@ namespace OCA\Vinarium\Tests\Unit\Service;
 
 use OCA\Vinarium\Db\BottleMapper;
 use OCA\Vinarium\Db\CellarMapper;
+use OCA\Vinarium\Db\Compartment;
 use OCA\Vinarium\Db\CompartmentMapper;
+use OCA\Vinarium\Db\Level;
 use OCA\Vinarium\Db\LevelMapper;
 use OCA\Vinarium\Db\Producer;
 use OCA\Vinarium\Db\ProducerMapper;
 use OCA\Vinarium\Db\PurchaseMapper;
 use OCA\Vinarium\Db\Shelf;
 use OCA\Vinarium\Db\ShelfMapper;
+use OCA\Vinarium\Db\Slot;
 use OCA\Vinarium\Db\SlotMapper;
 use OCA\Vinarium\Db\TastingMapper;
 use OCA\Vinarium\Db\VintageMapper;
@@ -145,14 +148,16 @@ class SyncServiceTest extends TestCase {
 		], $result['changes'][0]);
 	}
 
-	public function testStructureEntitiesLoadDirectlyViaMapper(): void {
+	public function testStructureEntitiesLoadWithOwnerScope(): void {
 		$shelf = new Shelf();
 		$shelf->setId(8);
 		$shelf->setUuid('123e4567-e89b-42d3-a456-426614174001');
 		$shelf->setCellarId(1);
 		$shelf->setName('Regal');
 		$shelf->setSortOrder(0);
-		$this->shelfMapper->expects($this->once())->method('find')->with(8)->willReturn($shelf);
+		$this->shelfMapper->expects($this->once())->method('findOneByOwner')
+			->with(8, 'alice')->willReturn($shelf);
+		$this->shelfMapper->expects($this->never())->method('find');
 		$this->log->method('findSince')->willReturn([
 			['id' => 1, 'entity' => 'shelf', 'entity_id' => 8, 'action' => 'create'],
 		]);
@@ -161,5 +166,56 @@ class SyncServiceTest extends TestCase {
 
 		$this->assertSame('Regal', $result['changes'][0]['data']['name']);
 		$this->assertSame('123e4567-e89b-42d3-a456-426614174001', $result['changes'][0]['data']['uuid']);
+	}
+
+	/** @return array<string, array{string, string}> */
+	public static function structureEntityProvider(): array {
+		return [
+			'shelf' => ['shelf', Shelf::class],
+			'compartment' => ['compartment', Compartment::class],
+			'level' => ['level', Level::class],
+			'slot' => ['slot', Slot::class],
+		];
+	}
+
+	/**
+	 * @dataProvider structureEntityProvider
+	 */
+	public function testAllStructureEntitiesAreLoadedThroughOwnerScopedMapper(string $entityName, string $entityClass): void {
+		$entity = new $entityClass();
+		$entity->setId(8);
+		$entity->setUuid('123e4567-e89b-42d3-a456-426614174001');
+		$mapper = match ($entityName) {
+			'shelf' => $this->shelfMapper,
+			'compartment' => $this->compartmentMapper,
+			'level' => $this->levelMapper,
+			'slot' => $this->slotMapper,
+		};
+		$mapper->expects($this->once())->method('findOneByOwner')
+			->with(8, 'alice')->willReturn($entity);
+		$mapper->expects($this->never())->method('find');
+		$this->log->method('findSince')->willReturn([
+			['id' => 1, 'entity' => $entityName, 'entity_id' => 8, 'action' => 'create'],
+		]);
+
+		$result = $this->service->changes('alice', 0, 10);
+
+		$this->assertSame('create', $result['changes'][0]['action']);
+		$this->assertSame('123e4567-e89b-42d3-a456-426614174001', $result['changes'][0]['data']['uuid']);
+	}
+
+	public function testForeignOwnerStructureEntryBecomesDelete(): void {
+		$this->slotMapper->method('findOneByOwner')
+			->with(9, 'alice')
+			->willThrowException(new DoesNotExistException('foreign slot'));
+		$this->slotMapper->expects($this->never())->method('find');
+		$this->log->method('findSince')->willReturn([
+			['id' => 5, 'entity' => 'slot', 'entity_id' => 9, 'action' => 'update'],
+		]);
+
+		$result = $this->service->changes('alice', 0, 10);
+
+		$this->assertSame('delete', $result['changes'][0]['action']);
+		$this->assertNull($result['changes'][0]['data']);
 	}
 }

@@ -41,6 +41,20 @@ class LevelMapper extends QBMapper {
 	/**
 	 * @throws DoesNotExistException
 	 */
+	public function findOneByOwner(int $id, string $ownerUserId): Level {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('l.*')->from($this->tableName, 'l')
+			->innerJoin('l', 'vinarium_compartment', 'co', 'l.compartment_id = co.id')
+			->innerJoin('co', 'vinarium_shelf', 's', 'co.shelf_id = s.id')
+			->innerJoin('s', 'vinarium_cellar', 'c', 's.cellar_id = c.id')
+			->where($qb->expr()->eq('l.id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('c.owner_user_id', $qb->createNamedParameter($ownerUserId)));
+		return $this->findEntity($qb);
+	}
+
+	/**
+	 * @throws DoesNotExistException
+	 */
 	public function find(int $id): Level {
 		$qb = $this->db->getQueryBuilder();
 		$qb->select('*')->from($this->tableName)

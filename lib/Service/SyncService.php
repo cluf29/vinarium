@@ -98,10 +98,10 @@ class SyncService {
 		try {
 			return match ($entityName) {
 				'cellar' => $this->cellarMapper->findOneByOwner($id, $ownerUserId),
-				'shelf' => $this->shelfMapper->find($id),
-				'compartment' => $this->compartmentMapper->find($id),
-				'level' => $this->levelMapper->find($id),
-				'slot' => $this->slotMapper->find($id),
+				'shelf' => $this->shelfMapper->findOneByOwner($id, $ownerUserId),
+				'compartment' => $this->compartmentMapper->findOneByOwner($id, $ownerUserId),
+				'level' => $this->levelMapper->findOneByOwner($id, $ownerUserId),
+				'slot' => $this->slotMapper->findOneByOwner($id, $ownerUserId),
 				'producer' => $this->producerMapper->findOneByOwner($id, $ownerUserId),
 				'wine' => $this->wineMapper->findOneByOwner($id, $ownerUserId),
 				'vintage' => $this->vintageMapper->findOneByOwner($id, $ownerUserId),

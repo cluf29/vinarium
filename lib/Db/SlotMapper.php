@@ -32,6 +32,20 @@ class SlotMapper extends QBMapper {
 		return $this->findEntity($qb);
 	}
 
+	/**
+	 * @throws DoesNotExistException
+	 */
+	public function findOneByOwner(int $id, string $ownerUserId): Slot {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('sl.*')->from($this->tableName, 'sl')
+			->innerJoin('sl', 'vinarium_compartment', 'co', 'sl.compartment_id = co.id')
+			->innerJoin('co', 'vinarium_shelf', 's', 'co.shelf_id = s.id')
+			->innerJoin('s', 'vinarium_cellar', 'c', 's.cellar_id = c.id')
+			->where($qb->expr()->eq('sl.id', $qb->createNamedParameter($id, IQueryBuilder::PARAM_INT)))
+			->andWhere($qb->expr()->eq('c.owner_user_id', $qb->createNamedParameter($ownerUserId)));
+		return $this->findEntity($qb);
+	}
+
 	/** @return Slot[] */
 	public function findByCompartment(int $compartmentId): array {
 		$qb = $this->db->getQueryBuilder();
