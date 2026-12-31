@@ -104,6 +104,9 @@ return [
 		// Search (full-text over producers / wines / vintages)
 		['name' => 'search#index', 'url' => '/api/v1/search', 'verb' => 'GET'],
 
+		// Online barcode lookup (Open Food Facts, explicit user action)
+		['name' => 'barcode#lookup', 'url' => '/api/v1/barcode/lookup', 'verb' => 'GET'],
+
 		// Mobile delta sync
 		['name' => 'sync#changes', 'url' => '/api/v1/sync/changes', 'verb' => 'GET'],
 

@@ -22,8 +22,9 @@
 				<div class="field">
 					<span>{{ t('vinarium', 'Barcode') }}</span>
 					<div class="barcode-row">
-						<input v-model.lazy="wineBarcode" class="input" :aria-label="t('vinarium', 'Barcode')">
+						<input v-model="wineBarcode" class="input" :aria-label="t('vinarium', 'Barcode')">
 						<BarcodeScannerButton @detected="onBarcodeScanned" />
+						<BarcodeLookupButton :code="wineBarcode" @found="onWineLookupFound" />
 					</div>
 				</div>
 				<label class="field"><span>{{ t('vinarium', 'Notizen zur Cuvée') }}</span><textarea v-model.lazy="wineNotes" class="input" rows="3" /></label>
@@ -112,10 +113,11 @@ import { computed, ref, watch, useId } from 'vue'
 import { translate as t } from '@nextcloud/l10n'
 import LabelPhotoEditor from '@/components/LabelPhotoEditor.vue'
 import BarcodeScannerButton from '@/components/BarcodeScannerButton.vue'
+import BarcodeLookupButton from '@/components/BarcodeLookupButton.vue'
 import type { LabelSide } from '@/api/vintages'
 import NcModal from '@nextcloud/vue/components/NcModal'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import { SWEETNESS_LABELS, SWEETNESS_VALUES, WINE_COLORS, WINE_COLOR_LABELS, type Producer, type PurchaseListItem, type Sweetness, type Vintage, type Wine } from '@/types/api'
+import { SWEETNESS_LABELS, SWEETNESS_VALUES, WINE_COLORS, WINE_COLOR_LABELS, type BarcodeLookupResult, type Producer, type PurchaseListItem, type Sweetness, type Vintage, type Wine } from '@/types/api'
 import { useWineStore } from '@/stores/wineStore'
 import { listVendors } from '@/api/purchases'
 
@@ -293,6 +295,12 @@ function onBarcodeScanned(code: string) {
 	wineBarcode.value = code
 }
 
+function onWineLookupFound(result: BarcodeLookupResult) {
+	if (!wine.value) return
+	if (result.name) wine.value.name = result.name
+	if (result.color) wine.value.color = result.color
+}
+
 async function save() {
 	saving.value = true
 	try {
@@ -404,6 +412,7 @@ async function save() {
 }
 .barcode-row {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.5rem;
 }

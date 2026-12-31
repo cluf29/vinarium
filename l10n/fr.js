@@ -383,6 +383,9 @@ OC.L10N.register(
     "Kamera nicht verfügbar. Bitte gib den Barcode manuell ein." : "Caméra indisponible. Veuillez saisir le code-barres manuellement.",
     "Kamerazugriff verweigert. Bitte erlaube den Zugriff oder gib den Barcode manuell ein." : "Accès à la caméra refusé. Veuillez autoriser l'accès ou saisir le code-barres manuellement.",
     "Kamera konnte nicht gestartet werden. Bitte gib den Barcode manuell ein." : "Impossible de démarrer la caméra. Veuillez saisir le code-barres manuellement.",
-    "Barcode eingeben" : "Saisir le code-barres"
+    "Barcode eingeben" : "Saisir le code-barres",
+    "Online suchen" : "Chercher en ligne",
+    "Nicht in Open Food Facts gefunden" : "Pas trouvé dans Open Food Facts",
+    "Online-Suche nicht möglich (offline oder Server nicht erreichbar)" : "Recherche en ligne impossible (hors ligne ou serveur indisponible)"
 },
 "nplurals=2; plural=(n != 1);");

@@ -16,12 +16,12 @@ Application Nextcloud privée pour gérer une cave à vin : inventaire, emplacem
 - **Emplacements** — étagères, compartiments, niveaux et casiers par glisser-déposer
 - **Dégustations** — notes par bouteille avec date, note et texte libre
 - **Fenêtre de dégustation** — rappel des bouteilles à boire bientôt
-- **Scan de code-barres** — ajout par scan caméra (EAN/UPC)
+- **Scan de code-barres** — ajout par scan caméra (EAN/UPC) et recherche en ligne Open Food Facts à la demande
 - **Cave partagée** — accès en écriture pour un autre utilisateur Nextcloud
 - **Filtres & recherche** — couleur, région, millésime, fenêtre de dégustation
     ]]></description>
 
-    <version>0.8.2</version>
+    <version>0.9.0</version>
     <licence>AGPL-3.0-or-later</licence>
 
     <author mail="axel.deffner@cpcmomentum.com" homepage="https://github.com/cpcMomentum">Axel Deffner</author>

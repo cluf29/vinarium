@@ -10,6 +10,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest'
 vi.mock('@/api/producers')
 vi.mock('@/api/wines')
 vi.mock('@/api/vintages')
+vi.mock('@/api/barcode')
 vi.mock('@nextcloud/vue/components/NcModal', () => ({
 	default: { name: 'NcModal', template: '<div class="nc-modal"><slot /></div>' },
 }))
@@ -32,6 +33,7 @@ vi.mock('@nextcloud/vue/components/NcDialog', () => ({
 	},
 }))
 
+import * as barcodeApi from '@/api/barcode'
 import * as producersApi from '@/api/producers'
 import * as vintagesApi from '@/api/vintages'
 import * as winesApi from '@/api/wines'
@@ -152,5 +154,33 @@ describe('WineWizardModal', () => {
 
 		expect(wrapper.text()).toContain('Serverfehler')
 		expect(wrapper.emitted('complete')).toBeUndefined()
+	})
+
+	it('übernimmt die Online-Suche in Weinname, Farbe und neues Weingut', async () => {
+		vi.mocked(barcodeApi.lookupBarcode).mockResolvedValue({
+			found: true,
+			name: 'Château Rouge',
+			brands: 'Maison A',
+			categories: ['en:white-wines'],
+			color: 'white',
+			imageUrl: null,
+			code: '4001234567890',
+		})
+		const store = useWineStore()
+		store.producers = []
+		const wrapper = mount(WineWizardModal, { props: { open: true } })
+		await flushPromises()
+
+		await wrapper.find('input').setValue('Alt')
+		await wrapper.findAll('button').find(b => b.text() === 'Weiter')!.trigger('click')
+		await wrapper.find('input[aria-label="Barcode"]').setValue('4001234567890')
+		await wrapper.findAll('button').find(b => b.text() === 'Online suchen')!.trigger('click')
+		await flushPromises()
+
+		expect((wrapper.find('input[placeholder*="Chateau"]').element as HTMLInputElement).value).toBe('Château Rouge')
+		expect((wrapper.find('select').element as HTMLSelectElement).value).toBe('white')
+
+		await wrapper.findAll('button').find(b => b.text() === 'Zurück')!.trigger('click')
+		expect((wrapper.find('input').element as HTMLInputElement).value).toBe('Maison A')
 	})
 })

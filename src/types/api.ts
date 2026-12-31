@@ -61,6 +61,16 @@ export interface Wine {
 	barcode: string | null
 }
 
+export interface BarcodeLookupResult {
+	found: boolean
+	name: string | null
+	brands: string | null
+	categories: string[]
+	color: WineColor | null
+	imageUrl: string | null
+	code: string
+}
+
 export interface Vintage {
 	id: number
 	wineId: number

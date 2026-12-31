@@ -53,6 +53,7 @@
 						<div class="barcode-row">
 							<input v-model="form2.barcode" :disabled="isPicked2" class="input" :aria-label="t('vinarium', 'Barcode')">
 							<BarcodeScannerButton :disabled="isPicked2" @detected="onBarcodeScanned" />
+							<BarcodeLookupButton :code="form2.barcode" :disabled="isPicked2" @found="onBarcodeLookupFound" />
 						</div>
 					</div>
 					<label class="field"><span>{{ t('vinarium', 'Notizen zur Cuvée') }}</span><textarea v-model="form2.notes" :disabled="isPicked2" class="input" rows="2" :placeholder="t('vinarium', 'z. B. tanninbetonter Saint-Émilion, klassischer Bordeaux-Stil')" /></label>
@@ -191,7 +192,7 @@ import { computed, ref, watch, useId } from 'vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcModal from '@nextcloud/vue/components/NcModal'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import { BOTTLE_SIZES, BOTTLE_SIZE_LABELS, SWEETNESS_LABELS, SWEETNESS_VALUES, WINE_COLORS, WINE_COLOR_LABELS, type BottleSizeMl, type Sweetness, type WineColor } from '@/types/api'
+import { BOTTLE_SIZES, BOTTLE_SIZE_LABELS, SWEETNESS_LABELS, SWEETNESS_VALUES, WINE_COLORS, WINE_COLOR_LABELS, type BottleSizeMl, type BarcodeLookupResult, type Sweetness, type WineColor } from '@/types/api'
 import { useWineStore } from '@/stores/wineStore'
 import { createPurchaseViaWizard, listVendors } from '@/api/purchases'
 import { uploadVintagePhoto } from '@/api/vintages'
@@ -199,6 +200,7 @@ import { search } from '@/api/search'
 import CameraIcon from 'vue-material-design-icons/Camera.vue'
 import PhotoCropDialog from '@/components/PhotoCropDialog.vue'
 import BarcodeScannerButton from '@/components/BarcodeScannerButton.vue'
+import BarcodeLookupButton from '@/components/BarcodeLookupButton.vue'
 import { errorMessage } from '@/utils/errorMessage'
 import { localDateIso } from '@/utils/date'
 
@@ -394,6 +396,13 @@ async function onBarcodeScanned(code: string) {
 	} catch (e) {
 		console.error('[vinarium] Barcode-Suche fehlgeschlagen:', e)
 	}
+}
+
+function onBarcodeLookupFound(result: BarcodeLookupResult) {
+	if (isPicked2.value) return
+	if (result.name) form2.value.name = result.name
+	if (result.color) form2.value.color = result.color
+	if (result.brands && producerId.value === null) form1.value.name = result.brands
 }
 
 // --- actions ---
@@ -592,6 +601,7 @@ async function complete() {
 }
 .barcode-row {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.5rem;
 }

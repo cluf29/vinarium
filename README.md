@@ -16,6 +16,9 @@ partagée en écriture).
 - **Scan EAN à la caméra** dans les formulaires de bouteille/vin
   (`BarcodeDetector` natif, repli saisie manuelle ; 100 % local, aucun appel
   externe).
+- **Recherche en ligne par code-barres** (Open Food Facts) à la demande,
+  explicite et jamais automatique : préremplit nom, marque et couleur suggérée
+  dans les assistants et l'édition d'un vin.
 - **Interface française** en plus des catalogues amont (de, de_DE, en, en_GB).
 - **API de synchronisation mobile** (contrat v1) : uuid stables sur les
   entités, journal `vinarium_sync_log`, endpoint delta

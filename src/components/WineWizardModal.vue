@@ -50,6 +50,7 @@
 						<div class="barcode-row">
 							<input v-model="form2.barcode" class="input" :aria-label="t('vinarium', 'Barcode')">
 							<BarcodeScannerButton @detected="onBarcodeScanned" />
+							<BarcodeLookupButton :code="form2.barcode" @found="onBarcodeLookupFound" />
 						</div>
 					</div>
 					<label class="field"><span>{{ t('vinarium', 'Notizen zur Cuvée') }}</span><textarea v-model="form2.notes" class="input" rows="2" :placeholder="t('vinarium', 'z. B. tanninbetonter Saint-Émilion, klassischer Bordeaux-Stil')" /></label>
@@ -122,10 +123,11 @@ import { computed, ref, watch, useId } from 'vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcModal from '@nextcloud/vue/components/NcModal'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import { SWEETNESS_LABELS, SWEETNESS_VALUES, WINE_COLORS, WINE_COLOR_LABELS, type Sweetness, type WineColor } from '@/types/api'
+import { SWEETNESS_LABELS, SWEETNESS_VALUES, WINE_COLORS, WINE_COLOR_LABELS, type BarcodeLookupResult, type Sweetness, type WineColor } from '@/types/api'
 import { useWineStore } from '@/stores/wineStore'
 import { errorMessage } from '@/utils/errorMessage'
 import BarcodeScannerButton from '@/components/BarcodeScannerButton.vue'
+import BarcodeLookupButton from '@/components/BarcodeLookupButton.vue'
 
 // NcModal :name baut eine Kopfzeile, die ueber der Nextcloud-Leiste schwebt (#314).
 const titleId = useId()
@@ -217,6 +219,12 @@ const canComplete = computed(() => form2.value.name.trim() !== '' && !vintageYea
 
 function onBarcodeScanned(code: string) {
 	form2.value.barcode = code
+}
+
+function onBarcodeLookupFound(result: BarcodeLookupResult) {
+	if (result.name) form2.value.name = result.name
+	if (result.color) form2.value.color = result.color
+	if (result.brands && producerId.value === null) form1.value.name = result.brands
 }
 
 function reset() {
@@ -383,6 +391,7 @@ async function complete() {
 }
 .barcode-row {
 	display: flex;
+	flex-wrap: wrap;
 	align-items: center;
 	gap: 0.5rem;
 }

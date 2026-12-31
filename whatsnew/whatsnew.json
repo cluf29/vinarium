@@ -1,4 +1,24 @@
 {
+	"0.9.0": [
+		{
+			"title": {
+				"de": "Online-Suche per Barcode",
+				"en": "Online barcode lookup",
+				"fr": "Recherche en ligne par code-barres"
+			},
+			"text": {
+				"de": "Neben dem Barcode-Feld lässt sich ein Wein jetzt bewusst bei Open Food Facts nachschlagen; Name, Marke und Farbe werden als Vorschlag übernommen. Ohne Klick bleibt alles lokal.",
+				"en": "Next to the barcode field, a wine can now be looked up on Open Food Facts on request; name, brand and colour are filled in as suggestions. Without a click, everything stays local.",
+				"fr": "À côté du champ code-barres, un vin peut désormais être recherché sur Open Food Facts sur demande ; le nom, la marque et la couleur sont préremplis comme suggestions. Sans clic, tout reste local."
+			},
+			"icon": "magnify",
+			"where": {
+				"de": "Kauf erfassen, Wein anlegen und bearbeiten",
+				"en": "Record purchase, create and edit wine",
+				"fr": "Enregistrer un achat, créer et modifier un vin"
+			}
+		}
+	],
 	"0.8.2": [
 		{
 			"title": {

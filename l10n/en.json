@@ -391,7 +391,10 @@
 		"Kamera nicht verfügbar. Bitte gib den Barcode manuell ein.": "Camera not available. Please enter the barcode manually.",
 		"Kamerazugriff verweigert. Bitte erlaube den Zugriff oder gib den Barcode manuell ein.": "Camera access denied. Please allow access or enter the barcode manually.",
 		"Kamera konnte nicht gestartet werden. Bitte gib den Barcode manuell ein.": "Could not start the camera. Please enter the barcode manually.",
-		"Barcode eingeben": "Enter barcode"
+		"Barcode eingeben": "Enter barcode",
+		"Online suchen": "Search online",
+		"Nicht in Open Food Facts gefunden": "Not found in Open Food Facts",
+		"Online-Suche nicht möglich (offline oder Server nicht erreichbar)": "Online lookup failed (offline or server unavailable)"
 	},
 	"pluralForm": "nplurals=2; plural=(n != 1);"
 }

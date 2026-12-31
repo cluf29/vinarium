@@ -7,6 +7,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-31
+
+### Added
+- **Recherche en ligne par code-barres (Open Food Facts)** : bouton explicite « Online suchen » à côté du champ code-barres dans les trois formulaires (assistant vin, assistant achat, édition d'un vin). Actif uniquement pour un code EAN-8, UPC-A, EAN-13 ou ITF-14 valide ; un clic unique interroge `GET /api/v1/barcode/lookup?code=…` et préremplit le nom du vin, la marque (nouveau producteur dans les assistants) et la couleur suggérée. Aucun appel automatique, saisie manuelle toujours possible.
+- **Service de recherche** `BarcodeLookupService` : requête HTTPS uniquement vers `world.openfoodfacts.org` avec liste de champs limitée, délai de 10 s, `User-Agent` identifiable (`Vinarium/<version> (Nextcloud; …)`), réponse normalisée (`found`, `name`, `brands`, `categories`, `color`, `imageUrl` HTTPS uniquement, `code`), code invalide en 400, Open Food Facts injoignable en 502, code inconnu (`status != 1` ou HTTP 404) en `found=false`. Ni le code-barres ni la réponse ne sont journalisés.
+
 ## [0.8.2] - 2026-12-31
 
 ### Added
