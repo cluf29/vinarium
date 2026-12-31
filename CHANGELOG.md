@@ -7,6 +7,15 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-31
+
+### Added
+- **API de synchronisation mobile** : uuid v4 stable sur les onze entités synchronisées (`cellar`, `shelf`, `compartment`, `level`, `slot`, `producer`, `wine`, `vintage`, `purchase`, `bottle`, `tasting`) et journal `vinarium_sync_log` alimenté à chaque création, modification et suppression.
+- **Endpoint delta** `GET /api/v1/sync/changes?since=&limit=` (pagination par curseur, `since=0` = état initial complet) avec sérialisation des entités et `null` pour les suppressions.
+- **Créations idempotentes par uuid client** sur les producteurs, vins, millésimes, achats (avec `bottleUuids` optionnel), dégustations et consommation d'une bouteille : un uuid déjà connu du propriétaire renvoie l'entité existante en HTTP 200.
+- **Photos de dégustation** : lecture du binaire via `GET /api/v1/tastings/{id}/photo/{fileId}` ; les changements de photos d'étiquette et de dégustation sont journalisés.
+- Migration 000110 : ajout des colonnes `uuid` (index unique) et remplissage rétroactif des lignes existantes, création de la table `vinarium_sync_log` et amorçage par des entrées `create`.
+
 ## [0.7.2] - 2026-12-28
 
 ### Fixed

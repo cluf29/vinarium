@@ -17,6 +17,10 @@ partagée en écriture).
   (`BarcodeDetector` natif, repli saisie manuelle ; 100 % local, aucun appel
   externe).
 - **Interface française** en plus des catalogues amont (de, de_DE, en, en_GB).
+- **API de synchronisation mobile** (contrat v1) : uuid stables sur les
+  entités, journal `vinarium_sync_log`, endpoint delta
+  `GET /api/v1/sync/changes?since=&limit=`, créations idempotentes par uuid
+  client et lecture des photos de dégustation.
 - **Cave partagée en écriture** : le propriétaire peut accorder l'accès
   complet à sa cave à un autre utilisateur Nextcloud (sans cave propre).
   Gestion dans l'interface (bouton « Partager la cave »). Un utilisateur qui
