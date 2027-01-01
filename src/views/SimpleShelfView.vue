@@ -1,7 +1,27 @@
 <template>
 	<div class="shelf-view">
 		<header class="shelf-view__top">
-			<h2>{{ t('vinarium', 'Weinkeller') }}</h2>
+			<div class="shelf-view__cellar">
+				<select
+					v-if="cellarStore.cellars.length > 0"
+					class="shelf-view__cellar-select"
+					:value="cellarStore.activeCellarId ?? undefined"
+					:aria-label="t('vinarium', 'Weinkeller wählen')"
+					@change="onCellarChange"
+				>
+					<option v-for="c in cellarStore.cellars" :key="c.id" :value="c.id">
+						{{ formatCellarLabel(c) }}
+					</option>
+				</select>
+				<h2 v-else>{{ t('vinarium', 'Weinkeller') }}</h2>
+				<NcButton @click="openCreateCellar">{{ t('vinarium', 'Neuer Weinkeller') }}</NcButton>
+				<NcButton v-if="cellarStore.activeCellar" @click="openEditCellar">
+					{{ t('vinarium', 'Weinkeller bearbeiten') }}
+				</NcButton>
+				<NcButton v-if="cellarStore.cellars.length > 1" @click="deleteCellarConfirmOpen = true">
+					{{ t('vinarium', 'Weinkeller löschen') }}
+				</NcButton>
+			</div>
 			<div class="shelf-view__top-actions">
 				<NcButton
 					v-if="activeShelf && activeShelf.compartments.length === 1"
@@ -266,7 +286,7 @@
 
 		</div>
 
-		<NewShelfDialog :open="newShelfOpen" @close="newShelfOpen = false" @created="onShelfCreated" />
+		<NewShelfDialog :open="newShelfOpen" :cellarId="cellarId" @close="newShelfOpen = false" @created="onShelfCreated" />
 		<ShelfConfigDialog
 			v-if="configTarget"
 			:open="configOpen"
@@ -306,6 +326,21 @@
 			@confirm="performDeleteCompartment"
 		/>
 		<CellarShareDialog :open="shareDialogOpen" @close="shareDialogOpen = false" />
+		<CellarFormDialog
+			:open="cellarFormOpen"
+			:cellar="editingCellar"
+			@close="cellarFormOpen = false"
+			@saved="onCellarSaved"
+		/>
+		<ConfirmDialog
+			:open="deleteCellarConfirmOpen"
+			:name="t('vinarium', 'Weinkeller löschen')"
+			:message="deleteCellarMessage"
+			:confirmLabel="t('vinarium', 'Löschen')"
+			:destructive="true"
+			@close="deleteCellarConfirmOpen = false"
+			@confirm="performDeleteCellar"
+		/>
 	</div>
 </template>
 
@@ -320,15 +355,19 @@ import TastingDialog from '@/components/TastingDialog.vue'
 import BottleEventDialog from '@/components/BottleEventDialog.vue'
 import ConfirmDialog from '@/components/ConfirmDialog.vue'
 import CellarShareDialog from '@/components/CellarShareDialog.vue'
-import type { ApiError, BottleListItem, CompartmentWithLevels, Level, Slot } from '@/types/api'
-import type { CellarResponse } from '@/api/cellar'
-import { addCompartment, destroyCompartment, destroyShelf, fetchCellar, fetchSlots, reorderShelves, updateCompartment, updateShelf } from '@/api/cellar'
+import CellarFormDialog from '@/components/CellarFormDialog.vue'
+import type { ApiError, BottleListItem, Cellar, CompartmentWithLevels, Level, Slot } from '@/types/api'
+import type { CellarListEntry, CellarResponse } from '@/api/cellar'
+import { addCompartment, deleteCellar, destroyCompartment, destroyShelf, fetchCellarById, fetchSlots, reorderShelves, updateCompartment, updateShelf } from '@/api/cellar'
 import { useBottleStore } from '@/stores/bottleStore'
+import { useCellarStore } from '@/stores/cellarStore'
+import { formatCellarLabel } from '@/utils/cellar'
 import { cssColorFor, cssSlotGradient } from '@/utils/wineColors'
 import { getVintagePhotoUrl } from '@/api/vintages'
 import { errorMessage } from '@/utils/errorMessage'
 
 const store = useBottleStore()
+const cellarStore = useCellarStore()
 
 const shelves = ref<CellarResponse['shelves']>([])
 const allSlots = ref<Slot[]>([])
@@ -363,6 +402,13 @@ const errorMsg = ref('')
 
 const newShelfOpen = ref(false)
 const shareDialogOpen = ref(false)
+const cellarFormOpen = ref(false)
+const editingCellar = ref<CellarListEntry | null>(null)
+const deleteCellarConfirmOpen = ref(false)
+const deleteCellarMessage = computed(() => {
+	const name = cellarStore.activeCellar?.name ?? ''
+	return t('vinarium', 'Weinkeller "{name}" wirklich löschen? Alle Flaschen kommen in die Parkzone.', { name })
+})
 const renamingShelfId = ref<number | null>(null)
 const renameValue = ref('')
 let renameInputEl: HTMLInputElement | null = null
@@ -854,33 +900,121 @@ async function onShelfCreated() {
 	}
 }
 
+// --- Cellar selection / management ---
+
+function openCreateCellar() {
+	editingCellar.value = null
+	cellarFormOpen.value = true
+}
+
+function openEditCellar() {
+	if (!cellarStore.activeCellar) return
+	editingCellar.value = cellarStore.activeCellar
+	cellarFormOpen.value = true
+}
+
+async function onCellarChange(event: Event) {
+	const id = Number((event.target as HTMLSelectElement).value)
+	if (!Number.isInteger(id)) return
+	cellarStore.selectCellar(id)
+	activeShelfId.value = null
+	detailBottleId.value = null
+	selectedBottleId.value = null
+	await reload()
+}
+
+async function onCellarSaved(cellar: Cellar) {
+	cellarFormOpen.value = false
+	try {
+		await cellarStore.loadCellars()
+		cellarStore.selectCellar(cellar.id)
+		activeShelfId.value = null
+		detailBottleId.value = null
+		selectedBottleId.value = null
+		await reload()
+	} catch (e) {
+		errorMsg.value = errorMessage(e, t('vinarium', 'Fehler beim Laden'))
+	}
+}
+
+async function performDeleteCellar() {
+	deleteCellarConfirmOpen.value = false
+	const id = cellarStore.activeCellarId
+	if (id === null) return
+	try {
+		await deleteCellar(id)
+		activeShelfId.value = null
+		detailBottleId.value = null
+		selectedBottleId.value = null
+		await cellarStore.loadCellars()
+		await reload()
+		await store.fetchBottles({ status: 'in_storage' })
+	} catch (e) {
+		errorMsg.value = errorMessage(e, t('vinarium', 'Löschen fehlgeschlagen'))
+	}
+}
+
 // --- Data loading ---
 
 onMounted(async () => {
-	await Promise.all([reload(), store.fetchBottles({ status: 'in_storage' })])
+	await Promise.all([initCellars(), store.fetchBottles({ status: 'in_storage' })])
 })
+
+async function initCellars() {
+	errorMsg.value = ''
+	try {
+		await cellarStore.loadCellars()
+	} catch (e) {
+		errorMsg.value = errorMessage(e, t('vinarium', 'Fehler beim Laden'))
+		return
+	}
+	await reload()
+}
+
+function clearCellarView() {
+	cellarId.value = null
+	ownerUserId.value = null
+	isShared.value = false
+	canManageShares.value = false
+	shelves.value = []
+	activeShelfId.value = null
+	allSlots.value = []
+}
+
+function applyCellarResponse(data: CellarResponse) {
+	cellarId.value = data.cellar.id
+	ownerUserId.value = data.cellar.ownerUserId
+	isShared.value = data.isShared
+	canManageShares.value = data.canManageShares
+	shelves.value = data.shelves
+	if (activeShelfId.value === null || !shelves.value.find(e => e.shelf.id === activeShelfId.value)) {
+		activeShelfId.value = shelves.value[0]?.shelf.id ?? null
+	}
+}
 
 async function reload() {
 	errorMsg.value = ''
+	const id = cellarStore.activeCellarId
+	if (id === null) {
+		clearCellarView()
+		return
+	}
 	try {
-		const data = await fetchCellar()
-		cellarId.value = data.cellar.id
-		ownerUserId.value = data.cellar.ownerUserId
-		isShared.value = data.isShared
-		canManageShares.value = data.canManageShares
-		shelves.value = data.shelves
-		if (activeShelfId.value === null || !shelves.value.find(e => e.shelf.id === activeShelfId.value)) {
-			activeShelfId.value = shelves.value[0]?.shelf.id ?? null
-		}
+		applyCellarResponse(await fetchCellarById(id))
 		await loadAllSlots()
 	} catch (e) {
 		if ((e as Partial<ApiError> | null)?.status === 404) {
-			shelves.value = []
-			activeShelfId.value = null
-			allSlots.value = []
-			ownerUserId.value = null
-			isShared.value = false
-			canManageShares.value = false
+			clearCellarView()
+			try {
+				await cellarStore.loadCellars()
+				const nextId = cellarStore.activeCellarId
+				if (nextId !== null) {
+					applyCellarResponse(await fetchCellarById(nextId))
+					await loadAllSlots()
+				}
+			} catch (retryError) {
+				errorMsg.value = errorMessage(retryError, t('vinarium', 'Fehler beim Laden'))
+			}
 		} else {
 			errorMsg.value = errorMessage(e, t('vinarium', 'Fehler beim Laden'))
 		}
@@ -1029,11 +1163,29 @@ async function loadAllSlots() {
 	align-items: center;
 	margin: 0 0 1.25rem 0;
 	gap: 1rem;
+	flex-wrap: wrap;
 }
 .shelf-view__top h2 {
 	font-size: 24px;
 	font-weight: 600;
 	letter-spacing: -0.01em;
+}
+.shelf-view__cellar {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+	flex-wrap: wrap;
+}
+.shelf-view__cellar-select {
+	min-width: 180px;
+	padding: 0.45rem 0.6rem;
+	border: 1px solid var(--color-border);
+	border-radius: var(--border-radius);
+	background: var(--color-main-background);
+	color: var(--color-main-text);
+	font-size: 1rem;
+	font-weight: 600;
+	font-family: inherit;
 }
 .shelf-view__top-actions {
 	display: flex;

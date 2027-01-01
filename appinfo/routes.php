@@ -11,11 +11,18 @@ return [
 	'routes' => [
 		['name' => 'page#index', 'url' => '/', 'verb' => 'GET'],
 
-		// Cellar
+		// Cellar (legacy single-cellar routes, target the oldest cellar)
 		['name' => 'cellar#show',          'url' => '/api/v1/cellar',                                        'verb' => 'GET'],
 		['name' => 'cellar#create',        'url' => '/api/v1/cellar',                                        'verb' => 'POST'],
 		['name' => 'cellar#update',        'url' => '/api/v1/cellar',                                        'verb' => 'PATCH'],
 		['name' => 'cellar#createShelf',   'url' => '/api/v1/cellar/shelves',                                'verb' => 'POST'],
+		// Multiple cellars per owner + currency per cellar (0.10.0)
+		['name' => 'cellar#listCellars',   'url' => '/api/v1/cellars',                                       'verb' => 'GET'],
+		['name' => 'cellar#createCellar',  'url' => '/api/v1/cellars',                                       'verb' => 'POST'],
+		['name' => 'cellar#createShelfInCellar', 'url' => '/api/v1/cellars/{cellarId}/shelves',              'verb' => 'POST'],
+		['name' => 'cellar#showCellar',    'url' => '/api/v1/cellars/{cellarId}',                            'verb' => 'GET'],
+		['name' => 'cellar#updateCellar',  'url' => '/api/v1/cellars/{cellarId}',                            'verb' => 'PATCH'],
+		['name' => 'cellar#destroyCellar', 'url' => '/api/v1/cellars/{cellarId}',                            'verb' => 'DELETE'],
 		// Nimmt die vollstaendige Zielreihenfolge entgegen, nicht ein einzelnes Regal.
 		['name' => 'cellar#reorderShelves', 'url' => '/api/v1/cellar/{cellarId}/shelves/order',              'verb' => 'PUT'],
 		['name' => 'cellar#updateShelf',   'url' => '/api/v1/cellar/shelves/{shelfId}',                     'verb' => 'PATCH'],

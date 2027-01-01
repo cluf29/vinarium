@@ -21,18 +21,28 @@ use OCP\DB\Types;
  * @method void setOwnerUserId(string $ownerUserId)
  * @method string getName()
  * @method void setName(string $name)
+ * @method string getCurrency()
+ * @method void setCurrency(string $currency)
+ * @method ?string getLocation()
+ * @method void setLocation(?string $location)
  * @method DateTime getCreatedAt()
  * @method void setCreatedAt(DateTime $createdAt)
  */
 class Cellar extends Entity implements JsonSerializable {
+	public const DEFAULT_CURRENCY = 'EUR';
+
 	protected ?string $uuid = null;
 	protected ?string $ownerUserId = null;
 	protected ?string $name = null;
+	protected string $currency = self::DEFAULT_CURRENCY;
+	protected ?string $location = null;
 	protected ?DateTime $createdAt = null;
 
 	public function __construct() {
 		$this->addType('ownerUserId', Types::STRING);
 		$this->addType('name', Types::STRING);
+		$this->addType('currency', Types::STRING);
+		$this->addType('location', Types::STRING);
 		$this->addType('createdAt', Types::DATETIME);
 		$this->addType('uuid', Types::STRING);
 	}
@@ -43,6 +53,8 @@ class Cellar extends Entity implements JsonSerializable {
 			'uuid' => $this->getUuid(),
 			'ownerUserId' => $this->getOwnerUserId(),
 			'name' => $this->getName(),
+			'currency' => $this->getCurrency(),
+			'location' => $this->getLocation(),
 			'createdAt' => $this->getCreatedAt()?->format(DateTime::ATOM),
 		];
 	}

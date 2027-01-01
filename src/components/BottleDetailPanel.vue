@@ -236,6 +236,7 @@ import NcModal from '@nextcloud/vue/components/NcModal'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import LabelPhotoEditor from '@/components/LabelPhotoEditor.vue'
 import { getBottleDetails, type BottleDetail } from '@/api/bottles'
+import { useCellarStore } from '@/stores/cellarStore'
 import type { LabelSide } from '@/api/vintages'
 import { updateProducer } from '@/api/producers'
 import { updateWine } from '@/api/wines'
@@ -270,6 +271,7 @@ const emit = defineEmits<{
 	(e: 'navigate', bottleId: number): void
 }>()
 
+const cellarStore = useCellarStore()
 const detail = ref<BottleDetail | null>(null)
 const loading = ref(false)
 const error = ref<string | null>(null)
@@ -338,7 +340,11 @@ watch(() => props.bottleId, async (id) => {
 	editError.value = null
 	saving.value = false
 	try {
-		detail.value = await getBottleDetails(id)
+		const [loaded] = await Promise.all([
+			getBottleDetails(id),
+			cellarStore.ensureLoaded().catch(() => undefined),
+		])
+		detail.value = loaded
 		prefillForm()
 	} catch (e) {
 		error.value = errorMessage(e, t('vinarium', 'Fehler beim Laden'))
@@ -382,7 +388,7 @@ function prefillForm() {
 			purchased_at: d.purchased_at?.slice(0, 10) ?? '',
 			vendor: d.vendor ?? '',
 			unit_price: d.unit_price,
-			currency: d.currency ?? 'EUR',
+			currency: d.currency ?? cellarStore.activeCurrency,
 			bottle_size_ml: d.bottle_size_ml as BottleSizeMl,
 		}
 	}

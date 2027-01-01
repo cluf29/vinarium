@@ -389,6 +389,13 @@ OC.L10N.register(
     "Online-Suche nicht möglich (offline oder Server nicht erreichbar)" : "Recherche en ligne impossible (hors ligne ou serveur indisponible)",
     "Mein Weinkeller" : "Ma cave à vin",
     "Regal %s" : "Étagère %s",
-    "Fach %s" : "Compartiment %s"
+    "Fach %s" : "Compartiment %s",
+    "Standort" : "Localisation",
+    "3-stelliger Code, z. B. CHF" : "Code à 3 lettres, p. ex. CHF",
+    "Weinkeller bearbeiten" : "Modifier la cave",
+    "Neuer Weinkeller" : "Nouvelle cave",
+    "Weinkeller wählen" : "Choisir la cave",
+    "Weinkeller löschen" : "Supprimer la cave",
+    "Weinkeller \"{name}\" wirklich löschen? Alle Flaschen kommen in die Parkzone." : "Supprimer vraiment la cave « {name} » ? Toutes les bouteilles passent en zone d'attente."
 },
 "nplurals=2; plural=(n != 1);");

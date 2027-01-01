@@ -21,6 +21,16 @@ export interface CellarShare {
 	displayName: string
 }
 
+/** Entry returned by `GET /api/v1/cellars` (oldest first). */
+export interface CellarListEntry {
+	id: number
+	uuid: string
+	name: string
+	currency: string
+	location: string | null
+	createdAt: string
+}
+
 export interface LevelConfig {
 	columnsFront: number
 	columnsBack: number | null
@@ -28,6 +38,39 @@ export interface LevelConfig {
 
 export function fetchCellar(): Promise<CellarResponse> {
 	return apiGet<CellarResponse>('/cellar')
+}
+
+export async function fetchCellars(): Promise<CellarListEntry[]> {
+	const data = await apiGet<{ cellars: CellarListEntry[] }>('/cellars')
+	return data.cellars
+}
+
+export function fetchCellarById(cellarId: number): Promise<CellarResponse> {
+	return apiGet<CellarResponse>(`/cellars/${cellarId}`)
+}
+
+export function createCellar(name: string, currency: string, location: string | null = null): Promise<Cellar> {
+	return apiPost<Cellar>('/cellars', { name, currency, location })
+}
+
+export function updateCellar(
+	cellarId: number,
+	data: { name?: string; currency?: string; location?: string | null },
+): Promise<Cellar> {
+	return apiPatch<Cellar>(`/cellars/${cellarId}`, data)
+}
+
+export function deleteCellar(cellarId: number): Promise<void> {
+	return apiDelete<void>(`/cellars/${cellarId}`)
+}
+
+export function createShelfInCellar(
+	cellarId: number,
+	name: string,
+	compartmentCount: number,
+	levelsConfig: LevelConfig[],
+): Promise<Shelf> {
+	return apiPost<Shelf>(`/cellars/${cellarId}/shelves`, { name, compartmentCount, levelsConfig })
 }
 
 export function listCellarShares(): Promise<CellarShare[]> {

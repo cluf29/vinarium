@@ -42,6 +42,7 @@ class CellarService {
 	public const MAX_SLOTS_PER_SHELF_CALL = 2000;
 	public const MAX_COMPARTMENTS_PER_SHELF = 50;
 	public const MAX_SHELVES_PER_CELLAR = 100;
+	public const DEFAULT_CURRENCY = 'EUR';
 
 	public function __construct(
 		private readonly CellarMapper $cellarMapper,
@@ -63,12 +64,46 @@ class CellarService {
 			return $existing[0];
 		}
 
+		return $this->createCellarWithDefaultShelf(
+			$userId,
+			$this->l10n->t('Mein Weinkeller'),
+			self::DEFAULT_CURRENCY,
+			null,
+		);
+	}
+
+	/** @return list<Cellar> all cellars of the owner, oldest first */
+	public function listCellars(string $userId): array {
+		return $this->cellarMapper->findByOwner($userId);
+	}
+
+	/** Creates an additional cellar with one default shelf. */
+	public function createCellar(
+		string $userId,
+		string $name,
+		?string $currency = null,
+		?string $location = null,
+	): Cellar {
+		$name = $this->normalizeCellarName($name);
+		$normalizedCurrency = $this->normalizeCurrency($currency, self::DEFAULT_CURRENCY);
+		$normalizedLocation = $this->normalizeLocation($location);
+		return $this->createCellarWithDefaultShelf($userId, $name, $normalizedCurrency, $normalizedLocation);
+	}
+
+	private function createCellarWithDefaultShelf(
+		string $userId,
+		string $name,
+		string $currency,
+		?string $location,
+	): Cellar {
 		$this->db->beginTransaction();
 		try {
 			$cellar = new Cellar();
 			$cellar->setUuid(Uuid::generate());
 			$cellar->setOwnerUserId($userId);
-			$cellar->setName($this->l10n->t('Mein Weinkeller'));
+			$cellar->setName($name);
+			$cellar->setCurrency($currency);
+			$cellar->setLocation($location);
 			$cellar->setCreatedAt(new DateTime());
 			$cellar = $this->cellarMapper->insert($cellar);
 			$this->syncLog?->record($userId, 'cellar', (int)$cellar->getId(), 'create');
@@ -103,6 +138,67 @@ class CellarService {
 		int $compartmentCount,
 		array $levelsConfig,
 	): Shelf {
+		$levels = $this->validateShelfCreation($name, $compartmentCount, $levelsConfig);
+
+		$this->db->beginTransaction();
+		try {
+			$cellar = $this->getOrCreateCellar($userId);
+			$shelf = $this->insertShelfWithCompartments(
+				$cellar->getId(),
+				$userId,
+				$name,
+				$compartmentCount,
+				$levels,
+			);
+			$this->db->commit();
+			return $shelf;
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
+	}
+
+	/**
+	 * Wizard: creates a new shelf in one specific owned cellar.
+	 *
+	 * @param array<int, array{columnsFront: int, columnsBack: int|null}> $levelsConfig per-level config
+	 */
+	public function createShelfInCellar(
+		int $cellarId,
+		string $userId,
+		string $name,
+		int $compartmentCount,
+		array $levelsConfig,
+	): Shelf {
+		$levels = $this->validateShelfCreation($name, $compartmentCount, $levelsConfig);
+
+		$this->db->beginTransaction();
+		try {
+			try {
+				$cellar = $this->cellarMapper->findOneByOwner($cellarId, $userId);
+			} catch (DoesNotExistException $e) {
+				throw new NotFoundException("Cellar {$cellarId} not found", 0, $e);
+			}
+			$shelf = $this->insertShelfWithCompartments(
+				$cellar->getId(),
+				$userId,
+				$name,
+				$compartmentCount,
+				$levels,
+			);
+			$this->db->commit();
+			return $shelf;
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
+	}
+
+	/**
+	 * @param array<int, mixed> $levelsConfig
+	 * @return list<array{front: int, back: ?int}>
+	 */
+	private function validateShelfCreation(string $name, int $compartmentCount, array $levelsConfig): array {
 		if ($compartmentCount < 1 || $compartmentCount > self::MAX_COMPARTMENTS) {
 			throw new \InvalidArgumentException('compartmentCount must be 1–' . self::MAX_COMPARTMENTS);
 		}
@@ -114,65 +210,153 @@ class CellarService {
 			);
 		}
 		FieldLimits::assertLength($name, 'name', FieldLimits::NAME);
-
-		$this->db->beginTransaction();
-		try {
-			$cellar = $this->getOrCreateCellar($userId);
-
-			$existingShelves = $this->shelfMapper->findByCellar($cellar->getId());
-			if (count($existingShelves) + 1 > self::MAX_SHELVES_PER_CELLAR) {
-				throw new \InvalidArgumentException(
-					'A cellar may contain at most ' . self::MAX_SHELVES_PER_CELLAR . ' shelves'
-				);
-			}
-			$sortOrder = count($existingShelves);
-
-			$shelf = new Shelf();
-			$shelf->setUuid(Uuid::generate());
-			$shelf->setCellarId($cellar->getId());
-			$shelf->setName($name);
-			$shelf->setSortOrder($sortOrder);
-			$shelf = $this->shelfMapper->insert($shelf);
-			$this->syncLog?->record($userId, 'shelf', (int)$shelf->getId(), 'create');
-
-			for ($c = 0; $c < $compartmentCount; $c++) {
-				$comp = new Compartment();
-				$comp->setUuid(Uuid::generate());
-				$comp->setShelfId($shelf->getId());
-				$comp->setLabel($this->l10n->t('Fach %s', [(string)($c + 1)]));
-				$comp->setSortOrder($c);
-				$comp = $this->compartmentMapper->insert($comp);
-				$this->syncLog?->record($userId, 'compartment', (int)$comp->getId(), 'create');
-
-				foreach ($levels as $idx => $level) {
-					$this->insertLevelWithSlots($comp->getId(), $idx, $level['front'], $level['back'], $userId);
-				}
-			}
-
-			$this->db->commit();
-			return $shelf;
-		} catch (Throwable $e) {
-			$this->db->rollBack();
-			throw $e;
-		}
+		return $levels;
 	}
 
-	/** Renames the active cellar of a user. */
+	/**
+	 * Inserts a shelf and its compartments/levels/slots inside an open transaction.
+	 *
+	 * @param list<array{front: int, back: ?int}> $levels
+	 */
+	private function insertShelfWithCompartments(
+		int $cellarId,
+		string $userId,
+		string $name,
+		int $compartmentCount,
+		array $levels,
+	): Shelf {
+		$existingShelves = $this->shelfMapper->findByCellar($cellarId);
+		if (count($existingShelves) + 1 > self::MAX_SHELVES_PER_CELLAR) {
+			throw new \InvalidArgumentException(
+				'A cellar may contain at most ' . self::MAX_SHELVES_PER_CELLAR . ' shelves'
+			);
+		}
+		$sortOrder = count($existingShelves);
+
+		$shelf = new Shelf();
+		$shelf->setUuid(Uuid::generate());
+		$shelf->setCellarId($cellarId);
+		$shelf->setName($name);
+		$shelf->setSortOrder($sortOrder);
+		$shelf = $this->shelfMapper->insert($shelf);
+		$this->syncLog?->record($userId, 'shelf', (int)$shelf->getId(), 'create');
+
+		for ($c = 0; $c < $compartmentCount; $c++) {
+			$comp = new Compartment();
+			$comp->setUuid(Uuid::generate());
+			$comp->setShelfId($shelf->getId());
+			$comp->setLabel($this->l10n->t('Fach %s', [(string)($c + 1)]));
+			$comp->setSortOrder($c);
+			$comp = $this->compartmentMapper->insert($comp);
+			$this->syncLog?->record($userId, 'compartment', (int)$comp->getId(), 'create');
+
+			foreach ($levels as $idx => $level) {
+				$this->insertLevelWithSlots($comp->getId(), $idx, $level['front'], $level['back'], $userId);
+			}
+		}
+
+		return $shelf;
+	}
+
+	/** Renames the active (oldest) cellar of a user. */
 	public function updateCellarName(string $userId, string $name): Cellar {
+		return $this->updateActiveCellar($userId, $name, null);
+	}
+
+	/** Updates name, currency and/or location of the active (oldest) cellar of a user. */
+	public function updateActiveCellar(
+		string $userId,
+		?string $name,
+		?string $currency,
+		?string $location = null,
+		bool $locationProvided = false,
+	): Cellar {
 		$cellars = $this->cellarMapper->findByOwner($userId);
 		if ($cellars === []) {
 			throw new NotFoundException('No cellar for user');
 		}
+		return $this->applyCellarUpdate($cellars[0], $userId, $name, $currency, $location, $locationProvided);
+	}
+
+	/** Updates name, currency and/or location of one owned cellar. */
+	public function updateCellar(
+		int $cellarId,
+		string $userId,
+		?string $name,
+		?string $currency,
+		?string $location = null,
+		bool $locationProvided = false,
+	): Cellar {
+		try {
+			$cellar = $this->cellarMapper->findOneByOwner($cellarId, $userId);
+		} catch (DoesNotExistException $e) {
+			throw new NotFoundException("Cellar {$cellarId} not found", 0, $e);
+		}
+		return $this->applyCellarUpdate($cellar, $userId, $name, $currency, $location, $locationProvided);
+	}
+
+	private function applyCellarUpdate(
+		Cellar $cellar,
+		string $userId,
+		?string $name,
+		?string $currency,
+		?string $location,
+		bool $locationProvided,
+	): Cellar {
+		$newName = $name !== null ? $this->normalizeCellarName($name) : null;
+		$newCurrency = $currency !== null ? $this->normalizeCurrency($currency) : null;
+		$newLocation = $locationProvided ? $this->normalizeLocation($location) : null;
+		if ($newName === null && $newCurrency === null && !$locationProvided) {
+			return $cellar;
+		}
+		if ($newName !== null) {
+			$cellar->setName($newName);
+		}
+		if ($newCurrency !== null) {
+			$cellar->setCurrency($newCurrency);
+		}
+		if ($locationProvided) {
+			$cellar->setLocation($newLocation);
+		}
+		$cellar = $this->cellarMapper->update($cellar);
+		$this->syncLog?->record($userId, 'cellar', (int)$cellar->getId(), 'update');
+		return $cellar;
+	}
+
+	/** Trims a location; empty string and null both mean "no location". */
+	private function normalizeLocation(?string $location): ?string {
+		if ($location === null) {
+			return null;
+		}
+		$location = trim($location);
+		if ($location === '') {
+			return null;
+		}
+		FieldLimits::assertLength($location, 'location', FieldLimits::NAME);
+		return $location;
+	}
+
+	private function normalizeCellarName(string $name): string {
 		$name = trim($name);
 		if ($name === '') {
 			throw new ValidationException('Name is required');
 		}
 		FieldLimits::assertLength($name, 'name', FieldLimits::NAME);
-		$cellar = $cellars[0];
-		$cellar->setName($name);
-		$cellar = $this->cellarMapper->update($cellar);
-		$this->syncLog?->record($userId, 'cellar', (int)$cellar->getId(), 'update');
-		return $cellar;
+		return $name;
+	}
+
+	private function normalizeCurrency(?string $currency, ?string $default = null): string {
+		if ($currency === null) {
+			if ($default !== null) {
+				return $default;
+			}
+			throw new ValidationException('Currency is required');
+		}
+		$normalized = strtoupper(trim($currency));
+		if (preg_match('/^[A-Z]{3}$/', $normalized) !== 1) {
+			throw new ValidationException('Currency must be a 3-letter ISO code (e.g. EUR)');
+		}
+		return $normalized;
 	}
 
 	/** Renames a shelf after verifying ownership. */
@@ -300,8 +484,23 @@ class CellarService {
 		if ($cellars === []) {
 			throw new NotFoundException('No cellar for user');
 		}
-		$cellar = $cellars[0];
+		return $this->buildCellarData($cellars[0]);
+	}
 
+	/** @return array{cellar: Cellar, shelves: list<array{shelf: Shelf, compartments: list<array{compartment: Compartment, levels: Level[]}>}>} */
+	public function getCellar(int $cellarId, string $userId): array {
+		try {
+			$cellar = $this->cellarMapper->findOneByOwner($cellarId, $userId);
+		} catch (DoesNotExistException $e) {
+			throw new NotFoundException("Cellar {$cellarId} not found", 0, $e);
+		}
+		return $this->buildCellarData($cellar);
+	}
+
+	/**
+	 * @return array{cellar: Cellar, shelves: list<array{shelf: Shelf, compartments: list<array{compartment: Compartment, levels: Level[]}>}>}
+	 */
+	private function buildCellarData(Cellar $cellar): array {
 		$shelves = $this->shelfMapper->findByCellar($cellar->getId());
 		$result = [];
 		foreach ($shelves as $shelf) {
@@ -317,6 +516,48 @@ class CellarService {
 		}
 
 		return ['cellar' => $cellar, 'shelves' => $result];
+	}
+
+	/**
+	 * Deletes one owned cellar with all its shelves/compartments/levels/slots.
+	 * Bottles go to Parkzone (slot cleared, status untouched). Refuses to delete
+	 * the owner's last remaining cellar. Returns the number of bottles moved.
+	 */
+	public function deleteCellar(int $cellarId, string $userId): int {
+		$this->db->beginTransaction();
+		try {
+			try {
+				$cellar = $this->cellarMapper->findOneByOwner($cellarId, $userId);
+			} catch (DoesNotExistException $e) {
+				throw new NotFoundException("Cellar {$cellarId} not found", 0, $e);
+			}
+			if (count($this->cellarMapper->findByOwner($userId)) <= 1) {
+				throw new ValidationException('Cannot delete the last cellar');
+			}
+
+			$movedBottles = 0;
+			foreach ($this->shelfMapper->findByCellar($cellarId) as $shelf) {
+				foreach ($this->compartmentMapper->findByShelf((int)$shelf->getId()) as $comp) {
+					$movedBottles += $this->wipeCompartment((int)$comp->getId(), $userId);
+					$compartmentId = (int)$comp->getId();
+					$this->compartmentMapper->delete($comp);
+					$this->syncLog?->record($userId, 'compartment', $compartmentId, 'delete');
+				}
+				$shelfId = (int)$shelf->getId();
+				$this->shelfMapper->delete($shelf);
+				$this->syncLog?->record($userId, 'shelf', $shelfId, 'delete');
+			}
+
+			$cellarIdValue = (int)$cellar->getId();
+			$this->cellarMapper->delete($cellar);
+			$this->syncLog?->record($userId, 'cellar', $cellarIdValue, 'delete');
+
+			$this->db->commit();
+			return $movedBottles;
+		} catch (Throwable $e) {
+			$this->db->rollBack();
+			throw $e;
+		}
 	}
 
 	/**
@@ -601,6 +842,8 @@ class CellarService {
 		$cellar->setUuid(Uuid::generate());
 		$cellar->setOwnerUserId($userId);
 		$cellar->setName($this->l10n->t('Mein Weinkeller'));
+		$cellar->setCurrency(self::DEFAULT_CURRENCY);
+		$cellar->setLocation(null);
 		$cellar->setCreatedAt(new DateTime());
 		$cellar = $this->cellarMapper->insert($cellar);
 		$this->syncLog?->record($userId, 'cellar', (int)$cellar->getId(), 'create');

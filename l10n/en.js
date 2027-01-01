@@ -389,6 +389,13 @@ OC.L10N.register(
     "Online-Suche nicht möglich (offline oder Server nicht erreichbar)" : "Online lookup failed (offline or server unavailable)",
     "Mein Weinkeller" : "My wine cellar",
     "Regal %s" : "Shelf %s",
-    "Fach %s" : "Compartment %s"
+    "Fach %s" : "Compartment %s",
+    "Standort" : "Location",
+    "3-stelliger Code, z. B. CHF" : "3-letter code, e.g. CHF",
+    "Weinkeller bearbeiten" : "Edit cellar",
+    "Neuer Weinkeller" : "New cellar",
+    "Weinkeller wählen" : "Select cellar",
+    "Weinkeller löschen" : "Delete cellar",
+    "Weinkeller \"{name}\" wirklich löschen? Alle Flaschen kommen in die Parkzone." : "Really delete cellar \"{name}\"? All bottles move to the park zone."
 },
 "nplurals=2; plural=(n != 1);");

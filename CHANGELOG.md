@@ -7,6 +7,14 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.10.0] - 2027-01-01
+
+### Added
+- **Plusieurs caves par utilisateur** : nouvelle API `/api/v1/cellars` — `GET` (liste des caves du propriétaire de données, plus ancienne d'abord, avec `id`, `uuid`, `name`, `currency`, `location`, `createdAt`), `POST` (nom, devise et localisation facultatifs, étagère par défaut créée avec les mêmes réglages que la cave initiale), `GET /cellars/{id}` (même forme que `GET /cellar`), `PATCH /cellars/{id}` (nom, devise et localisation ; chaîne vide ou `null` efface la localisation) et `DELETE /cellars/{id}` (204 ; 400 si c'est la dernière cave du propriétaire ; les bouteilles de la cave passent en parkzone). Nouvelle route `POST /cellars/{id}/shelves` pour créer une étagère dans une cave donnée. Les routes existantes `GET/POST/PATCH /api/v1/cellar` et `POST /api/v1/cellar/shelves` restent compatibles et ciblent la cave la plus ancienne ; `PATCH /api/v1/cellar` accepte aussi `currency` et `location`.
+- **Devise et localisation par cave** : migration 000111 ajoutant `vinarium_cellar.currency` (code ISO à 3 lettres en majuscules, `EUR` par défaut) et `vinarium_cellar.location` (texte facultatif, 255 caractères max). Les deux champs sont exposés par l'entité `Cellar`, donc dans les réponses API et dans le payload de synchronisation `cellar` ; le journal de synchronisation enregistre les créations, modifications et suppressions de caves. Le partage reste au niveau de l'espace de données (toutes les caves du propriétaire).
+- **Sélecteur de cave** : dans l'en-tête de la vue cave, liste des caves avec nom, localisation et devise ; le choix est mémorisé dans `localStorage` (`vinarium.activeCellarId`) et le chargement utilise `/cellars/{id}` avec repli sur la première cave si l'identifiant mémorisé n'existe plus. Dialogue de création/édition (nom, localisation, devise) et suppression avec confirmation, masquée lorsqu'il n'y a qu'une seule cave.
+- **Devise par défaut des achats** : l'assistant d'achat et l'édition d'un achat utilisent la devise de la cave sélectionnée par défaut (toujours modifiable achat par achat) ; les options de devise incluent la devise de la cave même hors liste standard.
+
 ## [0.9.2] - 2027-01-01
 
 ### Added

@@ -146,6 +146,22 @@ class CellarShareServiceTest extends TestCase {
 		$this->service->listShares('marina');
 	}
 
+	public function testListSharesUsesOldestCellarWhenOwnerHasSeveralCellars(): void {
+		$this->cellarMapper->method('findByOwner')->with('lucas')->willReturn([
+			$this->cellar(1, 'lucas'),
+			$this->cellar(2, 'lucas'),
+		]);
+		$this->shareMapper->expects($this->once())->method('findByCellar')->with(1)->willReturn([
+			$this->share(5, 1, 'marina'),
+		]);
+		$this->userManager->method('get')->with('marina')->willReturn($this->user('marina', 'Marina'));
+
+		$this->assertSame(
+			[['userId' => 'marina', 'displayName' => 'Marina']],
+			$this->service->listShares('lucas')
+		);
+	}
+
 	public function testListSharesReturnsDisplayNameAndFallback(): void {
 		$this->cellarMapper->method('findByOwner')->with('lucas')->willReturn([$this->cellar(1, 'lucas')]);
 		$this->shareMapper->method('findByCellar')->with(1)->willReturn([

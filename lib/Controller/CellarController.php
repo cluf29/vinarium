@@ -9,7 +9,9 @@ declare(strict_types=1);
 
 namespace OCA\Vinarium\Controller;
 
+use DateTime;
 use OCA\Vinarium\AppInfo\Application;
+use OCA\Vinarium\Db\Cellar;
 use OCA\Vinarium\Db\SlotMapper;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
@@ -60,14 +62,84 @@ class CellarController extends Controller {
 		return new DataResponse($cellar, Http::STATUS_CREATED);
 	}
 
-	/** Renames the active cellar. */
+	/** Renames and/or sets the currency of the active (oldest) cellar. */
 	#[NoAdminRequired]
 	public function update(): DataResponse {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
 		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
-		$name = trim((string)($this->request->getParam('name') ?? ''));
+		$nameParam = $this->requestString('name');
+		$currency = $this->requestString('currency');
+		$location = $this->parseLocation();
+		if (!$location['ok']) {
+			return new DataResponse(['error' => 'location must be a string'], Http::STATUS_BAD_REQUEST);
+		}
+		$name = null;
+		if ($nameParam !== null) {
+			$name = trim($nameParam);
+			if ($name === '') {
+				return new DataResponse(['error' => 'Name is required'], Http::STATUS_BAD_REQUEST);
+			}
+			if (strlen($name) > 255) {
+				return new DataResponse(['error' => 'Name too long (max 255 characters)'], Http::STATUS_BAD_REQUEST);
+			}
+		}
+		if ($name === null && $currency === null && !$location['provided']) {
+			return new DataResponse(['error' => 'Name is required'], Http::STATUS_BAD_REQUEST);
+		}
+		try {
+			$cellar = ($currency === null && !$location['provided'])
+				? $this->cellarService->updateCellarName($ownerId, (string)$name)
+				: $this->cellarService->updateActiveCellar(
+					$ownerId,
+					$name,
+					$currency,
+					$location['value'],
+					$location['provided'],
+				);
+			return new DataResponse($cellar);
+		} catch (NotFoundException $e) {
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		} catch (ValidationException $e) {
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+	}
+
+	/** Lists all cellars of the resolved data owner, oldest first. */
+	#[NoAdminRequired]
+	public function listCellars(): DataResponse {
+		if ($this->userId === null) {
+			return $this->unauthorized();
+		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		$cellars = array_map(
+			static fn (Cellar $cellar): array => [
+				'id' => $cellar->getId(),
+				'uuid' => $cellar->getUuid(),
+				'name' => $cellar->getName(),
+				'currency' => $cellar->getCurrency(),
+				'location' => $cellar->getLocation(),
+				'createdAt' => $cellar->getCreatedAt()?->format(DateTime::ATOM),
+			],
+			$this->cellarService->listCellars($ownerId),
+		);
+		return new DataResponse(['cellars' => $cellars]);
+	}
+
+	/** Creates an additional cellar with its default shelf. */
+	#[NoAdminRequired]
+	public function createCellar(): DataResponse {
+		if ($this->userId === null) {
+			return $this->unauthorized();
+		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		$name = trim($this->requestString('name') ?? '');
+		$currency = $this->requestString('currency');
+		$location = $this->parseLocation();
+		if (!$location['ok']) {
+			return new DataResponse(['error' => 'location must be a string'], Http::STATUS_BAD_REQUEST);
+		}
 		if ($name === '') {
 			return new DataResponse(['error' => 'Name is required'], Http::STATUS_BAD_REQUEST);
 		}
@@ -75,12 +147,84 @@ class CellarController extends Controller {
 			return new DataResponse(['error' => 'Name too long (max 255 characters)'], Http::STATUS_BAD_REQUEST);
 		}
 		try {
-			$cellar = $this->cellarService->updateCellarName($ownerId, $name);
+			$cellar = $this->cellarService->createCellar($ownerId, $name, $currency, $location['value']);
+			return new DataResponse($cellar, Http::STATUS_CREATED);
+		} catch (ValidationException $e) {
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+	}
+
+	/** Shows one cellar with its shelves (same shape as the legacy show route). */
+	#[NoAdminRequired]
+	public function showCellar(int $cellarId): DataResponse {
+		if ($this->userId === null) {
+			return $this->unauthorized();
+		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		try {
+			$data = $this->cellarService->getCellar($cellarId, $ownerId);
+			$data['isShared'] = $ownerId !== $this->userId;
+			$data['canManageShares'] = $ownerId === $this->userId;
+			return new DataResponse($data);
+		} catch (NotFoundException $e) {
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		}
+	}
+
+	/** Updates name and/or currency of one cellar. */
+	#[NoAdminRequired]
+	public function updateCellar(int $cellarId): DataResponse {
+		if ($this->userId === null) {
+			return $this->unauthorized();
+		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		$nameParam = $this->requestString('name');
+		$currency = $this->requestString('currency');
+		$location = $this->parseLocation();
+		if (!$location['ok']) {
+			return new DataResponse(['error' => 'location must be a string'], Http::STATUS_BAD_REQUEST);
+		}
+		$name = null;
+		if ($nameParam !== null) {
+			$name = trim($nameParam);
+			if ($name === '') {
+				return new DataResponse(['error' => 'Name is required'], Http::STATUS_BAD_REQUEST);
+			}
+			if (strlen($name) > 255) {
+				return new DataResponse(['error' => 'Name too long (max 255 characters)'], Http::STATUS_BAD_REQUEST);
+			}
+		}
+		try {
+			$cellar = $this->cellarService->updateCellar(
+				$cellarId,
+				$ownerId,
+				$name,
+				$currency,
+				$location['value'],
+				$location['provided'],
+			);
 			return new DataResponse($cellar);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (ValidationException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+	}
+
+	/** Deletes one cellar (bottles to Parkzone); refuses the last cellar. */
+	#[NoAdminRequired]
+	public function destroyCellar(int $cellarId): DataResponse {
+		if ($this->userId === null) {
+			return $this->unauthorized();
+		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		try {
+			$this->cellarService->deleteCellar($cellarId, $ownerId);
+			return new DataResponse(null, Http::STATUS_NO_CONTENT);
+		} catch (ValidationException $e) {
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		} catch (NotFoundException $e) {
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		}
 	}
 
@@ -91,7 +235,21 @@ class CellarController extends Controller {
 			return $this->unauthorized();
 		}
 		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
-		$name = trim((string)($this->request->getParam('name') ?? ''));
+		return $this->createShelfResponse($ownerId, null);
+	}
+
+	/** Wizard: creates a new shelf in one specific cellar. */
+	#[NoAdminRequired]
+	public function createShelfInCellar(int $cellarId): DataResponse {
+		if ($this->userId === null) {
+			return $this->unauthorized();
+		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		return $this->createShelfResponse($ownerId, $cellarId);
+	}
+
+	private function createShelfResponse(string $ownerId, ?int $cellarId): DataResponse {
+		$name = trim($this->requestString('name') ?? '');
 		$compartmentCount = (int)($this->request->getParam('compartmentCount') ?? 4);
 		$levelsConfig = $this->request->getParam('levelsConfig') ?? [];
 
@@ -106,8 +264,12 @@ class CellarController extends Controller {
 		}
 
 		try {
-			$shelf = $this->cellarService->createShelf($ownerId, $name, $compartmentCount, $levelsConfig);
+			$shelf = $cellarId === null
+				? $this->cellarService->createShelf($ownerId, $name, $compartmentCount, $levelsConfig)
+				: $this->cellarService->createShelfInCellar($cellarId, $ownerId, $name, $compartmentCount, $levelsConfig);
 			return new DataResponse($shelf, Http::STATUS_CREATED);
+		} catch (NotFoundException $e) {
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
 		} catch (\InvalidArgumentException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
 		}
@@ -303,6 +465,33 @@ class CellarController extends Controller {
 			}
 		}
 		return false;
+	}
+
+	/**
+	 * Absent key, explicit null and empty string are distinct for `location`:
+	 * `getParam()` cannot tell an absent key from a null value, so presence is
+	 * checked on the full parameter array.
+	 *
+	 * @return array{ok: bool, provided: bool, value: ?string}
+	 */
+	private function parseLocation(): array {
+		if (!array_key_exists('location', $this->request->getParams())) {
+			return ['ok' => true, 'provided' => false, 'value' => null];
+		}
+		$value = $this->request->getParam('location');
+		if ($value !== null && !is_string($value)) {
+			return ['ok' => false, 'provided' => true, 'value' => null];
+		}
+		return ['ok' => true, 'provided' => true, 'value' => $value];
+	}
+
+	/** Returns a scalar request param as string; null when absent, '' for non-scalar input. */
+	private function requestString(string $key): ?string {
+		$value = $this->request->getParam($key);
+		if ($value === null) {
+			return null;
+		}
+		return is_string($value) ? $value : '';
 	}
 
 	private function unauthorized(): DataResponse {

@@ -122,6 +122,39 @@ class SyncServiceTest extends TestCase {
 		$this->assertSame('Domaine', $result['changes'][0]['data']['name']);
 	}
 
+	public function testCellarChangesExposeCurrencyForAllOwnerCellars(): void {
+		$first = new \OCA\Vinarium\Db\Cellar();
+		$first->setId(1);
+		$first->setUuid('123e4567-e89b-42d3-a456-426614174010');
+		$first->setOwnerUserId('alice');
+		$first->setName('Suisse');
+		$first->setCurrency('CHF');
+		$first->setLocation('Venthône');
+		$second = new \OCA\Vinarium\Db\Cellar();
+		$second->setId(2);
+		$second->setUuid('123e4567-e89b-42d3-a456-426614174011');
+		$second->setOwnerUserId('alice');
+		$second->setName('Espagne');
+		$second->setCurrency('EUR');
+
+		$this->cellarMapper->method('findOneByOwner')->willReturnMap([
+			[1, 'alice', $first],
+			[2, 'alice', $second],
+		]);
+		$this->log->method('findSince')->willReturn([
+			['id' => 41, 'entity' => 'cellar', 'entity_id' => 1, 'action' => 'create'],
+			['id' => 42, 'entity' => 'cellar', 'entity_id' => 2, 'action' => 'update'],
+		]);
+
+		$result = $this->service->changes('alice', 0, 10);
+
+		$this->assertCount(2, $result['changes']);
+		$this->assertSame('CHF', $result['changes'][0]['data']['currency']);
+		$this->assertSame('Venthône', $result['changes'][0]['data']['location']);
+		$this->assertSame('EUR', $result['changes'][1]['data']['currency']);
+		$this->assertNull($result['changes'][1]['data']['location']);
+	}
+
 	public function testMissingEntityOnNonDeleteEntryBecomesDelete(): void {
 		$this->producerMapper->method('findOneByOwner')
 			->willThrowException(new DoesNotExistException('gone'));

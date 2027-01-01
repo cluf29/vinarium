@@ -33,6 +33,13 @@ class CellarControllerTest extends TestCase {
 		$this->request = $this->createMock(IRequest::class);
 	}
 
+	/** @param array<string, mixed> $params */
+	private function requestParams(array $params): void {
+		$this->request->method('getParam')->willReturnCallback(
+			static fn (string $key, mixed $default = null) => $params[$key] ?? $default
+		);
+	}
+
 	private function controller(?string $userId = 'alice'): CellarController {
 		return new CellarController(
 			$this->request,
@@ -52,7 +59,7 @@ class CellarControllerTest extends TestCase {
 		$cellar->setId(1);
 		$cellar->setOwnerUserId('alice');
 		$cellar->setName('Cave du salon');
-		$this->request->method('getParam')->with('name')->willReturn('  Cave du salon  ');
+		$this->requestParams(['name' => '  Cave du salon  ']);
 		$this->cellarService->expects($this->once())->method('updateCellarName')
 			->with('alice', 'Cave du salon')
 			->willReturn($cellar);
@@ -69,7 +76,7 @@ class CellarControllerTest extends TestCase {
 		$cellar->setName('Cave partagée');
 		$this->cellarShareService = $this->createMock(CellarShareService::class);
 		$this->cellarShareService->method('resolveDataOwner')->with('marina')->willReturn('alice');
-		$this->request->method('getParam')->with('name')->willReturn('Cave partagée');
+		$this->requestParams(['name' => 'Cave partagée']);
 		$this->cellarService->expects($this->once())->method('updateCellarName')
 			->with('alice', 'Cave partagée')
 			->willReturn($cellar);
@@ -80,7 +87,7 @@ class CellarControllerTest extends TestCase {
 	}
 
 	public function testUpdateEmptyNameReturns400(): void {
-		$this->request->method('getParam')->with('name')->willReturn('   ');
+		$this->requestParams(['name' => '   ']);
 		$this->cellarService->expects($this->never())->method('updateCellarName');
 
 		$response = $this->controller()->update();
@@ -90,7 +97,7 @@ class CellarControllerTest extends TestCase {
 	}
 
 	public function testUpdateTooLongNameReturns400(): void {
-		$this->request->method('getParam')->with('name')->willReturn(str_repeat('a', 256));
+		$this->requestParams(['name' => str_repeat('a', 256)]);
 		$this->cellarService->expects($this->never())->method('updateCellarName');
 
 		$response = $this->controller()->update();
@@ -100,7 +107,7 @@ class CellarControllerTest extends TestCase {
 	}
 
 	public function testUpdateWithoutCellarReturns404(): void {
-		$this->request->method('getParam')->with('name')->willReturn('Cave');
+		$this->requestParams(['name' => 'Cave']);
 		$this->cellarService->method('updateCellarName')
 			->willThrowException(new NotFoundException('No cellar for user'));
 
@@ -111,7 +118,7 @@ class CellarControllerTest extends TestCase {
 	}
 
 	public function testUpdateValidationErrorReturns400(): void {
-		$this->request->method('getParam')->with('name')->willReturn('Cave');
+		$this->requestParams(['name' => 'Cave']);
 		$this->cellarService->method('updateCellarName')
 			->willThrowException(new ValidationException('name must be at most 255 characters'));
 

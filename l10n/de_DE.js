@@ -389,6 +389,13 @@ OC.L10N.register(
     "Online-Suche nicht möglich (offline oder Server nicht erreichbar)" : "Online-Suche nicht möglich (offline oder Server nicht erreichbar)",
     "Mein Weinkeller" : "Mein Weinkeller",
     "Regal %s" : "Regal %s",
-    "Fach %s" : "Fach %s"
+    "Fach %s" : "Fach %s",
+    "Standort" : "Standort",
+    "3-stelliger Code, z. B. CHF" : "3-stelliger Code, z. B. CHF",
+    "Weinkeller bearbeiten" : "Weinkeller bearbeiten",
+    "Neuer Weinkeller" : "Neuer Weinkeller",
+    "Weinkeller wählen" : "Weinkeller wählen",
+    "Weinkeller löschen" : "Weinkeller löschen",
+    "Weinkeller \"{name}\" wirklich löschen? Alle Flaschen kommen in die Parkzone." : "Weinkeller \"{name}\" wirklich löschen? Alle Flaschen kommen in die Parkzone."
 },
 "nplurals=2; plural=(n != 1);");

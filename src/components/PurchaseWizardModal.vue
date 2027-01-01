@@ -125,11 +125,7 @@
 						<label class="field"><span>{{ t('vinarium', 'Stückpreis') }}</span><input v-model.number="form4.unitPrice" type="number" step="0.01" class="input" /></label>
 						<label class="field"><span>{{ t('vinarium', 'Währung') }}</span>
 							<select v-model="form4.currency" class="input">
-								<option value="EUR">EUR</option>
-								<option value="USD">USD</option>
-								<option value="CHF">CHF</option>
-								<option value="GBP">GBP</option>
-								<option value="AUD">AUD</option>
+								<option v-for="code in currencyOptions" :key="code" :value="code">{{ code }}</option>
 							</select>
 						</label>
 					</div>
@@ -194,6 +190,8 @@ import NcModal from '@nextcloud/vue/components/NcModal'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import { BOTTLE_SIZES, BOTTLE_SIZE_LABELS, SWEETNESS_LABELS, SWEETNESS_VALUES, WINE_COLORS, WINE_COLOR_LABELS, type BottleSizeMl, type BarcodeLookupResult, type Sweetness, type WineColor } from '@/types/api'
 import { useWineStore } from '@/stores/wineStore'
+import { useCellarStore } from '@/stores/cellarStore'
+import { currencyChoices } from '@/utils/currency'
 import { createPurchaseViaWizard, listVendors } from '@/api/purchases'
 import { uploadVintagePhoto } from '@/api/vintages'
 import { search } from '@/api/search'
@@ -214,6 +212,7 @@ const emit = defineEmits<{
 }>()
 
 const store = useWineStore()
+const cellarStore = useCellarStore()
 const step = ref(1)
 const saving = ref(false)
 const errorMsg = ref('')
@@ -282,6 +281,8 @@ const form4 = ref<{
 	vendor: '', unitPrice: null, currency: 'EUR', quantity: 6, bottleSizeMl: 750, notes: '',
 })
 
+const currencyOptions = computed(() => currencyChoices(cellarStore.activeCurrency, form4.value.currency))
+
 const titles = computed<Record<number, string>>(() => ({
 	1: t('vinarium', 'Schritt 1: Weingut'),
 	2: t('vinarium', 'Schritt 2: Wein'),
@@ -324,6 +325,12 @@ watch(() => props.open, async (isOpen) => {
 		resetForm1()
 		resetForm2()
 		resetForm3()
+		try {
+			await cellarStore.ensureLoaded()
+		} catch (e) {
+			console.error('Cellar list error:', e)
+		}
+		form4.value.currency = cellarStore.activeCurrency
 		await store.fetchProducers()
 		try {
 			knownVendors.value = await listVendors()

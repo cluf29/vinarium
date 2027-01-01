@@ -41,11 +41,7 @@
 					</label>
 					<label class="field"><span>{{ t('vinarium', 'Währung') }}</span>
 						<select v-model="purchaseCurrency" class="input">
-							<option value="EUR">EUR</option>
-							<option value="USD">USD</option>
-							<option value="CHF">CHF</option>
-							<option value="GBP">GBP</option>
-							<option value="AUD">AUD</option>
+							<option v-for="code in currencyOptions" :key="code" :value="code">{{ code }}</option>
 						</select>
 					</label>
 				</div>
@@ -119,6 +115,8 @@ import NcModal from '@nextcloud/vue/components/NcModal'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import { SWEETNESS_LABELS, SWEETNESS_VALUES, WINE_COLORS, WINE_COLOR_LABELS, type BarcodeLookupResult, type Producer, type PurchaseListItem, type Sweetness, type Vintage, type Wine } from '@/types/api'
 import { useWineStore } from '@/stores/wineStore'
+import { useCellarStore } from '@/stores/cellarStore'
+import { currencyChoices } from '@/utils/currency'
 import { listVendors } from '@/api/purchases'
 
 // NcModal :name baut eine Kopfzeile, die ueber der Nextcloud-Leiste schwebt (#314).
@@ -137,6 +135,7 @@ const emit = defineEmits<{
 }>()
 
 const store = useWineStore()
+const cellarStore = useCellarStore()
 const saving = ref(false)
 const producer = ref<Producer | null>(null)
 const wine = ref<Wine | null>(null)
@@ -167,9 +166,10 @@ const purchaseUnitPrice = computed({
 	set: (v: number | null) => { if (purchase.value) purchase.value.unit_price = v },
 })
 const purchaseCurrency = computed({
-	get: () => purchase.value?.currency ?? 'EUR',
+	get: () => purchase.value?.currency ?? cellarStore.activeCurrency,
 	set: (v: string) => { if (purchase.value) purchase.value.currency = v },
 })
+const currencyOptions = computed(() => currencyChoices(cellarStore.activeCurrency, purchase.value?.currency))
 const purchaseVendor = computed({
 	get: () => purchase.value?.vendor ?? '',
 	set: (v: string) => { if (purchase.value) purchase.value.vendor = v || null },
@@ -283,6 +283,11 @@ watch([() => props.open, () => props.entityId, () => props.type], async () => {
 	} else if (props.type === 'purchase') {
 		const found = store.purchases.find(p => p.id === props.entityId)
 		purchase.value = found ? { ...found } : null
+		try {
+			await cellarStore.ensureLoaded()
+		} catch {
+			// fall back to EUR when the cellar list is unavailable
+		}
 		try {
 			knownVendors.value = await listVendors()
 		} catch {

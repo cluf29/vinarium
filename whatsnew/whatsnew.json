@@ -1,4 +1,24 @@
 {
+	"0.10.0": [
+		{
+			"title": {
+				"de": "Mehrere Weinkeller mit eigener Währung und Standort",
+				"en": "Multiple cellars with their own currency and location",
+				"fr": "Plusieurs caves avec leur propre devise et localisation"
+			},
+			"text": {
+				"de": "Jeder Weinkeller hat jetzt eine eigene Währung und einen optionalen Standort. Über die Auswahl in der Keller-Ansicht lassen sich weitere Keller anlegen, umbenennen, bearbeiten und löschen; die Kauf-Erfassung übernimmt die Währung des gewählten Kellers als Standard.",
+				"en": "Each cellar now has its own currency and an optional location. The selector in the cellar view lets you create, rename, edit and delete further cellars; the purchase wizard defaults to the selected cellar's currency.",
+				"fr": "Chaque cave dispose désormais de sa propre devise et d'une localisation facultative. Le sélecteur de la vue cave permet de créer, renommer, modifier et supprimer d'autres caves ; l'assistant d'achat reprend par défaut la devise de la cave sélectionnée."
+			},
+			"icon": "folder",
+			"where": {
+				"de": "Keller-Ansicht, Kopfzeile",
+				"en": "Cellar view, header",
+				"fr": "Vue cave, en-tête"
+			}
+		}
+	],
 	"0.9.1": [
 		{
 			"title": {

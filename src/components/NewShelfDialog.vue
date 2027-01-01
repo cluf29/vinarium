@@ -74,10 +74,10 @@ import { computed, ref, watch } from 'vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcDialog from '@nextcloud/vue/components/NcDialog'
 import NcButton from '@nextcloud/vue/components/NcButton'
-import { createShelf, type LevelConfig } from '@/api/cellar'
+import { createShelf, createShelfInCellar, type LevelConfig } from '@/api/cellar'
 import { errorMessage } from '@/utils/errorMessage'
 
-const props = defineProps<{ open: boolean }>()
+const props = defineProps<{ open: boolean; cellarId: number | null }>()
 const emit = defineEmits<{ close: []; created: [] }>()
 
 const step = ref(1)
@@ -136,7 +136,11 @@ async function submit() {
 	saving.value = true
 	errorMsg.value = ''
 	try {
-		await createShelf(name.value.trim(), compartmentCount.value, levelsConfig.value)
+		if (props.cellarId !== null) {
+			await createShelfInCellar(props.cellarId, name.value.trim(), compartmentCount.value, levelsConfig.value)
+		} else {
+			await createShelf(name.value.trim(), compartmentCount.value, levelsConfig.value)
+		}
 		emit('created')
 		emit('close')
 	} catch (e) {

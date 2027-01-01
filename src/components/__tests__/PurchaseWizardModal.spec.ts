@@ -12,6 +12,9 @@ vi.mock('@/api/producers')
 vi.mock('@/api/wines')
 vi.mock('@/api/vintages')
 vi.mock('@/api/barcode')
+vi.mock('@/api/cellar', () => ({
+	fetchCellars: vi.fn(),
+}))
 vi.mock('@/api/purchases', () => ({
 	listVendors: vi.fn().mockResolvedValue(['Weingut A', 'Weingut B']),
 	createPurchaseViaWizard: vi.fn(),
@@ -37,9 +40,11 @@ vi.mock('@nextcloud/vue/components/NcDialog', () => ({
 }))
 
 import * as barcodeApi from '@/api/barcode'
+import * as cellarApi from '@/api/cellar'
 import * as producersApi from '@/api/producers'
 import * as purchasesApi from '@/api/purchases'
 import PurchaseWizardModal from '@/components/PurchaseWizardModal.vue'
+import { ACTIVE_CELLAR_STORAGE_KEY } from '@/stores/cellarStore'
 
 const makeProducer = (id: number, name: string) => ({
 	id, ownerUserId: 'alice', name, country: null, region: null, website: null, notes: null,
@@ -48,9 +53,22 @@ const makeProducer = (id: number, name: string) => ({
 describe('PurchaseWizardModal', () => {
 	beforeEach(() => {
 		setActivePinia(createPinia())
+		localStorage.clear()
 		vi.clearAllMocks()
 		vi.mocked(producersApi.listProducers).mockResolvedValue([makeProducer(1, 'Weingut A')])
+		vi.mocked(cellarApi.fetchCellars).mockResolvedValue([
+			{ id: 1, uuid: 'u1', name: 'Europa', currency: 'EUR', location: null, createdAt: '2027-01-01T10:00:00+00:00' },
+		])
 	})
+
+	async function advanceToStep4(wrapper: ReturnType<typeof mount>) {
+		await wrapper.find('input').setValue('Domaine')
+		await wrapper.findAll('button').find(b => b.text() === 'Weiter')!.trigger('click')
+		await wrapper.find('input').setValue('Cuvée')
+		await wrapper.findAll('button').find(b => b.text() === 'Weiter')!.trigger('click')
+		await wrapper.findAll('button').find(b => b.text() === 'Weiter')!.trigger('click')
+		await nextTick()
+	}
 
 	it('renders step 1 title when open=true', async () => {
 		const wrapper = mount(PurchaseWizardModal, { props: { open: true } })
@@ -87,6 +105,32 @@ describe('PurchaseWizardModal', () => {
 		mount(PurchaseWizardModal, { props: { open: true } })
 		await flushPromises()
 		expect(purchasesApi.listVendors).toHaveBeenCalled()
+	})
+
+	it('verwendet die Währung der ausgewählten Cave als Standard und lässt sie ändern', async () => {
+		localStorage.setItem(ACTIVE_CELLAR_STORAGE_KEY, '2')
+		vi.mocked(cellarApi.fetchCellars).mockResolvedValue([
+			{ id: 1, uuid: 'u1', name: 'Europa', currency: 'EUR', location: null, createdAt: '2027-01-01T10:00:00+00:00' },
+			{ id: 2, uuid: 'u2', name: 'Schweiz', currency: 'CHF', location: 'Venthône', createdAt: '2027-01-01T10:00:00+00:00' },
+		])
+		const wrapper = mount(PurchaseWizardModal, { props: { open: true } })
+		await flushPromises()
+		await advanceToStep4(wrapper)
+
+		const currencySelect = wrapper.findAll('select').at(-1)!
+		expect((currencySelect.element as HTMLSelectElement).value).toBe('CHF')
+		await currencySelect.setValue('USD')
+		expect((currencySelect.element as HTMLSelectElement).value).toBe('USD')
+	})
+
+	it('fällt ohne Cave auf EUR zurück', async () => {
+		vi.mocked(cellarApi.fetchCellars).mockResolvedValue([])
+		const wrapper = mount(PurchaseWizardModal, { props: { open: true } })
+		await flushPromises()
+		await advanceToStep4(wrapper)
+
+		const currencySelect = wrapper.findAll('select').at(-1)!
+		expect((currencySelect.element as HTMLSelectElement).value).toBe('EUR')
 	})
 
 	it('übernimmt die Online-Suche in Weinname, Farbe und neues Weingut', async () => {

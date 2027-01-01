@@ -125,10 +125,16 @@ export interface Tasting {
 
 export interface Cellar {
 	id: number
+	uuid: string
 	ownerUserId: string
 	name: string
+	currency: string
+	location: string | null
 	createdAt: string
 }
+
+/** Common ISO 4217 codes offered as suggestions; any 3-letter code is valid. */
+export const COMMON_CURRENCIES: readonly string[] = ['EUR', 'USD', 'CHF', 'GBP', 'AUD'] as const
 
 export interface Shelf {
 	id: number
