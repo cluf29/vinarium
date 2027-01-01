@@ -110,7 +110,15 @@
 							@blur="commitRename"
 						>
 						<template v-else>
-							<button class="shelf-tab__label" @click="onTabClick(entry.shelf.id)">{{ entry.shelf.name }}</button>
+							<button
+								class="shelf-tab__label"
+								:title="unitDimensionsLabel(entry)"
+								@click="onTabClick(entry.shelf.id)"
+							>
+								<ShelfKindIcon :kind="entry.shelf.kind" :size="16" class="shelf-tab__kind" />
+								<span class="shelf-tab__name">{{ entry.shelf.name }}</span>
+								<span v-if="tabDimensionsLabel(entry)" class="shelf-tab__dims">{{ tabDimensionsLabel(entry) }}</span>
+							</button>
 							<template v-if="activeShelfId === entry.shelf.id && shelves.length > 1">
 								<button
 									:ref="el => setMoveButton(entry.shelf.id, -1, el)"
@@ -152,6 +160,11 @@
 
 				<!-- Aktives Regal -->
 				<div v-else-if="activeShelf" class="shelves">
+						<div class="shelf-unit-header">
+							<ShelfKindIcon :kind="activeShelf.shelf.kind" :size="20" />
+							<h3 class="shelf-unit-header__name">{{ activeShelf.shelf.name }}</h3>
+							<span v-if="unitDimensionsLabel(activeShelf)" class="shelf-unit-header__dims">{{ unitDimensionsLabel(activeShelf) }}</span>
+						</div>
 
 						<div v-for="compData in activeShelf.compartments" :key="compData.compartment.id" class="compartment">
 							<!-- Compartment-Header immer rendern (Card-Header mit Title und Hover-Actions) -->
@@ -286,7 +299,13 @@
 
 		</div>
 
-		<NewShelfDialog :open="newShelfOpen" :cellarId="cellarId" @close="newShelfOpen = false" @created="onShelfCreated" />
+		<NewShelfDialog
+			:open="newShelfOpen"
+			:cellarId="cellarId"
+			:existingShelves="existingShelves"
+			@close="newShelfOpen = false"
+			@created="onShelfCreated"
+		/>
 		<ShelfConfigDialog
 			v-if="configTarget"
 			:open="configOpen"
@@ -349,6 +368,7 @@ import { computed, nextTick, onMounted, ref } from 'vue'
 import { translate as t } from '@nextcloud/l10n'
 import NcButton from '@nextcloud/vue/components/NcButton'
 import NewShelfDialog from '@/components/NewShelfDialog.vue'
+import ShelfKindIcon from '@/components/ShelfKindIcon.vue'
 import ShelfConfigDialog from '@/components/ShelfConfigDialog.vue'
 import BottleDetailPanel from '@/components/BottleDetailPanel.vue'
 import TastingDialog from '@/components/TastingDialog.vue'
@@ -362,6 +382,7 @@ import { addCompartment, deleteCellar, destroyCompartment, destroyShelf, fetchCe
 import { useBottleStore } from '@/stores/bottleStore'
 import { useCellarStore } from '@/stores/cellarStore'
 import { formatCellarLabel } from '@/utils/cellar'
+import { formatShelfDimensions, formatShelfPlaces, shelfDimensions } from '@/utils/shelf'
 import { cssColorFor, cssSlotGradient } from '@/utils/wineColors'
 import { getVintagePhotoUrl } from '@/api/vintages'
 import { errorMessage } from '@/utils/errorMessage'
@@ -428,6 +449,19 @@ const eventBottleId = ref<number | null>(null)
 const parkedBottles = computed(() => store.bottles.filter(b => b.slot_id === null && b.status === 'in_storage'))
 
 const activeShelf = computed(() => shelves.value.find(e => e.shelf.id === activeShelfId.value) ?? null)
+const existingShelves = computed(() => shelves.value.map(e => e.shelf))
+
+function unitDimensionsLabel(entry: CellarResponse['shelves'][number]): string {
+	const dims = shelfDimensions(entry)
+	if (dims.levels === 0) return ''
+	return `${formatShelfDimensions(dims)} · ${formatShelfPlaces(dims.places)}`
+}
+
+function tabDimensionsLabel(entry: CellarResponse['shelves'][number]): string {
+	const dims = shelfDimensions(entry)
+	if (dims.levels === 0) return ''
+	return formatShelfDimensions(dims)
+}
 
 const bottleBySlotId = computed(() => {
 	const map = new Map<number, BottleListItem>()
@@ -786,7 +820,7 @@ async function commitRename() {
 	renamingShelfId.value = null
 	if (!entry || newName === '' || newName === entry.shelf.name) return
 	try {
-		await updateShelf(id, newName)
+		await updateShelf(id, { name: newName })
 		await reload()
 	} catch (e) {
 		errorMsg.value = errorMessage(e, t('vinarium', 'Umbenennen fehlgeschlagen'))
@@ -1264,6 +1298,7 @@ async function loadAllSlots() {
 .shelf-tab__label {
 	display: inline-flex;
 	align-items: center;
+	gap: 6px;
 	height: 100%;
 	padding: 0 16px;
 	background: none;
@@ -1273,6 +1308,29 @@ async function loadAllSlots() {
 	font-weight: bold;
 	color: inherit;
 	font-family: inherit;
+}
+.shelf-tab__name {
+	white-space: nowrap;
+}
+.shelf-tab__dims {
+	font-size: 11px;
+	font-weight: 500;
+	opacity: 0.75;
+	white-space: nowrap;
+}
+.shelf-unit-header {
+	display: flex;
+	align-items: center;
+	gap: 8px;
+}
+.shelf-unit-header__name {
+	margin: 0;
+	font-size: 1rem;
+	font-weight: 600;
+}
+.shelf-unit-header__dims {
+	font-size: 0.85rem;
+	color: var(--color-text-maxcontrast);
 }
 .shelf-tab__move {
 	background: none;

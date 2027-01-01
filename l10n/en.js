@@ -396,6 +396,17 @@ OC.L10N.register(
     "Neuer Weinkeller" : "New cellar",
     "Weinkeller wählen" : "Select cellar",
     "Weinkeller löschen" : "Delete cellar",
-    "Weinkeller \"{name}\" wirklich löschen? Alle Flaschen kommen in die Parkzone." : "Really delete cellar \"{name}\"? All bottles move to the park zone."
+    "Weinkeller \"{name}\" wirklich löschen? Alle Flaschen kommen in die Parkzone." : "Really delete cellar \"{name}\"? All bottles move to the park zone.",
+    "Aufbewahrungstyp" : "Storage type",
+    "Abmessungen" : "Dimensions",
+    "Anzahl Ebenen (1–10)" : "Number of levels (1–10)",
+    "Flaschen pro Ebene (1–30)" : "Bottles per level (1–30)",
+    "Doppelte Tiefe" : "Double depth",
+    "Vorschau" : "Preview",
+    "Erweitert" : "Advanced",
+    "Typ" : "Type",
+    "Kühlschrank" : "Fridge",
+    "Sonstiges" : "Other",
+    "_{n} Platz_::_{n} Plätze_" : ["{n} slot","{n} slots"]
 },
 "nplurals=2; plural=(n != 1);");

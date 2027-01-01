@@ -301,6 +301,105 @@ class CellarMultiCellarControllerTest extends TestCase {
 		$this->assertSame($shelf, $response->getData());
 	}
 
+	public function testCreateShelfInCellarForwardsKind(): void {
+		$shelf = new Shelf();
+		$shelf->setId(12);
+		$shelf->setCellarId(2);
+		$shelf->setName('Frigo 1');
+		$shelf->setKind('fridge');
+		$levels = [['columnsFront' => 6, 'columnsBack' => null]];
+		$this->requestParams([
+			'name' => 'Frigo 1',
+			'compartmentCount' => 1,
+			'levelsConfig' => $levels,
+			'kind' => 'fridge',
+		]);
+		$this->cellarService->expects($this->once())->method('createShelfInCellar')
+			->with(2, 'alice', 'Frigo 1', 1, $levels, 'fridge')
+			->willReturn($shelf);
+
+		$response = $this->controller()->createShelfInCellar(2);
+
+		$this->assertSame(Http::STATUS_CREATED, $response->getStatus());
+		$this->assertSame('fridge', $response->getData()->getKind());
+	}
+
+	public function testCreateShelfInCellarMapsInvalidKindTo400(): void {
+		$this->requestParams([
+			'name' => 'Frigo 1',
+			'compartmentCount' => 1,
+			'levelsConfig' => [['columnsFront' => 1, 'columnsBack' => null]],
+			'kind' => 'garage',
+		]);
+		$this->cellarService->method('createShelfInCellar')
+			->willThrowException(new ValidationException('kind must be one of: fridge, shelf, other'));
+
+		$response = $this->controller()->createShelfInCellar(2);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertStringContainsString('kind', $response->getData()['error']);
+	}
+
+	public function testUpdateShelfChangesNameAndKind(): void {
+		$shelf = new Shelf();
+		$shelf->setId(5);
+		$shelf->setName('Frigo 1');
+		$shelf->setKind('fridge');
+		$this->requestParams(['name' => '  Frigo 1  ', 'kind' => 'fridge']);
+		$this->cellarService->expects($this->once())->method('updateShelf')
+			->with(5, 'alice', 'Frigo 1', 'fridge')
+			->willReturn($shelf);
+
+		$response = $this->controller()->updateShelf(5);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame($shelf, $response->getData());
+	}
+
+	public function testUpdateShelfChangesKindOnly(): void {
+		$shelf = new Shelf();
+		$shelf->setId(5);
+		$shelf->setKind('other');
+		$this->requestParams(['kind' => 'other']);
+		$this->cellarService->expects($this->once())->method('updateShelf')
+			->with(5, 'alice', null, 'other')
+			->willReturn($shelf);
+
+		$response = $this->controller()->updateShelf(5);
+
+		$this->assertSame(Http::STATUS_OK, $response->getStatus());
+		$this->assertSame($shelf, $response->getData());
+	}
+
+	public function testUpdateShelfMapsInvalidKindTo400(): void {
+		$this->requestParams(['name' => 'Frigo 1', 'kind' => 'garage']);
+		$this->cellarService->method('updateShelf')
+			->willThrowException(new ValidationException('kind must be one of: fridge, shelf, other'));
+
+		$response = $this->controller()->updateShelf(5);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+		$this->assertStringContainsString('kind', $response->getData()['error']);
+	}
+
+	public function testUpdateShelfRequiresNameOrKind(): void {
+		$this->requestParams([]);
+		$this->cellarService->expects($this->never())->method('updateShelf');
+
+		$response = $this->controller()->updateShelf(5);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+	}
+
+	public function testUpdateShelfRejectsEmptyName(): void {
+		$this->requestParams(['name' => '   ', 'kind' => 'fridge']);
+		$this->cellarService->expects($this->never())->method('updateShelf');
+
+		$response = $this->controller()->updateShelf(5);
+
+		$this->assertSame(Http::STATUS_BAD_REQUEST, $response->getStatus());
+	}
+
 	public function testCreateShelfInCellarMapsErrors(): void {
 		$this->requestParams([
 			'name' => 'Regal',

@@ -1,4 +1,24 @@
 {
+	"0.11.0": [
+		{
+			"title": {
+				"de": "Keller-Planer: typisierte Aufbewahrungseinheiten",
+				"en": "Cellar designer: typed storage units",
+				"fr": "Concepteur de cave : des unités de rangement typées"
+			},
+			"text": {
+				"de": "Neue Aufbewahrungseinheiten entstehen jetzt in drei Schritten: Typ (Kühlschrank, Regal, Sonstiges), Abmessungen in Ebenen und Flaschen pro Ebene mit Live-Vorschau und optionaler doppelter Tiefe; Fächerzahl und Ebenen-Konfiguration bleiben unter „Erweitert“ erreichbar. Regal-Tabs und Kopfzeile zeigen Typ-Symbol und Abmessungen.",
+				"en": "Storage units are now created in three steps: type (fridge, shelf, other), dimensions in levels and bottles per level with a live preview and optional double depth; number of compartments and the per-level editor stay available under “Advanced”. Shelf tabs and the unit header show a type icon and the dimensions.",
+				"fr": "Les unités de rangement se créent désormais en trois étapes : type (frigo, étagère, autre), dimensions en niveaux et bouteilles par niveau avec aperçu en direct et option double profondeur ; le nombre de casiers et l'éditeur niveau par niveau restent accessibles sous « Avancé ». Les onglets et l'en-tête de l'unité affichent une icône par type et les dimensions."
+			},
+			"icon": "grid",
+			"where": {
+				"de": "Keller-Ansicht, Dialog „Neues Regal“",
+				"en": "Cellar view, New shelf dialog",
+				"fr": "Vue cave, dialogue Nouvelle étagère"
+			}
+		}
+	],
 	"0.10.0": [
 		{
 			"title": {

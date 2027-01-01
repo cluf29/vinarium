@@ -252,6 +252,7 @@ class CellarController extends Controller {
 		$name = trim($this->requestString('name') ?? '');
 		$compartmentCount = (int)($this->request->getParam('compartmentCount') ?? 4);
 		$levelsConfig = $this->request->getParam('levelsConfig') ?? [];
+		$kind = $this->requestString('kind');
 
 		if ($name === '') {
 			return new DataResponse(['error' => 'Name is required'], Http::STATUS_BAD_REQUEST);
@@ -265,8 +266,8 @@ class CellarController extends Controller {
 
 		try {
 			$shelf = $cellarId === null
-				? $this->cellarService->createShelf($ownerId, $name, $compartmentCount, $levelsConfig)
-				: $this->cellarService->createShelfInCellar($cellarId, $ownerId, $name, $compartmentCount, $levelsConfig);
+				? $this->cellarService->createShelf($ownerId, $name, $compartmentCount, $levelsConfig, $kind)
+				: $this->cellarService->createShelfInCellar($cellarId, $ownerId, $name, $compartmentCount, $levelsConfig, $kind);
 			return new DataResponse($shelf, Http::STATUS_CREATED);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
@@ -275,22 +276,30 @@ class CellarController extends Controller {
 		}
 	}
 
-	/** Renames a shelf. */
+	/** Renames and/or re-types a shelf. */
 	#[NoAdminRequired]
 	public function updateShelf(int $shelfId): DataResponse {
 		if ($this->userId === null) {
 			return $this->unauthorized();
 		}
 		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
-		$name = trim((string)($this->request->getParam('name') ?? ''));
-		if ($name === '') {
+		$nameParam = $this->requestString('name');
+		$kind = $this->requestString('kind');
+		$name = null;
+		if ($nameParam !== null) {
+			$name = trim($nameParam);
+			if ($name === '') {
+				return new DataResponse(['error' => 'Name is required'], Http::STATUS_BAD_REQUEST);
+			}
+			if (strlen($name) > 255) {
+				return new DataResponse(['error' => 'Name too long (max 255 characters)'], Http::STATUS_BAD_REQUEST);
+			}
+		}
+		if ($name === null && $kind === null) {
 			return new DataResponse(['error' => 'Name is required'], Http::STATUS_BAD_REQUEST);
 		}
-		if (strlen($name) > 255) {
-			return new DataResponse(['error' => 'Name too long (max 255 characters)'], Http::STATUS_BAD_REQUEST);
-		}
 		try {
-			$shelf = $this->cellarService->updateShelf($shelfId, $ownerId, $name);
+			$shelf = $this->cellarService->updateShelf($shelfId, $ownerId, $name, $kind);
 			return new DataResponse($shelf);
 		} catch (NotFoundException $e) {
 			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);

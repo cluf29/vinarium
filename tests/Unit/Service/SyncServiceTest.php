@@ -155,6 +155,36 @@ class SyncServiceTest extends TestCase {
 		$this->assertNull($result['changes'][1]['data']['location']);
 	}
 
+	public function testShelfChangesExposeKind(): void {
+		$fridge = new Shelf();
+		$fridge->setId(7);
+		$fridge->setUuid('123e4567-e89b-42d3-a456-426614174020');
+		$fridge->setCellarId(1);
+		$fridge->setName('Frigo 1');
+		$fridge->setSortOrder(0);
+		$fridge->setKind('fridge');
+		$shelf = new Shelf();
+		$shelf->setId(8);
+		$shelf->setUuid('123e4567-e89b-42d3-a456-426614174021');
+		$shelf->setCellarId(1);
+		$shelf->setName('Regal 1');
+		$shelf->setSortOrder(1);
+
+		$this->shelfMapper->method('findOneByOwner')->willReturnMap([
+			[7, 'alice', $fridge],
+			[8, 'alice', $shelf],
+		]);
+		$this->log->method('findSince')->willReturn([
+			['id' => 51, 'entity' => 'shelf', 'entity_id' => 7, 'action' => 'create'],
+			['id' => 52, 'entity' => 'shelf', 'entity_id' => 8, 'action' => 'create'],
+		]);
+
+		$result = $this->service->changes('alice', 0, 10);
+
+		$this->assertSame('fridge', $result['changes'][0]['data']['kind']);
+		$this->assertSame('shelf', $result['changes'][1]['data']['kind']);
+	}
+
 	public function testMissingEntityOnNonDeleteEntryBecomesDelete(): void {
 		$this->producerMapper->method('findOneByOwner')
 			->willThrowException(new DoesNotExistException('gone'));

@@ -404,7 +404,21 @@
 		"Neuer Weinkeller": "Neuer Weinkeller",
 		"Weinkeller wählen": "Weinkeller wählen",
 		"Weinkeller löschen": "Weinkeller löschen",
-		"Weinkeller \"{name}\" wirklich löschen? Alle Flaschen kommen in die Parkzone.": "Weinkeller \"{name}\" wirklich löschen? Alle Flaschen kommen in die Parkzone."
+		"Weinkeller \"{name}\" wirklich löschen? Alle Flaschen kommen in die Parkzone.": "Weinkeller \"{name}\" wirklich löschen? Alle Flaschen kommen in die Parkzone.",
+		"Aufbewahrungstyp": "Aufbewahrungstyp",
+		"Abmessungen": "Abmessungen",
+		"Anzahl Ebenen (1–10)": "Anzahl Ebenen (1–10)",
+		"Flaschen pro Ebene (1–30)": "Flaschen pro Ebene (1–30)",
+		"Doppelte Tiefe": "Doppelte Tiefe",
+		"Vorschau": "Vorschau",
+		"Erweitert": "Erweitert",
+		"Typ": "Typ",
+		"Kühlschrank": "Kühlschrank",
+		"Sonstiges": "Sonstiges",
+		"_{n} Platz_::_{n} Plätze_": [
+			"{n} Platz",
+			"{n} Plätze"
+		]
 	},
 	"pluralForm": "nplurals=2; plural=(n != 1);"
 }

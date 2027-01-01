@@ -396,6 +396,17 @@ OC.L10N.register(
     "Neuer Weinkeller" : "Nouvelle cave",
     "Weinkeller wählen" : "Choisir la cave",
     "Weinkeller löschen" : "Supprimer la cave",
-    "Weinkeller \"{name}\" wirklich löschen? Alle Flaschen kommen in die Parkzone." : "Supprimer vraiment la cave « {name} » ? Toutes les bouteilles passent en zone d'attente."
+    "Weinkeller \"{name}\" wirklich löschen? Alle Flaschen kommen in die Parkzone." : "Supprimer vraiment la cave « {name} » ? Toutes les bouteilles passent en zone d'attente.",
+    "Aufbewahrungstyp" : "Type de rangement",
+    "Abmessungen" : "Dimensions",
+    "Anzahl Ebenen (1–10)" : "Nombre de niveaux (1–10)",
+    "Flaschen pro Ebene (1–30)" : "Bouteilles par niveau (1–30)",
+    "Doppelte Tiefe" : "Double profondeur",
+    "Vorschau" : "Aperçu",
+    "Erweitert" : "Avancé",
+    "Typ" : "Type",
+    "Kühlschrank" : "Frigo",
+    "Sonstiges" : "Autre",
+    "_{n} Platz_::_{n} Plätze_" : ["{n} place","{n} places"]
 },
 "nplurals=2; plural=(n != 1);");

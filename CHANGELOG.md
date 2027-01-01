@@ -7,6 +7,13 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.11.0] - 2027-01-01
+
+### Added
+- **Concepteur de cave — unités de rangement typées** : nouvelle colonne `vinarium_shelf.kind` (migration 000112, valeurs `fridge` | `shelf` | `other`, défaut `shelf`) exposée par l'entité `Shelf` dans l'API et dans le payload de synchronisation `shelf`. Les routes `POST /api/v1/cellar/shelves`, `POST /api/v1/cellars/{id}/shelves` et `PATCH /api/v1/cellar/shelves/{id}` acceptent `kind` (valeur invalide → 400) ; `PATCH` accepte aussi une modification du seul type. Les étagères existantes restent `shelf`.
+- **Assistant de création repensé** : étape 1 avec choix du type (frigo, étagère, autre) et proposition de nom par défaut localisé, numéroté par type dans la cave et modifiable ; étape 2 avec dimensions (1–10 niveaux, 1–30 bouteilles par niveau), option double profondeur, aperçu visuel en direct et section « Avancé » repliable (nombre de casiers 1–20 et éditeur par niveau) ; création par défaut avec 1 casier ; résumé avec le type.
+- **Affichage** : icône par type et dimensions (`6 × 6 · 36 places`) sur les onglets d'étagères et l'en-tête de l'unité active ; la grille existante reste inchangée.
+
 ## [0.10.0] - 2027-01-01
 
 ### Added

@@ -136,11 +136,14 @@ export interface Cellar {
 /** Common ISO 4217 codes offered as suggestions; any 3-letter code is valid. */
 export const COMMON_CURRENCIES: readonly string[] = ['EUR', 'USD', 'CHF', 'GBP', 'AUD'] as const
 
+export type ShelfKind = 'fridge' | 'shelf' | 'other'
+
 export interface Shelf {
 	id: number
 	cellarId: number
 	name: string
 	sortOrder: number
+	kind: ShelfKind
 }
 
 export interface Level {

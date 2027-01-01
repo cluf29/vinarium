@@ -4,7 +4,7 @@
  */
 
 import { apiDelete, apiGet, apiPatch, apiPost, apiPut } from './client'
-import type { Cellar, Compartment, CompartmentWithLevels, Shelf, Slot } from '@/types/api'
+import type { Cellar, Compartment, CompartmentWithLevels, Shelf, ShelfKind, Slot } from '@/types/api'
 
 export interface CellarResponse {
 	cellar: Cellar
@@ -69,8 +69,9 @@ export function createShelfInCellar(
 	name: string,
 	compartmentCount: number,
 	levelsConfig: LevelConfig[],
+	kind: ShelfKind = 'shelf',
 ): Promise<Shelf> {
-	return apiPost<Shelf>(`/cellars/${cellarId}/shelves`, { name, compartmentCount, levelsConfig })
+	return apiPost<Shelf>(`/cellars/${cellarId}/shelves`, { name, compartmentCount, levelsConfig, kind })
 }
 
 export function listCellarShares(): Promise<CellarShare[]> {
@@ -89,8 +90,9 @@ export function createShelf(
 	name: string,
 	compartmentCount: number,
 	levelsConfig: LevelConfig[],
+	kind: ShelfKind = 'shelf',
 ): Promise<Shelf> {
-	return apiPost<Shelf>('/cellar/shelves', { name, compartmentCount, levelsConfig })
+	return apiPost<Shelf>('/cellar/shelves', { name, compartmentCount, levelsConfig, kind })
 }
 
 /**
@@ -104,8 +106,8 @@ export function reorderShelves(cellarId: number, shelfIds: number[]): Promise<Sh
 	return apiPut<Shelf[]>(`/cellar/${cellarId}/shelves/order`, { shelfIds })
 }
 
-export function updateShelf(shelfId: number, name: string): Promise<Shelf> {
-	return apiPatch<Shelf>(`/cellar/shelves/${shelfId}`, { name })
+export function updateShelf(shelfId: number, data: { name?: string; kind?: ShelfKind }): Promise<Shelf> {
+	return apiPatch<Shelf>(`/cellar/shelves/${shelfId}`, data)
 }
 
 export function destroyShelf(shelfId: number): Promise<{ movedToParkzone: number }> {

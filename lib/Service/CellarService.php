@@ -137,8 +137,10 @@ class CellarService {
 		string $name,
 		int $compartmentCount,
 		array $levelsConfig,
+		?string $kind = null,
 	): Shelf {
 		$levels = $this->validateShelfCreation($name, $compartmentCount, $levelsConfig);
+		$normalizedKind = $this->normalizeShelfKind($kind);
 
 		$this->db->beginTransaction();
 		try {
@@ -149,6 +151,7 @@ class CellarService {
 				$name,
 				$compartmentCount,
 				$levels,
+				$normalizedKind,
 			);
 			$this->db->commit();
 			return $shelf;
@@ -169,8 +172,10 @@ class CellarService {
 		string $name,
 		int $compartmentCount,
 		array $levelsConfig,
+		?string $kind = null,
 	): Shelf {
 		$levels = $this->validateShelfCreation($name, $compartmentCount, $levelsConfig);
+		$normalizedKind = $this->normalizeShelfKind($kind);
 
 		$this->db->beginTransaction();
 		try {
@@ -185,6 +190,7 @@ class CellarService {
 				$name,
 				$compartmentCount,
 				$levels,
+				$normalizedKind,
 			);
 			$this->db->commit();
 			return $shelf;
@@ -192,6 +198,18 @@ class CellarService {
 			$this->db->rollBack();
 			throw $e;
 		}
+	}
+
+	/** Normalizes a shelf kind; null defaults to `shelf`, anything unknown is rejected. */
+	private function normalizeShelfKind(?string $kind): string {
+		if ($kind === null) {
+			return Shelf::DEFAULT_KIND;
+		}
+		$normalized = strtolower(trim($kind));
+		if (!in_array($normalized, Shelf::KINDS, true)) {
+			throw new ValidationException('kind must be one of: ' . implode(', ', Shelf::KINDS));
+		}
+		return $normalized;
 	}
 
 	/**
@@ -224,6 +242,7 @@ class CellarService {
 		string $name,
 		int $compartmentCount,
 		array $levels,
+		string $kind = Shelf::DEFAULT_KIND,
 	): Shelf {
 		$existingShelves = $this->shelfMapper->findByCellar($cellarId);
 		if (count($existingShelves) + 1 > self::MAX_SHELVES_PER_CELLAR) {
@@ -238,6 +257,7 @@ class CellarService {
 		$shelf->setCellarId($cellarId);
 		$shelf->setName($name);
 		$shelf->setSortOrder($sortOrder);
+		$shelf->setKind($kind);
 		$shelf = $this->shelfMapper->insert($shelf);
 		$this->syncLog?->record($userId, 'shelf', (int)$shelf->getId(), 'create');
 
@@ -359,8 +379,11 @@ class CellarService {
 		return $normalized;
 	}
 
-	/** Renames a shelf after verifying ownership. */
-	public function updateShelf(int $shelfId, string $userId, string $name): Shelf {
+	/** Updates name and/or kind of a shelf after verifying ownership. */
+	public function updateShelf(int $shelfId, string $userId, ?string $name = null, ?string $kind = null): Shelf {
+		if ($name === null && $kind === null) {
+			throw new ValidationException('Name or kind is required');
+		}
 		try {
 			$shelf = $this->shelfMapper->find($shelfId);
 		} catch (DoesNotExistException $e) {
@@ -370,8 +393,18 @@ class CellarService {
 		if ($cellar->getOwnerUserId() !== $userId) {
 			throw new NotFoundException('Shelf not found');
 		}
-		FieldLimits::assertLength($name, 'name', FieldLimits::NAME);
-		$shelf->setName($name);
+		if ($name !== null) {
+			FieldLimits::assertLength($name, 'name', FieldLimits::NAME);
+		}
+		if ($kind !== null) {
+			$kind = $this->normalizeShelfKind($kind);
+		}
+		if ($name !== null) {
+			$shelf->setName($name);
+		}
+		if ($kind !== null) {
+			$shelf->setKind($kind);
+		}
 		$shelf = $this->shelfMapper->update($shelf);
 		$this->syncLog?->record($userId, 'shelf', (int)$shelf->getId(), 'update');
 		return $shelf;
@@ -865,6 +898,7 @@ class CellarService {
 		$shelf->setCellarId($cellarId);
 		$shelf->setName($name);
 		$shelf->setSortOrder($sortOrder);
+		$shelf->setKind(Shelf::DEFAULT_KIND);
 		$shelf = $this->shelfMapper->insert($shelf);
 		$this->syncLog?->record($userId, 'shelf', (int)$shelf->getId(), 'create');
 
