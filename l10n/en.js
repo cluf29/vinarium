@@ -386,6 +386,9 @@ OC.L10N.register(
     "Barcode eingeben" : "Enter barcode",
     "Online suchen" : "Search online",
     "Nicht in Open Food Facts gefunden" : "Not found in Open Food Facts",
-    "Online-Suche nicht möglich (offline oder Server nicht erreichbar)" : "Online lookup failed (offline or server unavailable)"
+    "Online-Suche nicht möglich (offline oder Server nicht erreichbar)" : "Online lookup failed (offline or server unavailable)",
+    "Mein Weinkeller" : "My wine cellar",
+    "Regal %s" : "Shelf %s",
+    "Fach %s" : "Compartment %s"
 },
 "nplurals=2; plural=(n != 1);");

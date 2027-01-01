@@ -32,6 +32,7 @@ use OCA\Vinarium\Service\UserClock;
 use OCA\Vinarium\Service\VintageService;
 use OCA\Vinarium\Service\WineService;
 use OCA\Vinarium\Tests\Integration\IntegrationTestCase;
+use OCP\IL10N;
 use OCP\Server;
 
 class BottleServiceTest extends IntegrationTestCase {
@@ -56,9 +57,15 @@ class BottleServiceTest extends IntegrationTestCase {
 		$this->vintageService = new VintageService(new VintageMapper($this->db), $this->wineService, $bottleMapper);
 		$this->purchaseService = new PurchaseService(new PurchaseMapper($this->db), $this->vintageService, Server::get(UserClock::class));
 
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, $parameters = []): string => $parameters === []
+				? $text
+				: vsprintf($text, is_array($parameters) ? $parameters : [$parameters])
+		);
 		$this->cellarService = new CellarService(
 			$cellarMapper, $shelfMapper, $compartmentMapper,
-			new LevelMapper($this->db), $this->slotMapper, $bottleMapper, $this->db,
+			new LevelMapper($this->db), $this->slotMapper, $bottleMapper, $this->db, $l10n,
 		);
 		$this->service = new BottleService(
 			$bottleMapper, $this->slotMapper, $compartmentMapper,

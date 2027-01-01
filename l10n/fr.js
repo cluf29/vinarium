@@ -386,6 +386,9 @@ OC.L10N.register(
     "Barcode eingeben" : "Saisir le code-barres",
     "Online suchen" : "Chercher en ligne",
     "Nicht in Open Food Facts gefunden" : "Pas trouvé dans Open Food Facts",
-    "Online-Suche nicht möglich (offline oder Server nicht erreichbar)" : "Recherche en ligne impossible (hors ligne ou serveur indisponible)"
+    "Online-Suche nicht möglich (offline oder Server nicht erreichbar)" : "Recherche en ligne impossible (hors ligne ou serveur indisponible)",
+    "Mein Weinkeller" : "Ma cave à vin",
+    "Regal %s" : "Étagère %s",
+    "Fach %s" : "Compartiment %s"
 },
 "nplurals=2; plural=(n != 1);");

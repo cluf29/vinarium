@@ -32,6 +32,7 @@ use OCA\Vinarium\Db\WineMapper;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Service\CellarService;
 use OCA\Vinarium\Tests\Integration\IntegrationTestCase;
+use OCP\IL10N;
 
 class CellarServiceTest extends IntegrationTestCase {
 	private CellarService $service;
@@ -59,6 +60,12 @@ class CellarServiceTest extends IntegrationTestCase {
 		$this->vintageMapper = new VintageMapper($this->db);
 		$this->purchaseMapper = new PurchaseMapper($this->db);
 
+		$l10n = $this->createMock(IL10N::class);
+		$l10n->method('t')->willReturnCallback(
+			static fn (string $text, $parameters = []): string => $parameters === []
+				? $text
+				: vsprintf($text, is_array($parameters) ? $parameters : [$parameters])
+		);
 		$this->service = new CellarService(
 			$this->cellarMapper,
 			$this->shelfMapper,
@@ -67,6 +74,7 @@ class CellarServiceTest extends IntegrationTestCase {
 			$this->slotMapper,
 			$this->bottleMapper,
 			$this->db,
+			$l10n,
 		);
 	}
 

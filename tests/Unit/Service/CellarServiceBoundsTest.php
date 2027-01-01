@@ -21,6 +21,7 @@ use OCA\Vinarium\Db\SlotMapper;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Service\CellarService;
 use OCP\IDBConnection;
+use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -50,6 +51,7 @@ class CellarServiceBoundsTest extends TestCase {
 			$this->slotMapper,
 			$this->bottleMapper,
 			$this->db,
+			$this->createMock(IL10N::class),
 		);
 	}
 

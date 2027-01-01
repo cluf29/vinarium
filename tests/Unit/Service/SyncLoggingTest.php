@@ -36,6 +36,7 @@ use OCA\Vinarium\Service\SyncLogService;
 use OCA\Vinarium\Service\TastingService;
 use OCA\Vinarium\Util\Uuid;
 use OCP\IDBConnection;
+use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -119,7 +120,8 @@ class SyncLoggingTest extends TestCase {
 
 		$service = new CellarService(
 			$cellarMapper, $shelfMapper, $compartmentMapper, $levelMapper,
-			$slotMapper, $this->createMock(BottleMapper::class), $db, $log
+			$slotMapper, $this->createMock(BottleMapper::class), $db,
+			$this->createMock(IL10N::class), $log
 		);
 		$shelf = $service->createShelf('alice', 'Regal', 1, [
 			['columnsFront' => 1, 'columnsBack' => null],

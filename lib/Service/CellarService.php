@@ -26,6 +26,7 @@ use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IDBConnection;
+use OCP\IL10N;
 use Throwable;
 
 class CellarService {
@@ -50,6 +51,7 @@ class CellarService {
 		private readonly SlotMapper $slotMapper,
 		private readonly BottleMapper $bottleMapper,
 		private readonly IDBConnection $db,
+		private readonly IL10N $l10n,
 		private readonly ?SyncLogService $syncLog = null,
 	) {
 	}
@@ -66,14 +68,14 @@ class CellarService {
 			$cellar = new Cellar();
 			$cellar->setUuid(Uuid::generate());
 			$cellar->setOwnerUserId($userId);
-			$cellar->setName('Mein Weinkeller');
+			$cellar->setName($this->l10n->t('Mein Weinkeller'));
 			$cellar->setCreatedAt(new DateTime());
 			$cellar = $this->cellarMapper->insert($cellar);
 			$this->syncLog?->record($userId, 'cellar', (int)$cellar->getId(), 'create');
 
 			$this->createShelfInternal(
 				$cellar->getId(),
-				'Regal 1',
+				$this->l10n->t('Regal %s', ['1']),
 				0,
 				self::DEFAULT_COMPARTMENTS,
 				self::DEFAULT_LEVELS,
@@ -137,7 +139,7 @@ class CellarService {
 				$comp = new Compartment();
 				$comp->setUuid(Uuid::generate());
 				$comp->setShelfId($shelf->getId());
-				$comp->setLabel('Fach ' . ($c + 1));
+				$comp->setLabel($this->l10n->t('Fach %s', [(string)($c + 1)]));
 				$comp->setSortOrder($c);
 				$comp = $this->compartmentMapper->insert($comp);
 				$this->syncLog?->record($userId, 'compartment', (int)$comp->getId(), 'create');
@@ -400,29 +402,29 @@ class CellarService {
 	}
 
 	/**
-	 * Returns the next default label "Fach N" — N is the highest existing default + 1,
-	 * fallback to (count + 1) when no default-labeled compartment exists yet.
+	 * Returns the next default label ("Fach N" in the user's language) — N is
+	 * the highest existing default + 1, fallback to (count + 1) when no
+	 * default-labeled compartment exists yet.
 	 *
 	 * @param Compartment[] $existing
 	 */
 	private function nextDefaultLabel(array $existing): string {
 		$maxN = 0;
 		foreach ($existing as $comp) {
-			$label = $comp->getLabel();
-			if ($label !== null && preg_match('/^Fach (\d+)$/', $label, $m) === 1) {
-				$n = (int)$m[1];
-				if ($n > $maxN) {
-					$maxN = $n;
-				}
+			$n = $this->defaultLabelNumber($comp->getLabel());
+			if ($n !== null && $n > $maxN) {
+				$maxN = $n;
 			}
 		}
-		return 'Fach ' . ($maxN > 0 ? $maxN + 1 : count($existing) + 1);
+		return $this->formatDefaultLabel($maxN > 0 ? $maxN + 1 : count($existing) + 1);
 	}
 
 	/**
-	 * Renumbers default-labeled compartments (labels matching `^Fach \d+$`) of a shelf
-	 * sequentially based on their sort_order ASC. Custom labels are left untouched but
-	 * their position counts toward the index so the visible sequence stays consistent.
+	 * Renumbers default-labeled compartments of a shelf sequentially based on
+	 * their sort_order ASC. Default labels are recognized in the current
+	 * language as well as legacy German `Fach N` labels. Custom labels are left
+	 * untouched but their position counts toward the index so the visible
+	 * sequence stays consistent.
 	 *
 	 * Must be called inside an open transaction.
 	 */
@@ -433,8 +435,8 @@ class CellarService {
 		foreach ($compartments as $comp) {
 			$defaultIndex++;
 			$label = $comp->getLabel();
-			if ($label !== null && preg_match('/^Fach \d+$/', $label) === 1) {
-				$desired = 'Fach ' . $defaultIndex;
+			if ($this->defaultLabelNumber($label) !== null) {
+				$desired = $this->formatDefaultLabel($defaultIndex);
 				if ($label !== $desired) {
 					$comp->setLabel($desired);
 					$comp = $this->compartmentMapper->update($comp);
@@ -442,6 +444,44 @@ class CellarService {
 				}
 			}
 		}
+	}
+
+	private function formatDefaultLabel(int $number): string {
+		return $this->l10n->t('Fach %s', [(string)$number]);
+	}
+
+	/**
+	 * Number of a default compartment label, or null for a custom label.
+	 * Recognizes the localized default pattern and legacy German `Fach N`
+	 * labels already stored in existing cellars.
+	 */
+	private function defaultLabelNumber(?string $label): ?int {
+		if ($label === null || $label === '') {
+			return null;
+		}
+		foreach ($this->defaultLabelPatterns() as $pattern) {
+			if (preg_match($pattern, $label, $matches) === 1) {
+				return (int)$matches[1];
+			}
+		}
+		return null;
+	}
+
+	/** @return list<string> */
+	private function defaultLabelPatterns(): array {
+		$patterns = [];
+		// Format the translated template with a sentinel to split prefix and
+		// suffix around the number, whatever the language puts around it.
+		$localized = $this->l10n->t('Fach %s', ['__VINARIUM_N__']);
+		$pos = strpos($localized, '__VINARIUM_N__');
+		if ($pos !== false) {
+			$prefix = substr($localized, 0, $pos);
+			$suffix = substr($localized, $pos + strlen('__VINARIUM_N__'));
+			$patterns[] = '/^' . preg_quote($prefix, '/') . '(\d+)' . preg_quote($suffix, '/') . '$/u';
+		}
+		// Legacy labels created before localization, kept readable in any language.
+		$patterns[] = '/^Fach (\d+)$/u';
+		return array_values(array_unique($patterns));
 	}
 
 	/**
@@ -540,7 +580,7 @@ class CellarService {
 		$cellar = new Cellar();
 		$cellar->setUuid(Uuid::generate());
 		$cellar->setOwnerUserId($userId);
-		$cellar->setName('Mein Weinkeller');
+		$cellar->setName($this->l10n->t('Mein Weinkeller'));
 		$cellar->setCreatedAt(new DateTime());
 		$cellar = $this->cellarMapper->insert($cellar);
 		$this->syncLog?->record($userId, 'cellar', (int)$cellar->getId(), 'create');
@@ -569,7 +609,7 @@ class CellarService {
 			$comp = new Compartment();
 			$comp->setUuid(Uuid::generate());
 			$comp->setShelfId($shelf->getId());
-			$comp->setLabel('Fach ' . ($c + 1));
+			$comp->setLabel($this->l10n->t('Fach %s', [(string)($c + 1)]));
 			$comp->setSortOrder($c);
 			$comp = $this->compartmentMapper->insert($comp);
 			$this->syncLog?->record($userId, 'compartment', (int)$comp->getId(), 'create');

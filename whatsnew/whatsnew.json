@@ -1,4 +1,24 @@
 {
+	"0.9.1": [
+		{
+			"title": {
+				"de": "Standardnamen in der eigenen Sprache",
+				"en": "Default names in your language",
+				"fr": "Noms par défaut dans votre langue"
+			},
+			"text": {
+				"de": "Neue Keller, Regale und Fächer werden jetzt in der eingestellten Sprache benannt statt auf Deutsch. Bestehende Keller bleiben unverändert.",
+				"en": "New cellars, shelves and compartments are now named in the configured language instead of German. Existing cellars stay unchanged.",
+				"fr": "Les nouvelles caves, étagères et compartiments sont désormais nommés dans la langue configurée plutôt qu'en allemand. Les caves existantes restent inchangées."
+			},
+			"icon": "translate",
+			"where": {
+				"de": "Neuer Keller, neues Regal, neues Fach",
+				"en": "New cellar, shelf and compartment",
+				"fr": "Nouvelle cave, étagère et compartiment"
+			}
+		}
+	],
 	"0.9.0": [
 		{
 			"title": {

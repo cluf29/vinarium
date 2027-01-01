@@ -7,6 +7,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.9.1] - 2027-01-01
+
+### Fixed
+- **Noms par défaut localisés** : la cave par défaut (« Mein Weinkeller »), l'étagère par défaut (« Regal 1 ») et les libellés de compartiments par défaut (« Fach N ») sont désormais traduits dans la langue de l'utilisateur Nextcloud — par exemple « Ma cave à vin », « Étagère 1 », « Compartiment 1 » en français et « My wine cellar », « Shelf 1 », « Compartment 1 » en anglais. La renumérotation après suppression reconnaît les libellés localisés ainsi que les anciens libellés allemands `Fach N` déjà en base ; les caves existantes ne sont pas migrées.
+
 ## [0.9.0] - 2026-12-31
 
 ### Added

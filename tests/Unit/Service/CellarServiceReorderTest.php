@@ -21,6 +21,7 @@ use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Service\CellarService;
 use OCP\IDBConnection;
+use OCP\IL10N;
 use PHPUnit\Framework\MockObject\MockObject;
 use PHPUnit\Framework\TestCase;
 
@@ -42,6 +43,7 @@ class CellarServiceReorderTest extends TestCase {
 			$this->createMock(SlotMapper::class),
 			$this->createMock(BottleMapper::class),
 			$this->db,
+			$this->createMock(IL10N::class),
 		);
 	}
 
