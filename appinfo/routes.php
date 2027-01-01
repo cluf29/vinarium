@@ -14,6 +14,7 @@ return [
 		// Cellar
 		['name' => 'cellar#show',          'url' => '/api/v1/cellar',                                        'verb' => 'GET'],
 		['name' => 'cellar#create',        'url' => '/api/v1/cellar',                                        'verb' => 'POST'],
+		['name' => 'cellar#update',        'url' => '/api/v1/cellar',                                        'verb' => 'PATCH'],
 		['name' => 'cellar#createShelf',   'url' => '/api/v1/cellar/shelves',                                'verb' => 'POST'],
 		// Nimmt die vollstaendige Zielreihenfolge entgegen, nicht ein einzelnes Regal.
 		['name' => 'cellar#reorderShelves', 'url' => '/api/v1/cellar/{cellarId}/shelves/order',              'verb' => 'PUT'],

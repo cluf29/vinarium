@@ -157,6 +157,24 @@ class CellarService {
 		}
 	}
 
+	/** Renames the active cellar of a user. */
+	public function updateCellarName(string $userId, string $name): Cellar {
+		$cellars = $this->cellarMapper->findByOwner($userId);
+		if ($cellars === []) {
+			throw new NotFoundException('No cellar for user');
+		}
+		$name = trim($name);
+		if ($name === '') {
+			throw new ValidationException('Name is required');
+		}
+		FieldLimits::assertLength($name, 'name', FieldLimits::NAME);
+		$cellar = $cellars[0];
+		$cellar->setName($name);
+		$cellar = $this->cellarMapper->update($cellar);
+		$this->syncLog?->record($userId, 'cellar', (int)$cellar->getId(), 'update');
+		return $cellar;
+	}
+
 	/** Renames a shelf after verifying ownership. */
 	public function updateShelf(int $shelfId, string $userId, string $name): Shelf {
 		try {
@@ -422,9 +440,9 @@ class CellarService {
 	/**
 	 * Renumbers default-labeled compartments of a shelf sequentially based on
 	 * their sort_order ASC. Default labels are recognized in the current
-	 * language as well as legacy German `Fach N` labels. Custom labels are left
-	 * untouched but their position counts toward the index so the visible
-	 * sequence stays consistent.
+	 * language as well as legacy German `Fach N` and French Android
+	 * `Casier N` labels. Custom labels are left untouched but their position
+	 * counts toward the index so the visible sequence stays consistent.
 	 *
 	 * Must be called inside an open transaction.
 	 */
@@ -452,8 +470,8 @@ class CellarService {
 
 	/**
 	 * Number of a default compartment label, or null for a custom label.
-	 * Recognizes the localized default pattern and legacy German `Fach N`
-	 * labels already stored in existing cellars.
+	 * Recognizes the localized default pattern, legacy German `Fach N` labels
+	 * and French Android `Casier N` labels already stored in existing cellars.
 	 */
 	private function defaultLabelNumber(?string $label): ?int {
 		if ($label === null || $label === '') {
@@ -481,6 +499,8 @@ class CellarService {
 		}
 		// Legacy labels created before localization, kept readable in any language.
 		$patterns[] = '/^Fach (\d+)$/u';
+		// French Android app labels (`Casier %d`).
+		$patterns[] = '/^Casier (\d+)$/u';
 		return array_values(array_unique($patterns));
 	}
 

@@ -7,6 +7,12 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.9.2] - 2027-01-01
+
+### Added
+- **API — renommage de la cave** : `PATCH /api/v1/cellar` avec `{"name": "…"}` renomme la cave active de l'utilisateur (y compris une cave partagée) et renvoie la cave mise à jour. Un nom vide ou de plus de 255 caractères est refusé en 400, l'absence de cave renvoie 404 ; une entrée `cellar`/`update` est ajoutée au journal de synchronisation pour l'application Android. Aucun changement de l'interface web.
+- **Libellés de casiers par défaut** : les libellés français `Casier N` créés par l'application Android sont désormais reconnus comme libellés par défaut, au même titre que les libellés localisés et les anciens `Fach N` (prochain numéro et renumérotation après suppression).
+
 ## [0.9.1] - 2027-01-01
 
 ### Fixed

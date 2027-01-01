@@ -242,7 +242,9 @@ class CellarServiceLocalizationTest extends TestCase {
 		return [
 			'fr localized gap' => [self::FR, ['Compartiment 1', 'Compartiment 3'], 'Compartiment 4'],
 			'fr legacy Fach' => [self::FR, ['Fach 1', 'Fach 3'], 'Compartiment 4'],
+			'fr android Casier' => [self::FR, ['Casier 1', 'Casier 3'], 'Compartiment 4'],
 			'fr custom labels' => [self::FR, ['Cave A', 'Cave B'], 'Compartiment 3'],
+			'fr custom Casier label' => [self::FR, ['Casier bois'], 'Compartiment 2'],
 			'en localized gap' => [self::EN, ['Compartment 4', 'Custom'], 'Compartment 5'],
 			'de legacy Fach' => [[], ['Fach 1', 'Fach 4'], 'Fach 5'],
 		];
@@ -319,6 +321,11 @@ class CellarServiceLocalizationTest extends TestCase {
 			'fr legacy Fach' => [
 				self::FR,
 				['Fach 2', 'Ma cave', 'Fach 4'],
+				[51 => 'Compartiment 1', 53 => 'Compartiment 3'],
+			],
+			'fr android Casier' => [
+				self::FR,
+				['Casier 2', 'Ma cave', 'Casier 4'],
 				[51 => 'Compartiment 1', 53 => 'Compartiment 3'],
 			],
 			'de legacy Fach' => [

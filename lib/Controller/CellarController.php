@@ -60,6 +60,30 @@ class CellarController extends Controller {
 		return new DataResponse($cellar, Http::STATUS_CREATED);
 	}
 
+	/** Renames the active cellar. */
+	#[NoAdminRequired]
+	public function update(): DataResponse {
+		if ($this->userId === null) {
+			return $this->unauthorized();
+		}
+		$ownerId = $this->cellarShareService->resolveDataOwner($this->userId);
+		$name = trim((string)($this->request->getParam('name') ?? ''));
+		if ($name === '') {
+			return new DataResponse(['error' => 'Name is required'], Http::STATUS_BAD_REQUEST);
+		}
+		if (strlen($name) > 255) {
+			return new DataResponse(['error' => 'Name too long (max 255 characters)'], Http::STATUS_BAD_REQUEST);
+		}
+		try {
+			$cellar = $this->cellarService->updateCellarName($ownerId, $name);
+			return new DataResponse($cellar);
+		} catch (NotFoundException $e) {
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_NOT_FOUND);
+		} catch (ValidationException $e) {
+			return new DataResponse(['error' => $e->getMessage()], Http::STATUS_BAD_REQUEST);
+		}
+	}
+
 	/** Wizard: creates a new shelf with custom level config. */
 	#[NoAdminRequired]
 	public function createShelf(): DataResponse {
