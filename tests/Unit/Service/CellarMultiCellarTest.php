@@ -24,6 +24,7 @@ use OCA\Vinarium\Db\SlotMapper;
 use OCA\Vinarium\Exception\NotFoundException;
 use OCA\Vinarium\Exception\ValidationException;
 use OCA\Vinarium\Service\CellarService;
+use OCA\Vinarium\Service\CellarShareService;
 use OCA\Vinarium\Service\SyncLogService;
 use OCA\Vinarium\Util\Uuid;
 use OCP\AppFramework\Db\DoesNotExistException;
@@ -41,6 +42,7 @@ class CellarMultiCellarTest extends TestCase {
 	private BottleMapper&MockObject $bottleMapper;
 	private IDBConnection&MockObject $db;
 	private SyncLogService&MockObject $syncLog;
+	private CellarShareService&MockObject $cellarShareService;
 	private CellarService $service;
 
 	protected function setUp(): void {
@@ -52,6 +54,7 @@ class CellarMultiCellarTest extends TestCase {
 		$this->bottleMapper = $this->createMock(BottleMapper::class);
 		$this->db = $this->createMock(IDBConnection::class);
 		$this->syncLog = $this->createMock(SyncLogService::class);
+		$this->cellarShareService = $this->createMock(CellarShareService::class);
 		$l10n = $this->createMock(IL10N::class);
 		$l10n->method('t')->willReturnCallback(
 			static fn (string $text, array $parameters = []): string => $parameters === []
@@ -68,6 +71,7 @@ class CellarMultiCellarTest extends TestCase {
 			$this->db,
 			$l10n,
 			$this->syncLog,
+			$this->cellarShareService,
 		);
 	}
 
@@ -361,8 +365,7 @@ class CellarMultiCellarTest extends TestCase {
 		$bottle->setId(41);
 		$bottle->setStatus('in_storage');
 
-		$this->cellarMapper->method('findOneByOwner')->with(3, 'alice')->willReturn($cellar);
-		$this->cellarMapper->method('findByOwner')->with('alice')->willReturn([$cellar, $other]);
+		$this->cellarMapper->method('findByOwnerForUpdate')->with('alice')->willReturn([$cellar, $other]);
 		$this->shelfMapper->method('findByCellar')->with(3)->willReturn([$shelf]);
 		$this->compartmentMapper->method('findByShelf')->with(5)->willReturn([$comp]);
 		$this->slotMapper->method('findByCompartment')->with(9)->willReturn([$slotA, $slotB]);
@@ -374,6 +377,7 @@ class CellarMultiCellarTest extends TestCase {
 		$this->levelMapper->method('deleteByCompartment')->with(9);
 		$this->compartmentMapper->expects($this->once())->method('delete')->with($comp);
 		$this->shelfMapper->expects($this->once())->method('delete')->with($shelf);
+		$this->cellarShareService->expects($this->once())->method('reassignShares')->with(3, 4);
 		$this->cellarMapper->expects($this->once())->method('delete')->with($cellar);
 		$this->db->expects($this->once())->method('beginTransaction');
 		$this->db->expects($this->once())->method('commit');
@@ -402,10 +406,10 @@ class CellarMultiCellarTest extends TestCase {
 
 	public function testDeleteCellarRefusesLastCellar(): void {
 		$cellar = $this->cellar(3, 'alice');
-		$this->cellarMapper->method('findOneByOwner')->with(3, 'alice')->willReturn($cellar);
-		$this->cellarMapper->method('findByOwner')->with('alice')->willReturn([$cellar]);
+		$this->cellarMapper->method('findByOwnerForUpdate')->with('alice')->willReturn([$cellar]);
 		$this->cellarMapper->expects($this->never())->method('delete');
 		$this->shelfMapper->expects($this->never())->method('findByCellar');
+		$this->cellarShareService->expects($this->never())->method('reassignShares');
 		$this->db->expects($this->once())->method('beginTransaction');
 		$this->db->expects($this->once())->method('rollBack');
 		$this->db->expects($this->never())->method('commit');
@@ -416,12 +420,30 @@ class CellarMultiCellarTest extends TestCase {
 	}
 
 	public function testDeleteCellarOfForeignOrMissingOwnerIsNotFound(): void {
-		$this->cellarMapper->method('findOneByOwner')
-			->willThrowException(new DoesNotExistException('foreign'));
+		$other = $this->cellar(4, 'bob');
+		$this->cellarMapper->method('findByOwnerForUpdate')->with('alice')->willReturn([$other]);
 		$this->cellarMapper->expects($this->never())->method('delete');
+		$this->cellarShareService->expects($this->never())->method('reassignShares');
 		$this->db->expects($this->once())->method('rollBack');
 
 		$this->expectException(NotFoundException::class);
+		$this->service->deleteCellar(3, 'alice');
+	}
+
+	public function testDeleteCellarRollsBackWhenShareReassignFails(): void {
+		$cellar = $this->cellar(3, 'alice');
+		$other = $this->cellar(4, 'alice');
+		$this->cellarMapper->method('findByOwnerForUpdate')->with('alice')->willReturn([$cellar, $other]);
+		$this->shelfMapper->method('findByCellar')->with(3)->willReturn([]);
+		$this->cellarShareService->expects($this->once())->method('reassignShares')
+			->with(3, 4)
+			->willThrowException(new \RuntimeException('share move failed'));
+		$this->cellarMapper->expects($this->never())->method('delete');
+		$this->db->expects($this->once())->method('beginTransaction');
+		$this->db->expects($this->once())->method('rollBack');
+		$this->db->expects($this->never())->method('commit');
+
+		$this->expectException(\RuntimeException::class);
 		$this->service->deleteCellar(3, 'alice');
 	}
 

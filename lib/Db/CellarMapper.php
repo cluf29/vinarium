@@ -42,6 +42,22 @@ class CellarMapper extends QBMapper {
 	}
 
 	/**
+	 * Same as findByOwner(), locking the owner's cellar rows until the current
+	 * transaction ends. Used by cellar deletion so concurrent deletions cannot
+	 * pick each other's cellar as the target for moved shares.
+	 *
+	 * @return Cellar[]
+	 */
+	public function findByOwnerForUpdate(string $userId): array {
+		$qb = $this->db->getQueryBuilder();
+		$qb->select('*')->from($this->tableName)
+			->where($qb->expr()->eq('owner_user_id', $qb->createNamedParameter($userId)))
+			->orderBy('id', 'ASC')
+			->forUpdate();
+		return $this->findEntities($qb);
+	}
+
+	/**
 	 * @throws DoesNotExistException
 	 */
 	public function findOneByOwner(int $id, string $userId): Cellar {

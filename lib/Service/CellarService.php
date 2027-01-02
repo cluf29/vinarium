@@ -54,6 +54,7 @@ class CellarService {
 		private readonly IDBConnection $db,
 		private readonly IL10N $l10n,
 		private readonly ?SyncLogService $syncLog = null,
+		private readonly ?CellarShareService $cellarShareService = null,
 	) {
 	}
 
@@ -554,17 +555,32 @@ class CellarService {
 	/**
 	 * Deletes one owned cellar with all its shelves/compartments/levels/slots.
 	 * Bottles go to Parkzone (slot cleared, status untouched). Refuses to delete
-	 * the owner's last remaining cellar. Returns the number of bottles moved.
+	 * the owner's last remaining cellar. Shares are grants on the owner's data
+	 * space, so any share stored against the deleted cellar is moved to the
+	 * oldest remaining cellar first. Returns the number of bottles moved.
 	 */
 	public function deleteCellar(int $cellarId, string $userId): int {
 		$this->db->beginTransaction();
 		try {
-			try {
-				$cellar = $this->cellarMapper->findOneByOwner($cellarId, $userId);
-			} catch (DoesNotExistException $e) {
-				throw new NotFoundException("Cellar {$cellarId} not found", 0, $e);
+			// Lock the owner's cellars for the transaction: choosing the share
+			// target and deleting the cellar must not interleave with another
+			// deletion of the same owner.
+			$cellars = $this->cellarMapper->findByOwnerForUpdate($userId);
+			$cellar = null;
+			$targetCellar = null;
+			foreach ($cellars as $candidate) {
+				if ((int)$candidate->getId() === $cellarId) {
+					$cellar = $candidate;
+					continue;
+				}
+				if ($targetCellar === null) {
+					$targetCellar = $candidate;
+				}
 			}
-			if (count($this->cellarMapper->findByOwner($userId)) <= 1) {
+			if ($cellar === null) {
+				throw new NotFoundException("Cellar {$cellarId} not found");
+			}
+			if ($targetCellar === null) {
 				throw new ValidationException('Cannot delete the last cellar');
 			}
 
@@ -581,6 +597,7 @@ class CellarService {
 				$this->syncLog?->record($userId, 'shelf', $shelfId, 'delete');
 			}
 
+			$this->cellarShareService?->reassignShares($cellarId, (int)$targetCellar->getId());
 			$cellarIdValue = (int)$cellar->getId();
 			$this->cellarMapper->delete($cellar);
 			$this->syncLog?->record($userId, 'cellar', $cellarIdValue, 'delete');

@@ -1,4 +1,24 @@
 {
+	"0.11.1": [
+		{
+			"title": {
+				"de": "Kellerfreigabe bleibt nach dem Löschen eines Kellers erhalten",
+				"en": "Cellar sharing survives cellar deletion",
+				"fr": "Le partage survit à la suppression d'une cave"
+			},
+			"text": {
+				"de": "Eine Freigabe gilt dem gesamten Datenraum des Besitzers, nicht einem einzelnen Keller. Wird der Keller gelöscht, an dem die Freigabe hing, bleibt die Freigabe für die verbleibenden Keller erhalten; bereits verwaiste Freigaben werden beim Update repariert.",
+				"en": "A share grants access to the owner's whole data space, not a single cellar. Deleting the cellar the share was attached to keeps the share working for the remaining cellars; existing orphaned shares are repaired by the update.",
+				"fr": "Un partage donne accès à tout l'espace de données du propriétaire, pas à une seule cave. Supprimer la cave à laquelle le partage était rattaché le maintient pour les caves restantes ; les partages déjà orphelins sont réparés par la mise à jour."
+			},
+			"icon": "folder",
+			"where": {
+				"de": "Keller-Ansicht, Freigabe",
+				"en": "Cellar view, sharing",
+				"fr": "Vue cave, partage"
+			}
+		}
+	],
 	"0.11.0": [
 		{
 			"title": {

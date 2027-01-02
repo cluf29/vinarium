@@ -20,14 +20,19 @@ use OCP\AppFramework\Db\DoesNotExistException;
 use OCP\IUserManager;
 
 /**
- * Manages write grants on a cellar and resolves which data owner a session
- * user acts for.
+ * Manages write grants on a user's data space and resolves which data owner a
+ * session user acts for.
  *
  * Vinarium keeps a single data space per user (owner_user_id on cellars and
- * producers). A user without a cellar of their own acts as the owner of the
- * cellar shared with them; every service call is then scoped to that owner,
- * so all existing ownership checks keep working unchanged. Share management
- * always verifies against the real, authenticated user id.
+ * producers). A share grants access to that whole data space, not to one
+ * particular cellar; the row is stored against the owner's oldest cellar so
+ * the existing (cellar_id, shared_with_user_id) schema holds one grant per
+ * owner. When that cellar is deleted, CellarService hands the rows over to
+ * the oldest remaining cellar so no share is orphaned. A user without a
+ * cellar of their own acts as the owner of the shared data space; every
+ * service call is then scoped to that owner, so all existing ownership checks
+ * keep working unchanged. Share management always verifies against the real,
+ * authenticated user id.
  */
 class CellarShareService {
 
@@ -148,6 +153,31 @@ class CellarShareService {
 		$deleted = $this->cellarShareMapper->deleteByCellarAndUser($cellar->getId(), $shareeUserId);
 		if ($deleted === 0) {
 			throw new NotFoundException('Share not found');
+		}
+	}
+
+	/**
+	 * Moves every grant stored against $fromCellarId onto $toCellarId.
+	 *
+	 * Called inside CellarService::deleteCellar()'s transaction before the
+	 * source cellar is removed. A sharee already granted on the target cellar
+	 * keeps the existing row and the duplicate source row is dropped.
+	 */
+	public function reassignShares(int $fromCellarId, int $toCellarId): void {
+		if ($fromCellarId === $toCellarId) {
+			return;
+		}
+		foreach ($this->cellarShareMapper->findByCellar($fromCellarId) as $share) {
+			$existing = $this->cellarShareMapper->findOneByCellarAndUser(
+				$toCellarId,
+				$share->getSharedWithUserId(),
+			);
+			if ($existing !== null) {
+				$this->cellarShareMapper->delete($share);
+				continue;
+			}
+			$share->setCellarId($toCellarId);
+			$this->cellarShareMapper->update($share);
 		}
 	}
 

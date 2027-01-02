@@ -7,6 +7,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.11.1] - 2027-01-02
+
+### Fixed
+- **Partages de cave conservés après suppression d'une cave** : un partage porte sur l'espace de données du propriétaire, pas sur une cave précise ; lors de la suppression de la cave qui portait le partage (la plus ancienne du propriétaire), les lignes sont rattachées à la plus ancienne cave restante dans la même transaction. Le partagé garde l'accès à ses données et le propriétaire voit toujours le partage. La suppression verrouille les caves du propriétaire pour éviter qu'une suppression concurrente ne recrée un orphelin ; la dernière cave reste refusée en 400. La migration 000113 répare les partages déjà orphelins à partir du journal de synchronisation (rattachement à la cave restante, doublons regroupés, lignes irrécupérables supprimées).
+
 ## [0.11.0] - 2027-01-01
 
 ### Added

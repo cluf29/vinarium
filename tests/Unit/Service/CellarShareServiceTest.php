@@ -285,6 +285,48 @@ class CellarShareServiceTest extends TestCase {
 		$this->assertInstanceOf(DateTime::class, $inserted->getCreatedAt());
 	}
 
+	// --- reassignShares ---
+
+	public function testReassignSharesMovesRowsToTargetCellar(): void {
+		$share = $this->share(5, 1, 'marina');
+		$this->shareMapper->expects($this->once())->method('findByCellar')->with(1)->willReturn([$share]);
+		$this->shareMapper->method('findOneByCellarAndUser')->with(2, 'marina')->willReturn(null);
+		$updated = null;
+		$this->shareMapper->expects($this->once())->method('update')->willReturnCallback(
+			static function (CellarShare $row) use (&$updated): CellarShare {
+				$updated = $row;
+				return $row;
+			}
+		);
+		$this->shareMapper->expects($this->never())->method('delete');
+
+		$this->service->reassignShares(1, 2);
+
+		$this->assertSame(2, $updated?->getCellarId());
+		$this->assertSame('marina', $updated?->getSharedWithUserId());
+	}
+
+	public function testReassignSharesDropsDuplicateGrantAlreadyOnTarget(): void {
+		$source = $this->share(5, 1, 'marina');
+		$target = $this->share(7, 2, 'marina');
+		$this->shareMapper->method('findByCellar')->with(1)->willReturn([$source]);
+		$this->shareMapper->method('findOneByCellarAndUser')->with(2, 'marina')->willReturn($target);
+		$this->shareMapper->expects($this->once())->method('delete')->with($source);
+		$this->shareMapper->expects($this->never())->method('update');
+
+		$this->service->reassignShares(1, 2);
+		$this->addToAssertionCount(1);
+	}
+
+	public function testReassignSharesToSameCellarIsNoOp(): void {
+		$this->shareMapper->expects($this->never())->method('findByCellar');
+		$this->shareMapper->expects($this->never())->method('update');
+		$this->shareMapper->expects($this->never())->method('delete');
+
+		$this->service->reassignShares(2, 2);
+		$this->addToAssertionCount(1);
+	}
+
 	// --- removeShare ---
 
 	public function testRemoveShareRequiresOwnCellar(): void {
