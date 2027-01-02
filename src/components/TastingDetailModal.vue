@@ -1,10 +1,10 @@
 <template>
 	<NcModal v-if="open" :labelId="titleId" @keydown.esc="(e: KeyboardEvent) => escCloses(e, () => $emit('close'))" @close="$emit('close')">
 		<div v-if="loading" class="detail-modal detail-modal--loading">
-			<p :id="titleId" class="muted">{{ t('vinarium', 'Laden…') }}</p>
+			<p :id="titleId" class="muted">{{ t('vinarium_app', 'Laden…') }}</p>
 		</div>
 		<div v-else-if="error" class="detail-modal detail-modal--loading">
-			<p :id="titleId" class="error-text">{{ t('vinarium', 'Fehler beim Laden der Verkostung.') }}</p>
+			<p :id="titleId" class="error-text">{{ t('vinarium_app', 'Fehler beim Laden der Verkostung.') }}</p>
 		</div>
 		<div v-else-if="detail" class="detail-modal">
 			<!-- Header -->
@@ -16,7 +16,7 @@
 				<div class="detail-modal__meta">
 					<span class="producer">{{ detail.producer_name }}</span>
 					<span class="sep">·</span>
-					<span>{{ t('vinarium', WINE_COLOR_LABELS[detail.wine_color as WineColor] ?? detail.wine_color) }}</span>
+					<span>{{ t('vinarium_app', WINE_COLOR_LABELS[detail.wine_color as WineColor] ?? detail.wine_color) }}</span>
 					<span class="sep">·</span>
 					<span>{{ formatDate(detail.tasted_at) }}</span>
 					<template v-if="detail.rating !== null">
@@ -25,8 +25,8 @@
 					</template>
 					<template v-if="detail.would_rebuy !== null">
 						<span class="sep">·</span>
-						<span v-if="detail.would_rebuy" class="rebuy-badge rebuy-badge--yes">{{ t('vinarium', 'Wieder kaufen') }}</span>
-						<span v-else class="rebuy-badge rebuy-badge--no">{{ t('vinarium', 'Eher nicht') }}</span>
+						<span v-if="detail.would_rebuy" class="rebuy-badge rebuy-badge--yes">{{ t('vinarium_app', 'Wieder kaufen') }}</span>
+						<span v-else class="rebuy-badge rebuy-badge--no">{{ t('vinarium_app', 'Eher nicht') }}</span>
 					</template>
 					<template v-if="detail.occasion">
 						<span class="sep">·</span>
@@ -37,14 +37,14 @@
 
 			<!-- Fotos -->
 			<section v-if="detail.photo_file_ids && detail.photo_file_ids.length > 0" class="detail-section">
-				<h3 class="detail-section__title">{{ t('vinarium', 'Fotos') }}</h3>
+				<h3 class="detail-section__title">{{ t('vinarium_app', 'Fotos') }}</h3>
 				<div class="photo-strip">
 					<img
 						v-for="fid in detail.photo_file_ids"
 						:key="fid"
 						:src="thumbUrl(fid)"
 						class="photo-strip__thumb"
-						:alt="t('vinarium', 'Foto')"
+						:alt="t('vinarium_app', 'Foto')"
 						@click="openLightbox(fid)"
 					/>
 				</div>
@@ -54,7 +54,7 @@
 			<Teleport to="body">
 				<div v-if="lightboxFileId !== null" class="lightbox" @click.self="lightboxFileId = null">
 					<button class="lightbox__close" @click="lightboxFileId = null">✕</button>
-					<img :src="fullUrl(lightboxFileId)" class="lightbox__img" :alt="t('vinarium', 'Foto')" />
+					<img :src="fullUrl(lightboxFileId)" class="lightbox__img" :alt="t('vinarium_app', 'Foto')" />
 				</div>
 			</Teleport>
 
@@ -62,13 +62,13 @@
 			<section v-if="detail.notes || detail.companions" class="detail-section">
 				<div v-if="detail.notes" class="detail-section__notes">{{ detail.notes }}</div>
 				<div v-if="detail.companions" class="detail-section__companions">
-					<span class="label">{{ t('vinarium', 'Begleitung') }}:</span> {{ detail.companions }}
+					<span class="label">{{ t('vinarium_app', 'Begleitung') }}:</span> {{ detail.companions }}
 				</div>
 			</section>
 
 			<!-- Kaufdetails -->
 			<section class="detail-section">
-				<h3 class="detail-section__title">{{ t('vinarium', 'Kaufdetails') }}</h3>
+				<h3 class="detail-section__title">{{ t('vinarium_app', 'Kaufdetails') }}</h3>
 				<div class="detail-section__purchase">
 					<span v-if="detail.purchase.purchased_at">{{ formatDate(detail.purchase.purchased_at) }}</span>
 					<span v-if="detail.purchase.vendor" class="sep">·</span>
@@ -78,13 +78,13 @@
 						{{ detail.purchase.unit_price.toFixed(2) }} {{ detail.purchase.currency ?? '€' }}
 					</span>
 					<span class="sep">·</span>
-					<span>{{ t('vinarium', BOTTLE_SIZE_LABELS[detail.purchase.bottle_size_ml as BottleSizeMl] ?? detail.purchase.bottle_size_ml + ' ml') }}</span>
+					<span>{{ t('vinarium_app', BOTTLE_SIZE_LABELS[detail.purchase.bottle_size_ml as BottleSizeMl] ?? detail.purchase.bottle_size_ml + ' ml') }}</span>
 				</div>
 			</section>
 
 			<!-- Weitere Verkostungen dieses Weins -->
 			<section v-if="detail.related_same_wine.length > 0" class="detail-section">
-				<h3 class="detail-section__title">{{ t('vinarium', 'Weitere Verkostungen dieses Weins') }}</h3>
+				<h3 class="detail-section__title">{{ t('vinarium_app', 'Weitere Verkostungen dieses Weins') }}</h3>
 				<ul class="related-list">
 					<li
 						v-for="r in detail.related_same_wine"
@@ -102,7 +102,7 @@
 
 			<!-- Vom gleichen Weingut -->
 			<section v-if="detail.related_same_producer.length > 0" class="detail-section">
-				<h3 class="detail-section__title">{{ t('vinarium', 'Vom gleichen Weingut') }}</h3>
+				<h3 class="detail-section__title">{{ t('vinarium_app', 'Vom gleichen Weingut') }}</h3>
 				<ul class="related-list">
 					<li
 						v-for="r in detail.related_same_producer"
@@ -120,8 +120,8 @@
 
 			<!-- Aktionen -->
 			<div class="detail-modal__actions">
-				<NcButton @click="$emit('close')">{{ t('vinarium', 'Schließen') }}</NcButton>
-				<NcButton variant="secondary" @click="$emit('edit', detail)">{{ t('vinarium', 'Bearbeiten') }}</NcButton>
+				<NcButton @click="$emit('close')">{{ t('vinarium_app', 'Schließen') }}</NcButton>
+				<NcButton variant="secondary" @click="$emit('edit', detail)">{{ t('vinarium_app', 'Bearbeiten') }}</NcButton>
 			</div>
 		</div>
 	</NcModal>

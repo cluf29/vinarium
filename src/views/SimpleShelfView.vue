@@ -6,20 +6,20 @@
 					v-if="cellarStore.cellars.length > 0"
 					class="shelf-view__cellar-select"
 					:value="cellarStore.activeCellarId ?? undefined"
-					:aria-label="t('vinarium', 'Weinkeller wählen')"
+					:aria-label="t('vinarium_app', 'Weinkeller wählen')"
 					@change="onCellarChange"
 				>
 					<option v-for="c in cellarStore.cellars" :key="c.id" :value="c.id">
 						{{ formatCellarLabel(c) }}
 					</option>
 				</select>
-				<h2 v-else>{{ t('vinarium', 'Weinkeller') }}</h2>
-				<NcButton @click="openCreateCellar">{{ t('vinarium', 'Neuer Weinkeller') }}</NcButton>
+				<h2 v-else>{{ t('vinarium_app', 'Weinkeller') }}</h2>
+				<NcButton @click="openCreateCellar">{{ t('vinarium_app', 'Neuer Weinkeller') }}</NcButton>
 				<NcButton v-if="cellarStore.activeCellar" @click="openEditCellar">
-					{{ t('vinarium', 'Weinkeller bearbeiten') }}
+					{{ t('vinarium_app', 'Weinkeller bearbeiten') }}
 				</NcButton>
 				<NcButton v-if="cellarStore.cellars.length > 1" @click="deleteCellarConfirmOpen = true">
-					{{ t('vinarium', 'Weinkeller löschen') }}
+					{{ t('vinarium_app', 'Weinkeller löschen') }}
 				</NcButton>
 			</div>
 			<div class="shelf-view__top-actions">
@@ -27,17 +27,17 @@
 					v-if="activeShelf && activeShelf.compartments.length === 1"
 					@click="openConfig(activeShelf.compartments[0])"
 				>
-					⚙ {{ t('vinarium', 'Regal konfigurieren') }}
+					⚙ {{ t('vinarium_app', 'Regal konfigurieren') }}
 				</NcButton>
 				<NcButton v-if="canManageShares" @click="shareDialogOpen = true">
-					{{ t('vinarium', 'Weinkeller teilen') }}
+					{{ t('vinarium_app', 'Weinkeller teilen') }}
 				</NcButton>
-				<NcButton variant="primary" @click="newShelfOpen = true">{{ t('vinarium', '+ Neues Regal') }}</NcButton>
+				<NcButton variant="primary" @click="newShelfOpen = true">{{ t('vinarium_app', '+ Neues Regal') }}</NcButton>
 			</div>
 		</header>
 
 		<p v-if="isShared" class="shelf-view__shared">
-			{{ t('vinarium', 'Geteilter Weinkeller — Eigentümer: {owner}', { owner: ownerUserId ?? '' }) }}
+			{{ t('vinarium_app', 'Geteilter Weinkeller — Eigentümer: {owner}', { owner: ownerUserId ?? '' }) }}
 		</p>
 
 		<div class="shelf-layout">
@@ -50,11 +50,11 @@
 					@drop.prevent="onDropToParkzone"
 				>
 					<h3 class="parkzone__title">
-						{{ t('vinarium', 'Parkzone') }}
+						{{ t('vinarium_app', 'Parkzone') }}
 						<span class="parkzone__count">{{ parkedBottles.length }}</span>
 					</h3>
 					<template v-if="parkedBottles.length > 0">
-						<p class="parkzone__hint">{{ t('vinarium', 'Flaschen per Drag & Drop in einen Slot ziehen.') }}</p>
+						<p class="parkzone__hint">{{ t('vinarium_app', 'Flaschen per Drag & Drop in einen Slot ziehen.') }}</p>
 						<ul class="park-list">
 							<li
 								v-for="b in parkedBottles"
@@ -70,7 +70,7 @@
 							</li>
 						</ul>
 					</template>
-					<p v-else class="empty-park">{{ t('vinarium', 'Keine Flaschen in der Parkzone.') }}</p>
+					<p v-else class="empty-park">{{ t('vinarium_app', 'Keine Flaschen in der Parkzone.') }}</p>
 				</section>
 			</aside>
 
@@ -95,8 +95,8 @@
 							v-if="renamingShelfId !== entry.shelf.id && shelves.length > 1"
 							class="shelf-tab__grip"
 							draggable="true"
-							:title="t('vinarium', 'Ziehen, um die Reihenfolge zu ändern')"
-							:aria-label="t('vinarium', 'Ziehen, um die Reihenfolge zu ändern')"
+							:title="t('vinarium_app', 'Ziehen, um die Reihenfolge zu ändern')"
+							:aria-label="t('vinarium_app', 'Ziehen, um die Reihenfolge zu ändern')"
 							@dragstart="onShelfDragStart(entry.shelf.id, $event)"
 							@dragend="onShelfDragEnd"
 						>⠿</span>
@@ -124,30 +124,30 @@
 									:ref="el => setMoveButton(entry.shelf.id, -1, el)"
 									class="shelf-tab__move"
 									:disabled="shelfIndex(entry.shelf.id) === 0"
-									:title="t('vinarium', 'Regal nach links verschieben')"
-									:aria-label="t('vinarium', 'Regal nach links verschieben')"
+									:title="t('vinarium_app', 'Regal nach links verschieben')"
+									:aria-label="t('vinarium_app', 'Regal nach links verschieben')"
 									@click.stop="moveShelf(entry.shelf.id, -1)"
 								>‹</button>
 								<button
 									:ref="el => setMoveButton(entry.shelf.id, 1, el)"
 									class="shelf-tab__move"
 									:disabled="shelfIndex(entry.shelf.id) === shelves.length - 1"
-									:title="t('vinarium', 'Regal nach rechts verschieben')"
-									:aria-label="t('vinarium', 'Regal nach rechts verschieben')"
+									:title="t('vinarium_app', 'Regal nach rechts verschieben')"
+									:aria-label="t('vinarium_app', 'Regal nach rechts verschieben')"
 									@click.stop="moveShelf(entry.shelf.id, 1)"
 								>›</button>
 							</template>
 							<button
 								v-if="activeShelfId === entry.shelf.id"
 								class="shelf-tab__delete"
-								:title="t('vinarium', 'Regal löschen')"
+								:title="t('vinarium_app', 'Regal löschen')"
 								@click.stop="confirmDeleteShelf"
 							>✕</button>
 						</template>
 					</div>
 					<button
 						class="shelf-tab shelf-tab--add"
-						:title="t('vinarium', 'Neues Regal anlegen')"
+						:title="t('vinarium_app', 'Neues Regal anlegen')"
 						@click="newShelfOpen = true"
 					>+</button>
 				</div>
@@ -155,7 +155,7 @@
 
 				<!-- Kein Regal -->
 				<div v-if="shelves.length === 0" class="shelf-view__empty">
-					<p>{{ t('vinarium', 'Noch kein Regal angelegt.') }}</p>
+					<p>{{ t('vinarium_app', 'Noch kein Regal angelegt.') }}</p>
 				</div>
 
 				<!-- Aktives Regal -->
@@ -181,13 +181,13 @@
 								<h4
 									v-else
 									class="compartment__title compartment__title--editable"
-									:title="t('vinarium', 'Zum Umbenennen klicken')"
+									:title="t('vinarium_app', 'Zum Umbenennen klicken')"
 									@click="startCompartmentRename(compData.compartment.id, compData.compartment.label)"
 								>{{ compData.compartment.label }}</h4>
-								<button class="compartment__config-btn" :title="t('vinarium', 'Fach konfigurieren')" @click="openConfig(compData)">⚙</button>
+								<button class="compartment__config-btn" :title="t('vinarium_app', 'Fach konfigurieren')" @click="openConfig(compData)">⚙</button>
 								<button
 									class="compartment__delete-btn"
-									:title="t('vinarium', 'Fach löschen')"
+									:title="t('vinarium_app', 'Fach löschen')"
 									@click="confirmDeleteCompartment(compData)"
 								>✕</button>
 							</div>
@@ -204,11 +204,11 @@
 							>
 								<div class="level__header">
 									<span class="level__title">
-										{{ t('vinarium', 'Ebene') }} {{ level.levelNumber + 1 }}<span v-if="levelPositionLabel(idx, compData.levels.length)" class="level__position"> · {{ levelPositionLabel(idx, compData.levels.length) }}</span>
+										{{ t('vinarium_app', 'Ebene') }} {{ level.levelNumber + 1 }}<span v-if="levelPositionLabel(idx, compData.levels.length)" class="level__position"> · {{ levelPositionLabel(idx, compData.levels.length) }}</span>
 									</span>
 									<span class="level__occupancy">
 										<strong>{{ levelOccupancy(compData.compartment.id, level.levelNumber).filled }}</strong>
-										/ {{ levelOccupancy(compData.compartment.id, level.levelNumber).total }} {{ t('vinarium', 'belegt') }}
+										/ {{ levelOccupancy(compData.compartment.id, level.levelNumber).total }} {{ t('vinarium_app', 'belegt') }}
 									</span>
 								</div>
 
@@ -271,16 +271,16 @@
 						<!-- Legende + Aktionen -->
 						<div class="shelf-footer">
 							<div class="shelf-legend">
-								<span><span class="legend-sw legend-sw--red"></span> {{ t('vinarium', 'Rot') }}</span>
-								<span><span class="legend-sw legend-sw--white"></span> {{ t('vinarium', 'Weiß') }}</span>
-								<span><span class="legend-sw legend-sw--rose"></span> {{ t('vinarium', 'Rosé') }}</span>
-								<span><span class="legend-sw legend-sw--sparkling"></span> {{ t('vinarium', 'Schaumwein') }}</span>
-								<span><span class="legend-sw legend-sw--dessert"></span> {{ t('vinarium', 'Dessertwein') }}</span>
-								<span><span class="legend-sw legend-sw--fortified"></span> {{ t('vinarium', 'Likörwein') }}</span>
-								<span><span class="legend-sw legend-sw--empty"></span> {{ t('vinarium', 'frei') }}</span>
+								<span><span class="legend-sw legend-sw--red"></span> {{ t('vinarium_app', 'Rot') }}</span>
+								<span><span class="legend-sw legend-sw--white"></span> {{ t('vinarium_app', 'Weiß') }}</span>
+								<span><span class="legend-sw legend-sw--rose"></span> {{ t('vinarium_app', 'Rosé') }}</span>
+								<span><span class="legend-sw legend-sw--sparkling"></span> {{ t('vinarium_app', 'Schaumwein') }}</span>
+								<span><span class="legend-sw legend-sw--dessert"></span> {{ t('vinarium_app', 'Dessertwein') }}</span>
+								<span><span class="legend-sw legend-sw--fortified"></span> {{ t('vinarium_app', 'Likörwein') }}</span>
+								<span><span class="legend-sw legend-sw--empty"></span> {{ t('vinarium_app', 'frei') }}</span>
 							</div>
 							<NcButton :disabled="addingCompartment" @click="onAddCompartment">
-								{{ t('vinarium', '+ Fach hinzufügen') }}
+								{{ t('vinarium_app', '+ Fach hinzufügen') }}
 							</NcButton>
 						</div>
 					</div>
@@ -328,18 +328,18 @@
 		/>
 		<ConfirmDialog
 			:open="deleteConfirmOpen"
-			:name="t('vinarium', 'Regal löschen')"
+			:name="t('vinarium_app', 'Regal löschen')"
 			:message="deleteConfirmMessage"
-			:confirmLabel="t('vinarium', 'Löschen')"
+			:confirmLabel="t('vinarium_app', 'Löschen')"
 			:destructive="true"
 			@close="deleteConfirmOpen = false"
 			@confirm="performDeleteShelf"
 		/>
 		<ConfirmDialog
 			:open="deleteCompartmentConfirmOpen"
-			:name="t('vinarium', 'Fach löschen')"
+			:name="t('vinarium_app', 'Fach löschen')"
 			:message="deleteCompartmentConfirmMessage"
-			:confirmLabel="t('vinarium', 'Löschen')"
+			:confirmLabel="t('vinarium_app', 'Löschen')"
 			:destructive="true"
 			@close="deleteCompartmentConfirmOpen = false"
 			@confirm="performDeleteCompartment"
@@ -353,9 +353,9 @@
 		/>
 		<ConfirmDialog
 			:open="deleteCellarConfirmOpen"
-			:name="t('vinarium', 'Weinkeller löschen')"
+			:name="t('vinarium_app', 'Weinkeller löschen')"
 			:message="deleteCellarMessage"
-			:confirmLabel="t('vinarium', 'Löschen')"
+			:confirmLabel="t('vinarium_app', 'Löschen')"
 			:destructive="true"
 			@close="deleteCellarConfirmOpen = false"
 			@confirm="performDeleteCellar"
@@ -428,7 +428,7 @@ const editingCellar = ref<CellarListEntry | null>(null)
 const deleteCellarConfirmOpen = ref(false)
 const deleteCellarMessage = computed(() => {
 	const name = cellarStore.activeCellar?.name ?? ''
-	return t('vinarium', 'Weinkeller "{name}" wirklich löschen? Alle Flaschen kommen in die Parkzone.', { name })
+	return t('vinarium_app', 'Weinkeller "{name}" wirklich löschen? Alle Flaschen kommen in die Parkzone.', { name })
 })
 const renamingShelfId = ref<number | null>(null)
 const renameValue = ref('')
@@ -505,10 +505,10 @@ function reversedLevels(levels: Level[]): Level[] {
 /** Positions-Label (TOP / MITTE / BODEN) je nach Ebenen-Position */
 function levelPositionLabel(idx: number, total: number): string {
 	if (total === 1) return ''
-	if (idx === 0) return t('vinarium', 'TOP')
-	if (idx === total - 1) return t('vinarium', 'BODEN')
-	if (total === 3) return t('vinarium', 'MITTE')
-	if (idx === Math.floor(total / 2)) return t('vinarium', 'MITTE')
+	if (idx === 0) return t('vinarium_app', 'TOP')
+	if (idx === total - 1) return t('vinarium_app', 'BODEN')
+	if (total === 3) return t('vinarium_app', 'MITTE')
+	if (idx === Math.floor(total / 2)) return t('vinarium_app', 'MITTE')
 	return ''
 }
 
@@ -545,8 +545,8 @@ function slotClasses(slotId: number): Record<string, boolean> {
 function slotTooltip(slot: Slot): string {
 	const b = bottleInSlot(slot.id)
 	if (b) return `${b.wine_name} ${b.year} (${b.producer_name})`
-	const row = slot.row === 'front' ? t('vinarium', 'Vorne') : t('vinarium', 'Hinten')
-	return t('vinarium', 'Frei — Ebene {level}, {row}, Platz {col}', {
+	const row = slot.row === 'front' ? t('vinarium_app', 'Vorne') : t('vinarium_app', 'Hinten')
+	return t('vinarium_app', 'Frei — Ebene {level}, {row}, Platz {col}', {
 		level: slot.level + 1, row, col: slot.column + 1,
 	})
 }
@@ -643,7 +643,7 @@ async function applyShelfOrder(sourceId: number, to: number) {
 		await reorderShelves(cellarId.value, order)
 	} catch (e) {
 		shelves.value = previous
-		errorMsg.value = errorMessage(e, t('vinarium', 'Reihenfolge konnte nicht gespeichert werden'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Reihenfolge konnte nicht gespeichert werden'))
 	} finally {
 		draggedShelfId.value = null
 	}
@@ -674,7 +674,7 @@ async function onDrop(slotId: number) {
 			await store.fetchBottles({ status: 'in_storage' })
 		}
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Verschieben fehlgeschlagen'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Verschieben fehlgeschlagen'))
 	} finally {
 		selectedBottleId.value = null
 		draggedBottleId.value = null
@@ -694,7 +694,7 @@ async function onDropToParkzone() {
 		await store.moveBottle(bottleId, null)
 		await store.fetchBottles({ status: 'in_storage' })
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Verschieben fehlgeschlagen'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Verschieben fehlgeschlagen'))
 	} finally {
 		selectedBottleId.value = null
 		draggedBottleId.value = null
@@ -789,7 +789,7 @@ async function onReconfigured() {
 const deleteConfirmOpen = ref(false)
 const deleteConfirmMessage = computed(() => {
 	const name = activeShelf.value?.shelf.name ?? ''
-	return t('vinarium', 'Regal "{name}" wirklich löschen? Alle Flaschen kommen in die Parkzone.', { name })
+	return t('vinarium_app', 'Regal "{name}" wirklich löschen? Alle Flaschen kommen in die Parkzone.', { name })
 })
 
 function setRenameInput(el: unknown) {
@@ -823,7 +823,7 @@ async function commitRename() {
 		await updateShelf(id, { name: newName })
 		await reload()
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Umbenennen fehlgeschlagen'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Umbenennen fehlgeschlagen'))
 	}
 }
 
@@ -852,7 +852,7 @@ async function commitCompartmentRename() {
 		await updateCompartment(id, newLabel)
 		await reload()
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Umbenennen fehlgeschlagen'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Umbenennen fehlgeschlagen'))
 	}
 }
 
@@ -873,7 +873,7 @@ async function performDeleteShelf() {
 		await reload()
 		await store.fetchBottles({ status: 'in_storage' })
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Löschen fehlgeschlagen'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Löschen fehlgeschlagen'))
 	}
 }
 
@@ -884,7 +884,7 @@ const deleteCompartmentConfirmOpen = ref(false)
 const deleteCompartmentTarget = ref<CompartmentWithLevels | null>(null)
 const deleteCompartmentConfirmMessage = computed(() => {
 	const label = deleteCompartmentTarget.value?.compartment.label ?? ''
-	return t('vinarium', 'Fach "{label}" wirklich löschen? Alle Flaschen kommen in die Parkzone.', { label })
+	return t('vinarium_app', 'Fach "{label}" wirklich löschen? Alle Flaschen kommen in die Parkzone.', { label })
 })
 
 async function onAddCompartment() {
@@ -901,7 +901,7 @@ async function onAddCompartment() {
 		await addCompartment(activeShelf.value.shelf.id, defaultLevels)
 		await reload()
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Fach hinzufügen fehlgeschlagen'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Fach hinzufügen fehlgeschlagen'))
 	} finally {
 		addingCompartment.value = false
 	}
@@ -922,7 +922,7 @@ async function performDeleteCompartment() {
 		await reload()
 		await store.fetchBottles({ status: 'in_storage' })
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Fach löschen fehlgeschlagen'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Fach löschen fehlgeschlagen'))
 	}
 }
 
@@ -967,7 +967,7 @@ async function onCellarSaved(cellar: Cellar) {
 		selectedBottleId.value = null
 		await reload()
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Fehler beim Laden'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Fehler beim Laden'))
 	}
 }
 
@@ -984,7 +984,7 @@ async function performDeleteCellar() {
 		await reload()
 		await store.fetchBottles({ status: 'in_storage' })
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Löschen fehlgeschlagen'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Löschen fehlgeschlagen'))
 	}
 }
 
@@ -999,7 +999,7 @@ async function initCellars() {
 	try {
 		await cellarStore.loadCellars()
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Fehler beim Laden'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Fehler beim Laden'))
 		return
 	}
 	await reload()
@@ -1047,10 +1047,10 @@ async function reload() {
 					await loadAllSlots()
 				}
 			} catch (retryError) {
-				errorMsg.value = errorMessage(retryError, t('vinarium', 'Fehler beim Laden'))
+				errorMsg.value = errorMessage(retryError, t('vinarium_app', 'Fehler beim Laden'))
 			}
 		} else {
-			errorMsg.value = errorMessage(e, t('vinarium', 'Fehler beim Laden'))
+			errorMsg.value = errorMessage(e, t('vinarium_app', 'Fehler beim Laden'))
 		}
 	}
 }

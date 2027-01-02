@@ -61,7 +61,7 @@ export async function uploadVintagePhoto(
 ): Promise<{ fileId: number, side: LabelSide }> {
 	const axios = (await import('@nextcloud/axios')).default
 	const { generateUrl } = await import('@nextcloud/router')
-	const url = generateUrl(`/apps/vinarium/api/v1/vintages/${id}/photo/${side}`)
+	const url = generateUrl(`/apps/vinarium_app/api/v1/vintages/${id}/photo/${side}`)
 	const form = new FormData()
 	form.append('photo', file)
 	const { data } = await axios.post<{ fileId: number, side: LabelSide }>(url, form, {

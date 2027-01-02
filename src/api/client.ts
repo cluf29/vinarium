@@ -11,7 +11,7 @@ import { generateUrl } from '@nextcloud/router'
 import type { ApiError } from '@/types/api'
 
 export function apiUrl(path: string): string {
-	return generateUrl(`/apps/vinarium/api/v1${path}`)
+	return generateUrl(`/apps/vinarium_app/api/v1${path}`)
 }
 
 function wrapError(error: unknown): ApiError {

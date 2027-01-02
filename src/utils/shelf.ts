@@ -15,12 +15,12 @@ export function normalizeShelfKind(value: string | null | undefined): ShelfKind 
 export function shelfKindLabel(kind: string | null | undefined): string {
 	switch (normalizeShelfKind(kind)) {
 	case 'fridge':
-		return t('vinarium', 'Kühlschrank')
+		return t('vinarium_app', 'Kühlschrank')
 	case 'other':
-		return t('vinarium', 'Sonstiges')
+		return t('vinarium_app', 'Sonstiges')
 	case 'shelf':
 	default:
-		return t('vinarium', 'Regal')
+		return t('vinarium_app', 'Regal')
 	}
 }
 
@@ -68,5 +68,5 @@ export function formatShelfDimensions(dims: ShelfDimensions): string {
 }
 
 export function formatShelfPlaces(places: number): string {
-	return n('vinarium', '{n} Platz', '{n} Plätze', places, { n: places })
+	return n('vinarium_app', '{n} Platz', '{n} Plätze', places, { n: places })
 }

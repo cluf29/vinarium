@@ -14,17 +14,17 @@
 		<!-- Producers -->
 		<section v-if="activeTab === 'producers'" class="master-data__panel">
 			<div class="master-data__actions">
-				<NcButton variant="primary" @click="openCreate('producer')">{{ t('vinarium', '+ Weingut') }}</NcButton>
+				<NcButton variant="primary" @click="openCreate('producer')">{{ t('vinarium_app', '+ Weingut') }}</NcButton>
 			</div>
-			<p v-if="store.producers.length === 0" class="master-data__empty">{{ t('vinarium', 'Noch keine Weingüter erfasst.') }}</p>
+			<p v-if="store.producers.length === 0" class="master-data__empty">{{ t('vinarium_app', 'Noch keine Weingüter erfasst.') }}</p>
 			<div v-else class="md-card">
 				<table class="md-tbl">
 					<thead>
 						<tr>
-							<th>{{ t('vinarium', 'Weingut') }}</th>
-							<th>{{ t('vinarium', 'Region') }}</th>
-							<th>{{ t('vinarium', 'Land') }}</th>
-							<th class="r">{{ t('vinarium', 'Weine') }}</th>
+							<th>{{ t('vinarium_app', 'Weingut') }}</th>
+							<th>{{ t('vinarium_app', 'Region') }}</th>
+							<th>{{ t('vinarium_app', 'Land') }}</th>
+							<th class="r">{{ t('vinarium_app', 'Weine') }}</th>
 							<th class="r"></th>
 						</tr>
 					</thead>
@@ -35,14 +35,14 @@
 							<td>{{ p.country ?? '—' }}</td>
 							<td class="r">{{ store.winesByProducer(p.id).length }}</td>
 							<td class="r">
-								<NcActions :aria-label="t('vinarium', 'Aktionen')">
+								<NcActions :aria-label="t('vinarium_app', 'Aktionen')">
 									<NcActionButton @click="editEntity('producer', p.id)">
 										<template #icon><Pencil :size="20" /></template>
-										{{ t('vinarium', 'Bearbeiten') }}
+										{{ t('vinarium_app', 'Bearbeiten') }}
 									</NcActionButton>
 									<NcActionButton @click="deleteEntity('producer', p.id)">
 										<template #icon><Delete :size="20" /></template>
-										{{ t('vinarium', 'Löschen') }}
+										{{ t('vinarium_app', 'Löschen') }}
 									</NcActionButton>
 								</NcActions>
 							</td>
@@ -55,20 +55,20 @@
 		<!-- Wines & Vintages combined: grouped wine × vintage view -->
 		<section v-else-if="activeTab === 'wines'" class="master-data__panel">
 			<div class="master-data__actions">
-				<NcButton variant="primary" @click="wineWizardOpen = true">{{ t('vinarium', '+ Wein') }}</NcButton>
+				<NcButton variant="primary" @click="wineWizardOpen = true">{{ t('vinarium_app', '+ Wein') }}</NcButton>
 			</div>
-			<p v-if="store.wines.length === 0" class="master-data__empty">{{ t('vinarium', 'Noch keine Weine erfasst.') }}</p>
+			<p v-if="store.wines.length === 0" class="master-data__empty">{{ t('vinarium_app', 'Noch keine Weine erfasst.') }}</p>
 			<div v-else class="md-card">
 				<table class="md-tbl md-wines-grouped">
 					<thead>
 						<tr>
-							<th>{{ t('vinarium', 'Wein / Jahrgang') }}</th>
-							<th>{{ t('vinarium', 'Appellation') }}</th>
-							<th>{{ t('vinarium', 'Trinkfenster') }}</th>
-							<th class="r">{{ t('vinarium', 'Alkohol') }}</th>
-							<th class="r">{{ t('vinarium', 'Bewertung') }}</th>
-							<th class="r" :title="t('vinarium', 'Flaschen, die aktuell noch im Keller liegen.')">{{ t('vinarium', 'Im Bestand') }}</th>
-							<th class="r" :title="t('vinarium', 'Summe aller gekauften Flaschen — enthält auch entkorkte, verschenkte oder verlorene.')">{{ t('vinarium', 'Gekauft') }}</th>
+							<th>{{ t('vinarium_app', 'Wein / Jahrgang') }}</th>
+							<th>{{ t('vinarium_app', 'Appellation') }}</th>
+							<th>{{ t('vinarium_app', 'Trinkfenster') }}</th>
+							<th class="r">{{ t('vinarium_app', 'Alkohol') }}</th>
+							<th class="r">{{ t('vinarium_app', 'Bewertung') }}</th>
+							<th class="r" :title="t('vinarium_app', 'Flaschen, die aktuell noch im Keller liegen.')">{{ t('vinarium_app', 'Im Bestand') }}</th>
+							<th class="r" :title="t('vinarium_app', 'Summe aller gekauften Flaschen — enthält auch entkorkte, verschenkte oder verlorene.')">{{ t('vinarium_app', 'Gekauft') }}</th>
 							<th class="r"></th>
 						</tr>
 					</thead>
@@ -80,18 +80,18 @@
 									<strong>{{ w.name }}</strong>
 									<span class="subline">
 										{{ store.producerById(w.producerId)?.name ?? '—' }}
-										<span class="muted"> · {{ t('vinarium', WINE_COLOR_LABELS[w.color]) }}</span>
+										<span class="muted"> · {{ t('vinarium_app', WINE_COLOR_LABELS[w.color]) }}</span>
 									</span>
 								</td>
 								<td class="r" @click.stop>
-									<NcActions :aria-label="t('vinarium', 'Aktionen')">
+									<NcActions :aria-label="t('vinarium_app', 'Aktionen')">
 										<NcActionButton @click="editEntity('wine', w.id)">
 											<template #icon><Pencil :size="20" /></template>
-											{{ t('vinarium', 'Wein bearbeiten') }}
+											{{ t('vinarium_app', 'Wein bearbeiten') }}
 										</NcActionButton>
 										<NcActionButton @click="deleteEntity('wine', w.id)">
 											<template #icon><Delete :size="20" /></template>
-											{{ t('vinarium', 'Wein löschen') }}
+											{{ t('vinarium_app', 'Wein löschen') }}
 										</NcActionButton>
 									</NcActions>
 								</td>
@@ -124,14 +124,14 @@
 								</td>
 								<td class="r muted">{{ bottleCountForVintage(v.id) }}</td>
 								<td class="r" @click.stop>
-									<NcActions :aria-label="t('vinarium', 'Aktionen')">
+									<NcActions :aria-label="t('vinarium_app', 'Aktionen')">
 										<NcActionButton @click="editEntity('vintage', v.id)">
 											<template #icon><Pencil :size="20" /></template>
-											{{ t('vinarium', 'Jahrgang bearbeiten') }}
+											{{ t('vinarium_app', 'Jahrgang bearbeiten') }}
 										</NcActionButton>
 										<NcActionButton @click="deleteEntity('vintage', v.id)">
 											<template #icon><Delete :size="20" /></template>
-											{{ t('vinarium', 'Jahrgang löschen') }}
+											{{ t('vinarium_app', 'Jahrgang löschen') }}
 										</NcActionButton>
 									</NcActions>
 								</td>
@@ -144,19 +144,19 @@
 
 		<!-- Purchases -->
 		<section v-else-if="activeTab === 'purchases'" class="master-data__panel">
-			<p v-if="store.purchases.length === 0" class="master-data__empty">{{ t('vinarium', 'Noch keine Käufe erfasst.') }}</p>
+			<p v-if="store.purchases.length === 0" class="master-data__empty">{{ t('vinarium_app', 'Noch keine Käufe erfasst.') }}</p>
 			<div v-else class="md-card">
 				<table class="md-tbl">
 					<thead>
 						<tr>
-							<th>{{ t('vinarium', 'Datum') }}</th>
-							<th>{{ t('vinarium', 'Weingut') }}</th>
-							<th>{{ t('vinarium', 'Wein') }}</th>
-							<th>{{ t('vinarium', 'Jahrgang') }}</th>
-							<th class="r">{{ t('vinarium', 'Menge') }}</th>
-							<th>{{ t('vinarium', 'Größe') }}</th>
-							<th class="r">{{ t('vinarium', 'Preis') }}</th>
-							<th>{{ t('vinarium', 'Händler') }}</th>
+							<th>{{ t('vinarium_app', 'Datum') }}</th>
+							<th>{{ t('vinarium_app', 'Weingut') }}</th>
+							<th>{{ t('vinarium_app', 'Wein') }}</th>
+							<th>{{ t('vinarium_app', 'Jahrgang') }}</th>
+							<th class="r">{{ t('vinarium_app', 'Menge') }}</th>
+							<th>{{ t('vinarium_app', 'Größe') }}</th>
+							<th class="r">{{ t('vinarium_app', 'Preis') }}</th>
+							<th>{{ t('vinarium_app', 'Händler') }}</th>
 							<th class="r"></th>
 						</tr>
 					</thead>
@@ -167,18 +167,18 @@
 							<td><strong>{{ pu.wine_name }}</strong></td>
 							<td>{{ pu.year }}</td>
 							<td class="r">{{ pu.quantity }}×</td>
-							<td>{{ t('vinarium', BOTTLE_SIZE_LABELS[pu.bottle_size_ml as BottleSizeMl] ?? pu.bottle_size_ml + ' ml') }}</td>
+							<td>{{ t('vinarium_app', BOTTLE_SIZE_LABELS[pu.bottle_size_ml as BottleSizeMl] ?? pu.bottle_size_ml + ' ml') }}</td>
 							<td class="r">{{ pu.unit_price !== null ? pu.unit_price.toFixed(2) + ' ' + (pu.currency ?? '€') : '—' }}</td>
 							<td>{{ pu.vendor ?? '—' }}</td>
 							<td class="r">
-								<NcActions :aria-label="t('vinarium', 'Aktionen')">
+								<NcActions :aria-label="t('vinarium_app', 'Aktionen')">
 									<NcActionButton @click="editEntity('purchase', pu.id)">
 										<template #icon><Pencil :size="20" /></template>
-										{{ t('vinarium', 'Bearbeiten') }}
+										{{ t('vinarium_app', 'Bearbeiten') }}
 									</NcActionButton>
 									<NcActionButton @click="deleteEntity('purchase', pu.id)">
 										<template #icon><Delete :size="20" /></template>
-										{{ t('vinarium', 'Löschen') }}
+										{{ t('vinarium_app', 'Löschen') }}
 									</NcActionButton>
 								</NcActions>
 							</td>
@@ -204,7 +204,7 @@
 			:open="deleteConfirmOpen"
 			:name="deleteConfirmTitle"
 			:message="deleteConfirmMessage"
-			:confirmLabel="t('vinarium', 'Löschen')"
+			:confirmLabel="t('vinarium_app', 'Löschen')"
 			:destructive="true"
 			@close="deleteConfirmOpen = false"
 			@confirm="performDelete"
@@ -259,9 +259,9 @@ function onWineCreated() {
 const editId = ref<number | null>(null)
 
 const tabs = computed(() => [
-	{ key: 'producers' as const, label: t('vinarium', 'Weingüter'), count: store.producers.length },
-	{ key: 'wines' as const, label: t('vinarium', 'Weine'), count: store.wines.length },
-	{ key: 'purchases' as const, label: t('vinarium', 'Käufe'), count: store.purchases.length },
+	{ key: 'producers' as const, label: t('vinarium_app', 'Weingüter'), count: store.producers.length },
+	{ key: 'wines' as const, label: t('vinarium_app', 'Weine'), count: store.wines.length },
+	{ key: 'purchases' as const, label: t('vinarium_app', 'Käufe'), count: store.purchases.length },
 ])
 
 onMounted(() => store.fetchAll())
@@ -304,8 +304,8 @@ function trinkfensterText(v: Vintage): string | null {
 	const until = v.drinkUntilYear
 	if (from === null && until === null) return null
 	if (from !== null && until !== null) return `${from} – ${until}`
-	if (from !== null) return t('vinarium', 'ab {year}', { year: from })
-	if (until !== null) return t('vinarium', 'bis {year}', { year: until! })
+	if (from !== null) return t('vinarium_app', 'ab {year}', { year: from })
+	if (until !== null) return t('vinarium_app', 'bis {year}', { year: until! })
 	return null
 }
 
@@ -337,19 +337,19 @@ const deletePendingType = ref<EntityType>('producer')
 const deletePendingId = ref<number | null>(null)
 
 function labelForType(type: EntityType): string {
-	if (type === 'producer') return t('vinarium', 'Weingut')
-	if (type === 'wine') return t('vinarium', 'Wein')
-	if (type === 'vintage') return t('vinarium', 'Jahrgang')
-	return t('vinarium', 'Kauf')
+	if (type === 'producer') return t('vinarium_app', 'Weingut')
+	if (type === 'wine') return t('vinarium_app', 'Wein')
+	if (type === 'vintage') return t('vinarium_app', 'Jahrgang')
+	return t('vinarium_app', 'Kauf')
 }
 
-const deleteConfirmTitle = computed(() => t('vinarium', '{entity} löschen', { entity: labelForType(deletePendingType.value) }))
+const deleteConfirmTitle = computed(() => t('vinarium_app', '{entity} löschen', { entity: labelForType(deletePendingType.value) }))
 
 const deleteConfirmMessage = computed(() => {
 	if (deletePendingType.value === 'purchase') {
-		return t('vinarium', 'Diesen Kauf wirklich löschen? Funktioniert nur, wenn dem Kauf keine Flaschen mehr zugeordnet sind.')
+		return t('vinarium_app', 'Diesen Kauf wirklich löschen? Funktioniert nur, wenn dem Kauf keine Flaschen mehr zugeordnet sind.')
 	}
-	return t('vinarium', '{entity} wirklich löschen? Alle zugehörigen Einträge bleiben erhalten bis du sie separat löschst.', { entity: labelForType(deletePendingType.value) })
+	return t('vinarium_app', '{entity} wirklich löschen? Alle zugehörigen Einträge bleiben erhalten bis du sie separat löschst.', { entity: labelForType(deletePendingType.value) })
 })
 
 function deleteEntity(type: EntityType, id: number) {
@@ -374,7 +374,7 @@ async function performDelete() {
 		store.fetchVintageStock()
 		emit('data-changed')
 	} catch (e) {
-		deleteError.value = errorMessage(e, t('vinarium', 'Löschen fehlgeschlagen'))
+		deleteError.value = errorMessage(e, t('vinarium_app', 'Löschen fehlgeschlagen'))
 	}
 }
 </script>

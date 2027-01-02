@@ -117,7 +117,7 @@ export const getTastingDetails = (id: number): Promise<TastingDetail> =>
 
 export async function uploadTastingPhoto(id: number, file: File): Promise<{ photo_file_ids: number[] }> {
 	const axios = (await import('@nextcloud/axios')).default
-	const url = generateUrl(`/apps/vinarium/api/v1/tastings/${id}/photo`)
+	const url = generateUrl(`/apps/vinarium_app/api/v1/tastings/${id}/photo`)
 	const form = new FormData()
 	form.append('photo', file)
 	const { data } = await axios.post<{ photo_file_ids: number[] }>(url, form, {

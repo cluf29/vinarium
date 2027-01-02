@@ -1,5 +1,5 @@
 OC.L10N.register(
-    "vinarium",
+    "vinarium_app",
     {
     "Jahrgangsnotizen" : "Vintage notes",
     "Hier landen nur Angaben, die diesen Jahrgang betreffen — Wetter/Lese, jahrgangsspezifische Bewertungen, Trinkfenster. Allgemeines zur Cuvée gehört in Schritt 2." : "Only details that apply to this specific vintage — weather/harvest, vintage-specific ratings, drinking window. General notes about the cuvée belong in step 2.",

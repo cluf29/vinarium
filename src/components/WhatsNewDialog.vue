@@ -7,11 +7,11 @@
 			<h2 :id="TITLE_ID">{{ title }}</h2>
 
 			<p v-if="archive && groups.length === 0" class="whatsnew__empty">
-				{{ t('vinarium', 'Noch keine Neuerungen.') }}
+				{{ t('vinarium_app', 'Noch keine Neuerungen.') }}
 			</p>
 
 			<div v-for="group in groups" :key="group.version" class="whatsnew__group">
-				<p class="whatsnew__version">{{ t('vinarium', 'Version {version}', { version: group.version }) }}</p>
+				<p class="whatsnew__version">{{ t('vinarium_app', 'Version {version}', { version: group.version }) }}</p>
 
 				<div v-for="(entry, index) in group.entries" :key="group.version + '-' + index" class="whatsnew__entry">
 					<div class="whatsnew__icon">
@@ -21,8 +21,8 @@
 						<h3 class="whatsnew__entry-title">{{ entry.title }}</h3>
 						<p class="whatsnew__entry-text">{{ entry.text }}</p>
 						<p v-if="entry.where" class="whatsnew__where">
-							{{ t('vinarium', 'Zu finden unter') }}
-							<b>{{ entry.where }}</b><span v-if="entry.adminOnly">{{ ' ' + t('vinarium', '(nur für Administratoren)') }}</span>
+							{{ t('vinarium_app', 'Zu finden unter') }}
+							<b>{{ entry.where }}</b><span v-if="entry.adminOnly">{{ ' ' + t('vinarium_app', '(nur für Administratoren)') }}</span>
 						</p>
 					</div>
 				</div>
@@ -30,7 +30,7 @@
 
 			<div class="actions">
 				<NcButton variant="primary" @click="dismiss">
-					{{ archive ? t('vinarium', 'Schließen') : t('vinarium', 'Alles klar') }}
+					{{ archive ? t('vinarium_app', 'Schließen') : t('vinarium_app', 'Alles klar') }}
 				</NcButton>
 			</div>
 		</div>
@@ -99,7 +99,7 @@ const open = ref(false)
 const groups = ref<WhatsNewGroup[]>([])
 /** Archiv-Modus (#298): ueber das Menue geoeffnet, nicht das Auto-Popup. */
 const archive = ref(false)
-const title = t('vinarium', 'Was ist neu in Vinarium')
+const title = t('vinarium_app', 'Was ist neu in Vinarium')
 
 /** Unbekannter oder fehlender Name faellt auf den Stern zurueck. */
 function iconFor(name: string): Component {

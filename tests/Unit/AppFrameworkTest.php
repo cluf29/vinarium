@@ -31,7 +31,7 @@ class AppFrameworkTest extends TestCase {
 		$context = $this->createMock(IRegistrationContext::class);
 		$app->register($context);
 
-		$this->assertSame('vinarium', Application::APP_ID);
+		$this->assertSame('vinarium_app', Application::APP_ID);
 	}
 
 	public function testContainerResolvesPageController(): void {

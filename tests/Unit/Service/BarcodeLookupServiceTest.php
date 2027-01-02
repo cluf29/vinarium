@@ -24,7 +24,7 @@ class BarcodeLookupServiceTest extends TestCase {
 
 	protected function setUp(): void {
 		$this->appManager = $this->createMock(IAppManager::class);
-		$this->appManager->method('getAppVersion')->with('vinarium')->willReturn('0.9.0');
+		$this->appManager->method('getAppVersion')->with('vinarium_app')->willReturn('0.9.0');
 	}
 
 	private function serviceForResponse(int $status, ?string $body): BarcodeLookupService {

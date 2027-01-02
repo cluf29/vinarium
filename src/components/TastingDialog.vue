@@ -1,46 +1,46 @@
 <template>
 	<NcModal v-if="open" :labelId="titleId" @keydown.esc="(e: KeyboardEvent) => escCloses(e, () => $emit('close'))" @close="$emit('close')">
 		<div class="tasting-dialog">
-			<h2 :id="titleId">{{ editMode ? t('vinarium', 'Verkostung bearbeiten') : t('vinarium', 'Flasche öffnen + Verkostung') }}</h2>
-			<p v-if="!editMode" class="muted">{{ t('vinarium', 'Die Flasche wird als „getrunken“ markiert und der Slot freigegeben.') }}</p>
+			<h2 :id="titleId">{{ editMode ? t('vinarium_app', 'Verkostung bearbeiten') : t('vinarium_app', 'Flasche öffnen + Verkostung') }}</h2>
+			<p v-if="!editMode" class="muted">{{ t('vinarium_app', 'Die Flasche wird als „getrunken“ markiert und der Slot freigegeben.') }}</p>
 
 			<fieldset class="fieldset">
-				<label class="field"><span>{{ t('vinarium', 'Datum') }}</span><input v-model="form.tastedAt" type="date" :max="todayIso" class="input" /></label>
+				<label class="field"><span>{{ t('vinarium_app', 'Datum') }}</span><input v-model="form.tastedAt" type="date" :max="todayIso" class="input" /></label>
 				<label class="field">
-					<span>{{ t('vinarium', 'Bewertung (0.5 – 10)') }}</span>
+					<span>{{ t('vinarium_app', 'Bewertung (0.5 – 10)') }}</span>
 					<div class="rating-row">
 						<input v-model.number="form.rating" type="range" min="0.5" max="10" step="0.5" class="rating-slider" />
 						<span class="rating-value">{{ form.rating !== null ? form.rating.toFixed(1) : '—' }}</span>
 					</div>
 				</label>
 				<div class="field">
-					<span>{{ t('vinarium', 'Würde ich wieder kaufen?') }} <em class="hint-inline">{{ t('vinarium', '(optional)') }}</em></span>
+					<span>{{ t('vinarium_app', 'Würde ich wieder kaufen?') }} <em class="hint-inline">{{ t('vinarium_app', '(optional)') }}</em></span>
 					<div class="rebuy">
 						<button
 							type="button"
 							class="rebuy__opt"
 							:class="{ 'rebuy__opt--yes': form.wouldRebuy === true }"
 							:aria-pressed="form.wouldRebuy === true"
-							:title="t('vinarium', 'Ja, wieder kaufen')"
+							:title="t('vinarium_app', 'Ja, wieder kaufen')"
 							@click="form.wouldRebuy = form.wouldRebuy === true ? null : true">✓</button>
 						<button
 							type="button"
 							class="rebuy__opt"
 							:class="{ 'rebuy__opt--no': form.wouldRebuy === false }"
 							:aria-pressed="form.wouldRebuy === false"
-							:title="t('vinarium', 'Nein, eher nicht')"
+							:title="t('vinarium_app', 'Nein, eher nicht')"
 							@click="form.wouldRebuy = form.wouldRebuy === false ? null : false">✗</button>
-						<span class="rebuy__state">{{ form.wouldRebuy === true ? t('vinarium', 'Wieder kaufen') : form.wouldRebuy === false ? t('vinarium', 'Eher nicht') : t('vinarium', 'keine Angabe') }}</span>
+						<span class="rebuy__state">{{ form.wouldRebuy === true ? t('vinarium_app', 'Wieder kaufen') : form.wouldRebuy === false ? t('vinarium_app', 'Eher nicht') : t('vinarium_app', 'keine Angabe') }}</span>
 					</div>
 				</div>
-				<label class="field"><span>{{ t('vinarium', 'Notizen') }}</span><textarea v-model="form.notes" class="input" rows="3" :placeholder="t('vinarium', 'Wie schmeckt der Wein?')" /></label>
-				<label class="field"><span>{{ t('vinarium', 'Anlass') }}</span><input v-model="form.occasion" class="input" :placeholder="t('vinarium', 'z. B. Geburtstagsessen')" /></label>
-				<label class="field"><span>{{ t('vinarium', 'Begleitung') }}</span><input v-model="form.companions" class="input" :placeholder="t('vinarium', 'z. B. Anna, Max')" /></label>
+				<label class="field"><span>{{ t('vinarium_app', 'Notizen') }}</span><textarea v-model="form.notes" class="input" rows="3" :placeholder="t('vinarium_app', 'Wie schmeckt der Wein?')" /></label>
+				<label class="field"><span>{{ t('vinarium_app', 'Anlass') }}</span><input v-model="form.occasion" class="input" :placeholder="t('vinarium_app', 'z. B. Geburtstagsessen')" /></label>
+				<label class="field"><span>{{ t('vinarium_app', 'Begleitung') }}</span><input v-model="form.companions" class="input" :placeholder="t('vinarium_app', 'z. B. Anna, Max')" /></label>
 			</fieldset>
 
 			<!-- Photo section -->
 			<div class="photo-section">
-				<span class="photo-section__label">{{ t('vinarium', 'Fotos') }}</span>
+				<span class="photo-section__label">{{ t('vinarium_app', 'Fotos') }}</span>
 				<div class="photo-grid">
 					<!-- Existing uploaded photos (edit mode) -->
 					<div
@@ -48,8 +48,8 @@
 						:key="fileId"
 						class="photo-thumb-wrap"
 					>
-						<img :src="thumbUrl(fileId)" class="photo-thumb" :alt="t('vinarium', 'Foto')" />
-						<button class="photo-thumb__remove" :title="t('vinarium', 'Foto entfernen')" @click="removeExisting(fileId)">✕</button>
+						<img :src="thumbUrl(fileId)" class="photo-thumb" :alt="t('vinarium_app', 'Foto')" />
+						<button class="photo-thumb__remove" :title="t('vinarium_app', 'Foto entfernen')" @click="removeExisting(fileId)">✕</button>
 					</div>
 					<!-- Pending photos (not yet uploaded) -->
 					<div
@@ -57,11 +57,11 @@
 						:key="'p' + idx"
 						class="photo-thumb-wrap photo-thumb-wrap--pending"
 					>
-						<img :src="pendingUrls[idx]" class="photo-thumb" :alt="t('vinarium', 'Foto')" />
-						<button class="photo-thumb__remove" :title="t('vinarium', 'Foto entfernen')" @click="removePending(idx)">✕</button>
+						<img :src="pendingUrls[idx]" class="photo-thumb" :alt="t('vinarium_app', 'Foto')" />
+						<button class="photo-thumb__remove" :title="t('vinarium_app', 'Foto entfernen')" @click="removePending(idx)">✕</button>
 					</div>
 					<!-- Add button -->
-					<label class="photo-add-btn" :title="t('vinarium', 'Fotos hinzufügen')">
+					<label class="photo-add-btn" :title="t('vinarium_app', 'Fotos hinzufügen')">
 						<input type="file" accept="image/*" multiple class="photo-file-input" :disabled="saving" @change="onFilesSelected" />
 						<span>+</span>
 					</label>
@@ -72,9 +72,9 @@
 			<p v-if="submitError" class="submit-error">{{ submitError }}</p>
 
 			<div class="actions">
-				<NcButton @click="$emit('close')">{{ t('vinarium', 'Abbrechen') }}</NcButton>
+				<NcButton @click="$emit('close')">{{ t('vinarium_app', 'Abbrechen') }}</NcButton>
 				<NcButton variant="primary" :disabled="saving" @click="submit">
-					{{ editMode ? t('vinarium', 'Speichern') : t('vinarium', 'Flasche öffnen') }}
+					{{ editMode ? t('vinarium_app', 'Speichern') : t('vinarium_app', 'Flasche öffnen') }}
 				</NcButton>
 			</div>
 		</div>
@@ -182,7 +182,7 @@ async function removeExisting(fileId: number) {
 		const result = await deleteTastingPhoto(props.tasting.id, fileId)
 		existingFileIds.value = result.photo_file_ids
 	} catch {
-		photoError.value = t('vinarium', 'Entfernen fehlgeschlagen')
+		photoError.value = t('vinarium_app', 'Entfernen fehlgeschlagen')
 	}
 }
 
@@ -197,7 +197,7 @@ async function uploadPendingPhotos(tastingId: number): Promise<boolean> {
 			URL.revokeObjectURL(pendingUrls.value[i])
 		} catch {
 			allOk = false
-			photoError.value = t('vinarium', 'Upload fehlgeschlagen')
+			photoError.value = t('vinarium_app', 'Upload fehlgeschlagen')
 			remaining.push(file)
 			remainingUrls.push(pendingUrls.value[i])
 		}
@@ -246,7 +246,7 @@ async function submit() {
 			if (photosOk) emit('close')
 		}
 	} catch (e) {
-		submitError.value = errorMessage(e, t('vinarium', 'Speichern fehlgeschlagen'))
+		submitError.value = errorMessage(e, t('vinarium_app', 'Speichern fehlgeschlagen'))
 	} finally {
 		saving.value = false
 	}

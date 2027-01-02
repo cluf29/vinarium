@@ -2,48 +2,48 @@
 	<NcDialog :open="open" :name="title" @update:open="onUpdateOpen">
 		<div class="cellar-form">
 			<label class="cellar-form__field">
-				<span>{{ t('vinarium', 'Name') }}</span>
+				<span>{{ t('vinarium_app', 'Name') }}</span>
 				<input
 					v-model="name"
 					type="text"
 					class="cellar-form__input"
 					maxlength="255"
-					:aria-label="t('vinarium', 'Name')"
+					:aria-label="t('vinarium_app', 'Name')"
 				>
 			</label>
 			<label class="cellar-form__field">
-				<span>{{ t('vinarium', 'Standort') }}</span>
+				<span>{{ t('vinarium_app', 'Standort') }}</span>
 				<input
 					v-model="location"
 					type="text"
 					class="cellar-form__input"
 					maxlength="255"
-					:aria-label="t('vinarium', 'Standort')"
+					:aria-label="t('vinarium_app', 'Standort')"
 				>
 			</label>
 			<label class="cellar-form__field">
-				<span>{{ t('vinarium', 'Währung') }}</span>
+				<span>{{ t('vinarium_app', 'Währung') }}</span>
 				<input
 					v-model="currency"
 					type="text"
 					class="cellar-form__input cellar-form__input--currency"
 					maxlength="3"
 					list="vinarium-cellar-currencies"
-					:aria-label="t('vinarium', 'Währung')"
+					:aria-label="t('vinarium_app', 'Währung')"
 				>
 				<datalist id="vinarium-cellar-currencies">
 					<option v-for="code in COMMON_CURRENCIES" :key="code" :value="code" />
 				</datalist>
-				<small class="cellar-form__hint">{{ t('vinarium', '3-stelliger Code, z. B. CHF') }}</small>
+				<small class="cellar-form__hint">{{ t('vinarium_app', '3-stelliger Code, z. B. CHF') }}</small>
 			</label>
 
 			<p v-if="errorMsg" class="cellar-form__error">{{ errorMsg }}</p>
 		</div>
 
 		<template #actions>
-			<NcButton variant="secondary" @click="$emit('close')">{{ t('vinarium', 'Abbrechen') }}</NcButton>
+			<NcButton variant="secondary" @click="$emit('close')">{{ t('vinarium_app', 'Abbrechen') }}</NcButton>
 			<NcButton variant="primary" :disabled="saving || !canSave" @click="save">
-				{{ t('vinarium', 'Speichern') }}
+				{{ t('vinarium_app', 'Speichern') }}
 			</NcButton>
 		</template>
 	</NcDialog>
@@ -74,8 +74,8 @@ const saving = ref(false)
 const errorMsg = ref('')
 
 const title = computed(() => props.cellar
-	? t('vinarium', 'Weinkeller bearbeiten')
-	: t('vinarium', 'Neuer Weinkeller'))
+	? t('vinarium_app', 'Weinkeller bearbeiten')
+	: t('vinarium_app', 'Neuer Weinkeller'))
 
 const normalizedCurrency = computed(() => currency.value.trim().toUpperCase())
 const normalizedLocation = computed(() => location.value.trim() || null)
@@ -109,7 +109,7 @@ async function save() {
 		emit('saved', saved)
 		emit('close')
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Speichern fehlgeschlagen'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Speichern fehlgeschlagen'))
 	} finally {
 		saving.value = false
 	}

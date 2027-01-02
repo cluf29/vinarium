@@ -32,7 +32,7 @@ vi.mock('@/components/MasterDataPanel.vue', () => stub('MasterDataPanel'))
 vi.mock('@/components/BottleDetailPanel.vue', () => stub('BottleDetailPanel'))
 vi.mock('@/api/dashboard', () => ({
 	fetchStats: vi.fn().mockResolvedValue(null),
-	exportCsvUrl: () => '/apps/vinarium/api/v1/export/csv',
+	exportCsvUrl: () => '/apps/vinarium_app/api/v1/export/csv',
 }))
 
 import InventoryView from '@/views/InventoryView.vue'
@@ -48,7 +48,7 @@ describe('InventoryView', () => {
 
 		const link = wrapper.find('.inventory-view__header a')
 		expect(link.exists()).toBe(true)
-		expect(link.attributes('href')).toBe('/apps/vinarium/api/v1/export/csv')
+		expect(link.attributes('href')).toBe('/apps/vinarium_app/api/v1/export/csv')
 		expect(link.text()).toBe('CSV-Export herunterladen')
 	})
 })

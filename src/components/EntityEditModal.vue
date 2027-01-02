@@ -4,87 +4,87 @@
 			<h2 :id="titleId">{{ title }}</h2>
 
 			<template v-if="type === 'producer' && producer">
-				<label class="field"><span>{{ t('vinarium', 'Name *') }}</span><input v-model="producer.name" class="input" /></label>
-				<label class="field"><span>{{ t('vinarium', 'Land') }}</span><input v-model.lazy="producerCountry" class="input" /></label>
-				<label class="field"><span>{{ t('vinarium', 'Region') }}</span><input v-model.lazy="producerRegion" class="input" /></label>
-				<label class="field"><span>{{ t('vinarium', 'Website') }}</span><input v-model.lazy="producerWebsite" class="input" /></label>
-				<label class="field"><span>{{ t('vinarium', 'Notizen') }}</span><textarea v-model.lazy="producerNotes" class="input" rows="3" /></label>
+				<label class="field"><span>{{ t('vinarium_app', 'Name *') }}</span><input v-model="producer.name" class="input" /></label>
+				<label class="field"><span>{{ t('vinarium_app', 'Land') }}</span><input v-model.lazy="producerCountry" class="input" /></label>
+				<label class="field"><span>{{ t('vinarium_app', 'Region') }}</span><input v-model.lazy="producerRegion" class="input" /></label>
+				<label class="field"><span>{{ t('vinarium_app', 'Website') }}</span><input v-model.lazy="producerWebsite" class="input" /></label>
+				<label class="field"><span>{{ t('vinarium_app', 'Notizen') }}</span><textarea v-model.lazy="producerNotes" class="input" rows="3" /></label>
 			</template>
 
 			<template v-else-if="type === 'wine' && wine">
-				<label class="field"><span>{{ t('vinarium', 'Name *') }}</span><input v-model="wine.name" class="input" /></label>
-				<label class="field"><span>{{ t('vinarium', 'Farbe *') }}</span>
+				<label class="field"><span>{{ t('vinarium_app', 'Name *') }}</span><input v-model="wine.name" class="input" /></label>
+				<label class="field"><span>{{ t('vinarium_app', 'Farbe *') }}</span>
 					<select v-model="wine.color" class="input">
-						<option v-for="c in WINE_COLORS" :key="c" :value="c">{{ t('vinarium', WINE_COLOR_LABELS[c]) }}</option>
+						<option v-for="c in WINE_COLORS" :key="c" :value="c">{{ t('vinarium_app', WINE_COLOR_LABELS[c]) }}</option>
 					</select>
 				</label>
-				<label class="field"><span>{{ t('vinarium', 'Appellation') }}</span><input v-model.lazy="wineAppellation" class="input" /></label>
+				<label class="field"><span>{{ t('vinarium_app', 'Appellation') }}</span><input v-model.lazy="wineAppellation" class="input" /></label>
 				<div class="field">
-					<span>{{ t('vinarium', 'Barcode') }}</span>
+					<span>{{ t('vinarium_app', 'Barcode') }}</span>
 					<div class="barcode-row">
-						<input v-model="wineBarcode" class="input" :aria-label="t('vinarium', 'Barcode')">
+						<input v-model="wineBarcode" class="input" :aria-label="t('vinarium_app', 'Barcode')">
 						<BarcodeScannerButton @detected="onBarcodeScanned" />
 						<BarcodeLookupButton :code="wineBarcode" @found="onWineLookupFound" />
 					</div>
 				</div>
-				<label class="field"><span>{{ t('vinarium', 'Notizen zur Cuvée') }}</span><textarea v-model.lazy="wineNotes" class="input" rows="3" /></label>
+				<label class="field"><span>{{ t('vinarium_app', 'Notizen zur Cuvée') }}</span><textarea v-model.lazy="wineNotes" class="input" rows="3" /></label>
 			</template>
 
 			<template v-else-if="type === 'purchase' && purchase">
 				<label class="field">
-					<span>{{ t('vinarium', 'Kaufdatum *') }}</span>
+					<span>{{ t('vinarium_app', 'Kaufdatum *') }}</span>
 					<input v-model="purchaseDate" type="date" class="input" />
 				</label>
 				<div class="field-row">
-					<label class="field"><span>{{ t('vinarium', 'Stückpreis') }}</span>
+					<label class="field"><span>{{ t('vinarium_app', 'Stückpreis') }}</span>
 						<input v-model.number="purchaseUnitPrice" type="number" step="0.01" class="input" />
 					</label>
-					<label class="field"><span>{{ t('vinarium', 'Währung') }}</span>
+					<label class="field"><span>{{ t('vinarium_app', 'Währung') }}</span>
 						<select v-model="purchaseCurrency" class="input">
 							<option v-for="code in currencyOptions" :key="code" :value="code">{{ code }}</option>
 						</select>
 					</label>
 				</div>
-				<label class="field"><span>{{ t('vinarium', 'Händler') }}</span>
+				<label class="field"><span>{{ t('vinarium_app', 'Händler') }}</span>
 					<input v-model="purchaseVendor" class="input" list="vinarium-vendor-list" />
 					<datalist id="vinarium-vendor-list">
 						<option v-for="v in knownVendors" :key="v" :value="v" />
 					</datalist>
 				</label>
-				<label class="field"><span>{{ t('vinarium', 'Notizen') }}</span>
+				<label class="field"><span>{{ t('vinarium_app', 'Notizen') }}</span>
 					<textarea v-model="purchaseNotes" class="input" rows="2" />
 				</label>
 				<p class="hint">
-					{{ t('vinarium', 'Anzahl ({n}) und Flaschengröße ({size} ml) sind nach Anlegen nicht änderbar — Kauf neu anlegen.', { n: purchase.quantity, size: purchase.bottle_size_ml }) }}
+					{{ t('vinarium_app', 'Anzahl ({n}) und Flaschengröße ({size} ml) sind nach Anlegen nicht änderbar — Kauf neu anlegen.', { n: purchase.quantity, size: purchase.bottle_size_ml }) }}
 				</p>
 			</template>
 
 			<template v-else-if="type === 'vintage' && vintage">
-				<label class="field"><span>{{ t('vinarium', 'Jahr *') }}</span><input v-model.number="vintage.year" type="number" class="input" /></label>
-				<label class="field"><span>{{ t('vinarium', 'Alkohol %') }}</span><input v-model.number="vintageAlcohol" type="number" step="0.1" class="input" /></label>
+				<label class="field"><span>{{ t('vinarium_app', 'Jahr *') }}</span><input v-model.number="vintage.year" type="number" class="input" /></label>
+				<label class="field"><span>{{ t('vinarium_app', 'Alkohol %') }}</span><input v-model.number="vintageAlcohol" type="number" step="0.1" class="input" /></label>
 				<label class="field">
-					<span>{{ t('vinarium', 'Rebsorten (jahrgangsspezifisch)') }}</span>
-					<input v-model.lazy="vintageGrapeVarieties" class="input" :placeholder="t('vinarium', 'z. B. Merlot 70%, Cabernet Franc 30%')" />
+					<span>{{ t('vinarium_app', 'Rebsorten (jahrgangsspezifisch)') }}</span>
+					<input v-model.lazy="vintageGrapeVarieties" class="input" :placeholder="t('vinarium_app', 'z. B. Merlot 70%, Cabernet Franc 30%')" />
 				</label>
 				<label class="field">
-					<span>{{ t('vinarium', 'Süße') }}</span>
+					<span>{{ t('vinarium_app', 'Süße') }}</span>
 					<select v-model="vintageSweetness" class="input">
-						<option value="">{{ t('vinarium', '— nicht angegeben —') }}</option>
-						<option v-for="s in SWEETNESS_VALUES" :key="s" :value="s">{{ t('vinarium', SWEETNESS_LABELS[s]) }}</option>
+						<option value="">{{ t('vinarium_app', '— nicht angegeben —') }}</option>
+						<option v-for="s in SWEETNESS_VALUES" :key="s" :value="s">{{ t('vinarium_app', SWEETNESS_LABELS[s]) }}</option>
 					</select>
 				</label>
 				<div class="field-row">
-					<label class="field"><span>{{ t('vinarium', 'Trinken ab (Jahr)') }}</span><input v-model.number="vintageDrinkFromYear" type="number" min="1900" class="input" :placeholder="t('vinarium', 'z. B. 2025')" /></label>
-					<label class="field"><span>{{ t('vinarium', 'Trinken bis (Jahr)') }}</span><input v-model.number="vintageDrinkUntilYear" type="number" min="1900" class="input" :placeholder="t('vinarium', 'z. B. 2032')" /></label>
+					<label class="field"><span>{{ t('vinarium_app', 'Trinken ab (Jahr)') }}</span><input v-model.number="vintageDrinkFromYear" type="number" min="1900" class="input" :placeholder="t('vinarium_app', 'z. B. 2025')" /></label>
+					<label class="field"><span>{{ t('vinarium_app', 'Trinken bis (Jahr)') }}</span><input v-model.number="vintageDrinkUntilYear" type="number" min="1900" class="input" :placeholder="t('vinarium_app', 'z. B. 2032')" /></label>
 				</div>
 				<div class="field-row">
-					<label class="field"><span>{{ t('vinarium', 'Externe Bewertung') }}</span><input v-model.number="vintageExternalRating" type="number" step="0.1" class="input" /></label>
-					<label class="field"><span>{{ t('vinarium', 'Bewertungsquelle') }}</span><input v-model.lazy="vintageRatingSource" class="input" :placeholder="t('vinarium', 'z. B. Parker, Vinous')" /></label>
+					<label class="field"><span>{{ t('vinarium_app', 'Externe Bewertung') }}</span><input v-model.number="vintageExternalRating" type="number" step="0.1" class="input" /></label>
+					<label class="field"><span>{{ t('vinarium_app', 'Bewertungsquelle') }}</span><input v-model.lazy="vintageRatingSource" class="input" :placeholder="t('vinarium_app', 'z. B. Parker, Vinous')" /></label>
 				</div>
-				<label class="field"><span>{{ t('vinarium', 'Referenz-URL') }}</span><input v-model.lazy="vintageReferenceUrl" class="input" /></label>
-				<label class="field"><span>{{ t('vinarium', 'Beschreibung') }}</span><textarea v-model.lazy="vintageDescription" class="input" rows="3" /></label>
+				<label class="field"><span>{{ t('vinarium_app', 'Referenz-URL') }}</span><input v-model.lazy="vintageReferenceUrl" class="input" /></label>
+				<label class="field"><span>{{ t('vinarium_app', 'Beschreibung') }}</span><textarea v-model.lazy="vintageDescription" class="input" rows="3" /></label>
 				<div v-if="vintage.id" class="field">
-					<span>{{ t('vinarium', 'Etikett') }}</span>
+					<span>{{ t('vinarium_app', 'Etikett') }}</span>
 					<LabelPhotoEditor
 						:vintageId="vintage.id"
 						:frontFileId="vintage.photoFrontFileId"
@@ -96,8 +96,8 @@
 			</template>
 
 			<div class="actions">
-				<NcButton @click="$emit('close')">{{ t('vinarium', 'Abbrechen') }}</NcButton>
-				<NcButton variant="primary" :disabled="saving || !isValid" @click="save">{{ t('vinarium', 'Speichern') }}</NcButton>
+				<NcButton @click="$emit('close')">{{ t('vinarium_app', 'Abbrechen') }}</NcButton>
+				<NcButton variant="primary" :disabled="saving || !isValid" @click="save">{{ t('vinarium_app', 'Speichern') }}</NcButton>
 			</div>
 		</div>
 	</NcModal>
@@ -246,10 +246,10 @@ const vintageSweetness = computed({
 
 const title = computed(() => {
 	const isCreate = props.entityId === null
-	if (props.type === 'producer') return isCreate ? t('vinarium', 'Weingut erfassen') : t('vinarium', 'Weingut bearbeiten')
-	if (props.type === 'wine') return isCreate ? t('vinarium', 'Wein erfassen') : t('vinarium', 'Wein bearbeiten')
-	if (props.type === 'purchase') return t('vinarium', 'Kauf bearbeiten')
-	return isCreate ? t('vinarium', 'Jahrgang erfassen') : t('vinarium', 'Jahrgang bearbeiten')
+	if (props.type === 'producer') return isCreate ? t('vinarium_app', 'Weingut erfassen') : t('vinarium_app', 'Weingut bearbeiten')
+	if (props.type === 'wine') return isCreate ? t('vinarium_app', 'Wein erfassen') : t('vinarium_app', 'Wein bearbeiten')
+	if (props.type === 'purchase') return t('vinarium_app', 'Kauf bearbeiten')
+	return isCreate ? t('vinarium_app', 'Jahrgang erfassen') : t('vinarium_app', 'Jahrgang bearbeiten')
 })
 
 const isValid = computed(() => {

@@ -1,11 +1,11 @@
 <template>
 	<NcModal v-if="open" :labelId="titleId" @keydown.esc="(e: KeyboardEvent) => escCloses(e, cancel)" @close="cancel">
 		<div class="crop-dialog">
-			<h2 :id="titleId" class="crop-dialog__title">{{ t('vinarium', 'Foto zuschneiden') }}</h2>
+			<h2 :id="titleId" class="crop-dialog__title">{{ t('vinarium_app', 'Foto zuschneiden') }}</h2>
 			<p v-if="imageSrc || !errorMsg" class="crop-dialog__hint">
 				{{ aspectRatio === null
-					? t('vinarium', 'Wähle den Etiketten-Ausschnitt — frei wählbares Verhältnis.')
-					: t('vinarium', 'Wähle den Etiketten-Ausschnitt — fixes Hochformat-Verhältnis.') }}
+					? t('vinarium_app', 'Wähle den Etiketten-Ausschnitt — frei wählbares Verhältnis.')
+					: t('vinarium_app', 'Wähle den Etiketten-Ausschnitt — fixes Hochformat-Verhältnis.') }}
 			</p>
 			<div v-if="imageSrc" class="crop-dialog__container">
 				<VueCropper
@@ -24,9 +24,9 @@
 				/>
 			</div>
 			<div class="crop-dialog__actions">
-				<NcButton @click="cancel">{{ t('vinarium', 'Abbrechen') }}</NcButton>
+				<NcButton @click="cancel">{{ t('vinarium_app', 'Abbrechen') }}</NcButton>
 				<NcButton variant="primary" :disabled="!imageSrc || saving" @click="confirm">
-					{{ t('vinarium', 'Übernehmen') }}
+					{{ t('vinarium_app', 'Übernehmen') }}
 				</NcButton>
 			</div>
 			<p v-if="errorMsg" class="crop-dialog__error">{{ errorMsg }}</p>
@@ -110,12 +110,12 @@ watch(() => [props.open, props.file], ([isOpen, file]) => {
 			if (decodable) {
 				imageSrc.value = src
 			} else {
-				errorMsg.value = t('vinarium', 'Dieses Bildformat kann dein Browser nicht anzeigen (z. B. HEIC vom iPhone). Bitte lade das Foto als JPG oder PNG hoch.')
+				errorMsg.value = t('vinarium_app', 'Dieses Bildformat kann dein Browser nicht anzeigen (z. B. HEIC vom iPhone). Bitte lade das Foto als JPG oder PNG hoch.')
 			}
 		}
 		reader.onerror = () => {
 			if (seq !== loadSeq) return
-			errorMsg.value = t('vinarium', 'Datei konnte nicht gelesen werden')
+			errorMsg.value = t('vinarium_app', 'Datei konnte nicht gelesen werden')
 		}
 		reader.readAsDataURL(file)
 	} else if (!isOpen) {
@@ -141,7 +141,7 @@ function confirm() {
 		canvas.toBlob(blob => {
 			if (!blob) {
 				saving.value = false
-				errorMsg.value = t('vinarium', 'Zuschneiden fehlgeschlagen')
+				errorMsg.value = t('vinarium_app', 'Zuschneiden fehlgeschlagen')
 				return
 			}
 			const sourceName = props.file?.name?.replace(/\.[^.]+$/, '') || 'photo'
@@ -151,7 +151,7 @@ function confirm() {
 		}, 'image/jpeg', 0.92)
 	} catch (e) {
 		saving.value = false
-		errorMsg.value = t('vinarium', 'Zuschneiden fehlgeschlagen')
+		errorMsg.value = t('vinarium_app', 'Zuschneiden fehlgeschlagen')
 		console.error('Crop error:', e)
 	}
 }

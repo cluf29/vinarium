@@ -1,5 +1,5 @@
 OC.L10N.register(
-    "vinarium",
+    "vinarium_app",
     {
     "Jahrgangsnotizen" : "Notes du millésime",
     "Hier landen nur Angaben, die diesen Jahrgang betreffen — Wetter/Lese, jahrgangsspezifische Bewertungen, Trinkfenster. Allgemeines zur Cuvée gehört in Schritt 2." : "N'indiquez ici que les informations propres à ce millésime — météo/vendanges, notes spécifiques au millésime, fenêtre de dégustation. Les remarques générales sur la cuvée vont à l'étape 2.",

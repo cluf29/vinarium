@@ -2,7 +2,7 @@
 <info xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
       xsi:noNamespaceSchemaLocation="https://apps.nextcloud.com/schema/apps/info.xsd">
 
-    <id>vinarium</id>
+    <id>vinarium_app</id>
     <name>Vinarium</name>
     <summary>Gestion de cave à vin privée</summary>
     <description><![CDATA[
@@ -58,7 +58,7 @@ Application Nextcloud privée pour gérer une cave à vin : inventaire, emplacem
     <navigations>
         <navigation>
             <name>Vinarium</name>
-            <route>vinarium.page.index</route>
+            <route>vinarium_app.page.index</route>
             <icon>app.svg</icon>
             <order>10</order>
         </navigation>

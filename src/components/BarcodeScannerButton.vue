@@ -6,8 +6,8 @@
 	<NcButton
 		variant="tertiary"
 		:disabled="disabled"
-		:aria-label="t('vinarium', 'Barcode scannen')"
-		:title="t('vinarium', 'Barcode scannen')"
+		:aria-label="t('vinarium_app', 'Barcode scannen')"
+		:title="t('vinarium_app', 'Barcode scannen')"
 		class="barcode-scanner__trigger"
 		@click="openScanner"
 	>
@@ -18,12 +18,12 @@
 
 	<NcDialog
 		:open="open"
-		:name="t('vinarium', 'Barcode scannen')"
+		:name="t('vinarium_app', 'Barcode scannen')"
 		@update:open="onUpdateOpen"
 	>
 		<div class="barcode-scanner">
 			<template v-if="mode === 'camera'">
-				<p class="barcode-scanner__hint">{{ t('vinarium', 'Barcode vor die Kamera halten') }}</p>
+				<p class="barcode-scanner__hint">{{ t('vinarium_app', 'Barcode vor die Kamera halten') }}</p>
 				<video ref="videoEl" class="barcode-scanner__video" playsinline muted autoplay />
 			</template>
 			<template v-else>
@@ -35,12 +35,12 @@
 						class="barcode-scanner__input"
 						inputmode="numeric"
 						autocomplete="off"
-						:placeholder="t('vinarium', 'Barcode eingeben')"
-						:aria-label="t('vinarium', 'Barcode eingeben')"
+						:placeholder="t('vinarium_app', 'Barcode eingeben')"
+						:aria-label="t('vinarium_app', 'Barcode eingeben')"
 						@keyup.enter="submitManual"
 					>
 					<NcButton variant="primary" :disabled="normalizedManual === ''" @click="submitManual">
-						{{ t('vinarium', 'Übernehmen') }}
+						{{ t('vinarium_app', 'Übernehmen') }}
 					</NcButton>
 				</div>
 			</template>
@@ -48,7 +48,7 @@
 
 		<template #actions>
 			<NcButton variant="secondary" @click="close">
-				{{ t('vinarium', 'Abbrechen') }}
+				{{ t('vinarium_app', 'Abbrechen') }}
 			</NcButton>
 		</template>
 	</NcDialog>
@@ -164,9 +164,9 @@ function describeCameraError(err: unknown): string {
 		? String((err as { name?: unknown }).name)
 		: ''
 	if (name === 'NotAllowedError' || name === 'PermissionDeniedError' || name === 'SecurityError') {
-		return t('vinarium', 'Kamerazugriff verweigert. Bitte erlaube den Zugriff oder gib den Barcode manuell ein.')
+		return t('vinarium_app', 'Kamerazugriff verweigert. Bitte erlaube den Zugriff oder gib den Barcode manuell ein.')
 	}
-	return t('vinarium', 'Kamera konnte nicht gestartet werden. Bitte gib den Barcode manuell ein.')
+	return t('vinarium_app', 'Kamera konnte nicht gestartet werden. Bitte gib den Barcode manuell ein.')
 }
 
 function finish(code: string, gen: number) {
@@ -201,7 +201,7 @@ async function startCamera(ctor: BarcodeDetectorCtor, gen: number) {
 		const detector = await createDetector(ctor)
 		if (!open.value || gen !== generation) return
 		if (!detector || !navigator.mediaDevices?.getUserMedia) {
-			showManual(t('vinarium', 'Kamera nicht verfügbar. Bitte gib den Barcode manuell ein.'))
+			showManual(t('vinarium_app', 'Kamera nicht verfügbar. Bitte gib den Barcode manuell ein.'))
 			return
 		}
 		const mediaStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' }, audio: false })
@@ -217,7 +217,7 @@ async function startCamera(ctor: BarcodeDetectorCtor, gen: number) {
 		}
 		const video = videoEl.value
 		if (!video) {
-			showManual(t('vinarium', 'Kamera konnte nicht gestartet werden. Bitte gib den Barcode manuell ein.'))
+			showManual(t('vinarium_app', 'Kamera konnte nicht gestartet werden. Bitte gib den Barcode manuell ein.'))
 			return
 		}
 		video.srcObject = mediaStream
@@ -244,7 +244,7 @@ async function openScanner() {
 	message.value = ''
 	const ctor = getDetectorCtor()
 	if (!ctor) {
-		showManual(t('vinarium', 'Kamera nicht verfügbar. Bitte gib den Barcode manuell ein.'))
+		showManual(t('vinarium_app', 'Kamera nicht verfügbar. Bitte gib den Barcode manuell ein.'))
 		return
 	}
 	mode.value = 'camera'

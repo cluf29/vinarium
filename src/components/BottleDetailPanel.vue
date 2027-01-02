@@ -8,7 +8,7 @@
 	>
 		<div class="bd-modal">
 			<div v-if="loading" class="bd-loading">
-				<p :id="titleId" class="muted">{{ t('vinarium', 'Laden…') }}</p>
+				<p :id="titleId" class="muted">{{ t('vinarium_app', 'Laden…') }}</p>
 			</div>
 
 			<template v-else-if="detail">
@@ -18,14 +18,14 @@
 						<button
 							class="bd-nav-btn"
 							:disabled="navIndex <= 0"
-							:title="t('vinarium', 'Vorherige Flasche')"
+							:title="t('vinarium_app', 'Vorherige Flasche')"
 							@click="navigate(-1)"
 						>‹</button>
 						<span v-if="totalCount > 1" class="bd-nav-counter">{{ navIndex + 1 }} / {{ totalCount }}</span>
 						<button
 							class="bd-nav-btn"
 							:disabled="navIndex < 0 || navIndex >= totalCount - 1"
-							:title="t('vinarium', 'Nächste Flasche')"
+							:title="t('vinarium_app', 'Nächste Flasche')"
 							@click="navigate(1)"
 						>›</button>
 					</div>
@@ -40,7 +40,7 @@
 				</div>
 
 				<!-- Tabs (look identical to InventoryView .subtabs) -->
-				<nav class="bd-subtabs" role="tablist" :aria-label="t('vinarium', 'Detail-Reiter')">
+				<nav class="bd-subtabs" role="tablist" :aria-label="t('vinarium_app', 'Detail-Reiter')">
 					<button
 						v-for="tab in tabs"
 						:key="tab.key"
@@ -70,41 +70,41 @@
 						</div>
 
 						<dl class="bd-kv">
-							<div class="bd-kv-group">{{ t('vinarium', 'Status') }}</div>
-							<dt>{{ t('vinarium', 'Status') }}</dt>
-							<dd>{{ t('vinarium', BOTTLE_STATUS_LABELS[detail.status as BottleStatus] ?? detail.status) }}</dd>
+							<div class="bd-kv-group">{{ t('vinarium_app', 'Status') }}</div>
+							<dt>{{ t('vinarium_app', 'Status') }}</dt>
+							<dd>{{ t('vinarium_app', BOTTLE_STATUS_LABELS[detail.status as BottleStatus] ?? detail.status) }}</dd>
 							<template v-if="detail.slot_id !== null">
-								<dt>{{ t('vinarium', 'Slot') }}</dt>
+								<dt>{{ t('vinarium_app', 'Slot') }}</dt>
 								<dd>
 									{{ detail.compartment_label }}
 									<span class="muted">
-										· {{ t('vinarium', 'Ebene') }} {{ (detail.slot_level ?? 0) + 1 }}
-										· {{ detail.slot_row === 'back' ? t('vinarium', 'Hinten') : t('vinarium', 'Vorne') }}
-										· {{ t('vinarium', 'Platz') }} {{ (detail.slot_column ?? 0) + 1 }}
+										· {{ t('vinarium_app', 'Ebene') }} {{ (detail.slot_level ?? 0) + 1 }}
+										· {{ detail.slot_row === 'back' ? t('vinarium_app', 'Hinten') : t('vinarium_app', 'Vorne') }}
+										· {{ t('vinarium_app', 'Platz') }} {{ (detail.slot_column ?? 0) + 1 }}
 									</span>
 								</dd>
 							</template>
 
 							<template v-if="detail.appellation || detail.grape_varieties || detail.sweetness || detail.alcohol_percent || detail.drink_from_year || detail.drink_until_year">
-								<div class="bd-kv-group">{{ t('vinarium', 'Wein') }}</div>
+								<div class="bd-kv-group">{{ t('vinarium_app', 'Wein') }}</div>
 								<template v-if="detail.appellation">
-									<dt>{{ t('vinarium', 'Appellation') }}</dt>
+									<dt>{{ t('vinarium_app', 'Appellation') }}</dt>
 									<dd>{{ detail.appellation }}</dd>
 								</template>
 								<template v-if="detail.grape_varieties">
-									<dt>{{ t('vinarium', 'Rebsorten') }}</dt>
+									<dt>{{ t('vinarium_app', 'Rebsorten') }}</dt>
 									<dd>{{ detail.grape_varieties }}</dd>
 								</template>
 								<template v-if="detail.sweetness">
-									<dt>{{ t('vinarium', 'Süße') }}</dt>
-									<dd>{{ t('vinarium', SWEETNESS_LABELS[detail.sweetness]) }}</dd>
+									<dt>{{ t('vinarium_app', 'Süße') }}</dt>
+									<dd>{{ t('vinarium_app', SWEETNESS_LABELS[detail.sweetness]) }}</dd>
 								</template>
 								<template v-if="detail.alcohol_percent">
-									<dt>{{ t('vinarium', 'Alkohol') }}</dt>
+									<dt>{{ t('vinarium_app', 'Alkohol') }}</dt>
 									<dd>{{ detail.alcohol_percent }} %</dd>
 								</template>
 								<template v-if="detail.drink_from_year || detail.drink_until_year">
-									<dt>{{ t('vinarium', 'Trinkfenster') }}</dt>
+									<dt>{{ t('vinarium_app', 'Trinkfenster') }}</dt>
 									<dd>
 										<span v-if="detail.drink_from_year">{{ detail.drink_from_year }}</span>
 										<span v-if="detail.drink_from_year && detail.drink_until_year"> – </span>
@@ -112,89 +112,89 @@
 									</dd>
 								</template>
 								<template v-if="detail.external_rating">
-									<dt>{{ t('vinarium', 'Externe Bewertung') }}</dt>
+									<dt>{{ t('vinarium_app', 'Externe Bewertung') }}</dt>
 									<dd>{{ detail.external_rating }}<span v-if="detail.external_rating_source" class="muted"> ({{ detail.external_rating_source }})</span></dd>
 								</template>
 							</template>
 
-							<div class="bd-kv-group">{{ t('vinarium', 'Kauf') }}</div>
-							<dt>{{ t('vinarium', 'Datum') }}</dt>
+							<div class="bd-kv-group">{{ t('vinarium_app', 'Kauf') }}</div>
+							<dt>{{ t('vinarium_app', 'Datum') }}</dt>
 							<dd>{{ formatDate(detail.purchased_at) }}</dd>
 							<template v-if="detail.vendor">
-								<dt>{{ t('vinarium', 'Händler') }}</dt>
+								<dt>{{ t('vinarium_app', 'Händler') }}</dt>
 								<dd>{{ detail.vendor }}</dd>
 							</template>
 							<template v-if="detail.unit_price !== null">
-								<dt>{{ t('vinarium', 'Preis') }}</dt>
+								<dt>{{ t('vinarium_app', 'Preis') }}</dt>
 								<dd>{{ detail.unit_price!.toFixed(2) }} {{ detail.currency ?? '€' }}</dd>
 							</template>
-							<dt>{{ t('vinarium', 'Größe') }}</dt>
-							<dd>{{ t('vinarium', BOTTLE_SIZE_LABELS[detail.bottle_size_ml as BottleSizeMl] ?? detail.bottle_size_ml + ' ml') }}</dd>
+							<dt>{{ t('vinarium_app', 'Größe') }}</dt>
+							<dd>{{ t('vinarium_app', BOTTLE_SIZE_LABELS[detail.bottle_size_ml as BottleSizeMl] ?? detail.bottle_size_ml + ' ml') }}</dd>
 						</dl>
 					</div>
 				</div>
 
 				<!-- Tab: Weingut -->
 				<form v-if="activeTab === 'producer'" id="bd-panel-producer" role="tabpanel" aria-labelledby="bd-tab-producer" class="bd-panel bd-form" @submit.prevent="saveSection">
-					<p class="bd-scope">{{ t('vinarium', 'Wirkt auf alle Flaschen dieses Weinguts.') }}</p>
+					<p class="bd-scope">{{ t('vinarium_app', 'Wirkt auf alle Flaschen dieses Weinguts.') }}</p>
 					<div class="bd-form-grid">
-						<label class="bd-full"><span>{{ t('vinarium', 'Name') }}</span><input v-model="form.producer_name" required /></label>
-						<label><span>{{ t('vinarium', 'Land') }}</span><input v-model="form.producer_country" /></label>
-						<label><span>{{ t('vinarium', 'Region') }}</span><input v-model="form.producer_region" /></label>
-						<label class="bd-full"><span>{{ t('vinarium', 'Website') }}</span><input v-model="form.producer_website" type="url" placeholder="https://…" /></label>
+						<label class="bd-full"><span>{{ t('vinarium_app', 'Name') }}</span><input v-model="form.producer_name" required /></label>
+						<label><span>{{ t('vinarium_app', 'Land') }}</span><input v-model="form.producer_country" /></label>
+						<label><span>{{ t('vinarium_app', 'Region') }}</span><input v-model="form.producer_region" /></label>
+						<label class="bd-full"><span>{{ t('vinarium_app', 'Website') }}</span><input v-model="form.producer_website" type="url" placeholder="https://…" /></label>
 					</div>
 					<p v-if="editError" class="bd-error">{{ editError }}</p>
 				</form>
 
 				<!-- Tab: Wein -->
 				<form v-if="activeTab === 'wine'" id="bd-panel-wine" role="tabpanel" aria-labelledby="bd-tab-wine" class="bd-panel bd-form" @submit.prevent="saveSection">
-					<p class="bd-scope">{{ t('vinarium', 'Wirkt auf alle Flaschen dieses Weins.') }}</p>
+					<p class="bd-scope">{{ t('vinarium_app', 'Wirkt auf alle Flaschen dieses Weins.') }}</p>
 					<div class="bd-form-grid">
-						<label class="bd-full"><span>{{ t('vinarium', 'Wein-Name') }}</span><input v-model="form.wine_name" required /></label>
-						<label><span>{{ t('vinarium', 'Farbe') }}</span>
+						<label class="bd-full"><span>{{ t('vinarium_app', 'Wein-Name') }}</span><input v-model="form.wine_name" required /></label>
+						<label><span>{{ t('vinarium_app', 'Farbe') }}</span>
 							<select v-model="form.wine_color">
-								<option v-for="c in WINE_COLORS" :key="c" :value="c">{{ t('vinarium', WINE_COLOR_LABELS[c]) }}</option>
+								<option v-for="c in WINE_COLORS" :key="c" :value="c">{{ t('vinarium_app', WINE_COLOR_LABELS[c]) }}</option>
 							</select>
 						</label>
-						<label class="bd-full"><span>{{ t('vinarium', 'Appellation') }}</span><input v-model="form.appellation" /></label>
+						<label class="bd-full"><span>{{ t('vinarium_app', 'Appellation') }}</span><input v-model="form.appellation" /></label>
 					</div>
 					<p v-if="editError" class="bd-error">{{ editError }}</p>
 				</form>
 
 				<!-- Tab: Jahrgang -->
 				<form v-if="activeTab === 'vintage'" id="bd-panel-vintage" role="tabpanel" aria-labelledby="bd-tab-vintage" class="bd-panel bd-form" @submit.prevent="saveSection">
-					<p class="bd-scope">{{ t('vinarium', 'Wirkt auf alle Flaschen dieses Jahrgangs.') }}</p>
+					<p class="bd-scope">{{ t('vinarium_app', 'Wirkt auf alle Flaschen dieses Jahrgangs.') }}</p>
 					<div class="bd-form-grid">
-						<label><span>{{ t('vinarium', 'Jahr') }}</span><input v-model.number="form.year" type="number" required /></label>
-						<label><span>{{ t('vinarium', 'Alkohol (%)') }}</span><input v-model.number="form.alcohol_percent" type="number" step="0.1" /></label>
-						<label class="bd-full"><span>{{ t('vinarium', 'Rebsorten') }}</span><input v-model="form.grape_varieties" /></label>
-						<label><span>{{ t('vinarium', 'Süße') }}</span>
+						<label><span>{{ t('vinarium_app', 'Jahr') }}</span><input v-model.number="form.year" type="number" required /></label>
+						<label><span>{{ t('vinarium_app', 'Alkohol (%)') }}</span><input v-model.number="form.alcohol_percent" type="number" step="0.1" /></label>
+						<label class="bd-full"><span>{{ t('vinarium_app', 'Rebsorten') }}</span><input v-model="form.grape_varieties" /></label>
+						<label><span>{{ t('vinarium_app', 'Süße') }}</span>
 							<select v-model="form.sweetness">
-								<option value="">{{ t('vinarium', '— nicht angegeben —') }}</option>
-								<option v-for="s in SWEETNESS_VALUES" :key="s" :value="s">{{ t('vinarium', SWEETNESS_LABELS[s]) }}</option>
+								<option value="">{{ t('vinarium_app', '— nicht angegeben —') }}</option>
+								<option v-for="s in SWEETNESS_VALUES" :key="s" :value="s">{{ t('vinarium_app', SWEETNESS_LABELS[s]) }}</option>
 							</select>
 						</label>
-						<label><span>{{ t('vinarium', 'Trinken ab') }}</span><input v-model.number="form.drink_from_year" type="number" /></label>
-						<label><span>{{ t('vinarium', 'Trinken bis') }}</span><input v-model.number="form.drink_until_year" type="number" /></label>
-						<label><span>{{ t('vinarium', 'Externe Bewertung') }}</span><input v-model.number="form.external_rating" type="number" step="0.1" /></label>
-						<label><span>{{ t('vinarium', 'Quelle') }}</span><input v-model="form.external_rating_source" /></label>
+						<label><span>{{ t('vinarium_app', 'Trinken ab') }}</span><input v-model.number="form.drink_from_year" type="number" /></label>
+						<label><span>{{ t('vinarium_app', 'Trinken bis') }}</span><input v-model.number="form.drink_until_year" type="number" /></label>
+						<label><span>{{ t('vinarium_app', 'Externe Bewertung') }}</span><input v-model.number="form.external_rating" type="number" step="0.1" /></label>
+						<label><span>{{ t('vinarium_app', 'Quelle') }}</span><input v-model="form.external_rating_source" /></label>
 					</div>
 					<p v-if="editError" class="bd-error">{{ editError }}</p>
 				</form>
 
 				<!-- Tab: Kauf -->
 				<form v-if="activeTab === 'purchase'" id="bd-panel-purchase" role="tabpanel" aria-labelledby="bd-tab-purchase" class="bd-panel bd-form" @submit.prevent="saveSection">
-					<p class="bd-scope">{{ t('vinarium', 'Wirkt auf alle Flaschen dieser Charge.') }}</p>
+					<p class="bd-scope">{{ t('vinarium_app', 'Wirkt auf alle Flaschen dieser Charge.') }}</p>
 					<div class="bd-form-grid">
-						<label><span>{{ t('vinarium', 'Kaufdatum') }}</span><input v-model="form.purchased_at" type="date" /></label>
-						<label><span>{{ t('vinarium', 'Größe') }}</span>
+						<label><span>{{ t('vinarium_app', 'Kaufdatum') }}</span><input v-model="form.purchased_at" type="date" /></label>
+						<label><span>{{ t('vinarium_app', 'Größe') }}</span>
 							<select v-model.number="form.bottle_size_ml">
-								<option v-for="(label, key) in BOTTLE_SIZE_LABELS" :key="key" :value="Number(key)">{{ t('vinarium', label) }}</option>
+								<option v-for="(label, key) in BOTTLE_SIZE_LABELS" :key="key" :value="Number(key)">{{ t('vinarium_app', label) }}</option>
 							</select>
 						</label>
-						<label class="bd-full"><span>{{ t('vinarium', 'Händler') }}</span><input v-model="form.vendor" /></label>
-						<label><span>{{ t('vinarium', 'Preis') }}</span><input v-model.number="form.unit_price" type="number" step="0.01" /></label>
-						<label><span>{{ t('vinarium', 'Währung') }}</span><input v-model="form.currency" maxlength="3" /></label>
+						<label class="bd-full"><span>{{ t('vinarium_app', 'Händler') }}</span><input v-model="form.vendor" /></label>
+						<label><span>{{ t('vinarium_app', 'Preis') }}</span><input v-model.number="form.unit_price" type="number" step="0.01" /></label>
+						<label><span>{{ t('vinarium_app', 'Währung') }}</span><input v-model="form.currency" maxlength="3" /></label>
 					</div>
 					<p v-if="editError" class="bd-error">{{ editError }}</p>
 				</form>
@@ -202,19 +202,19 @@
 				<!-- Footer -->
 				<div class="bd-foot">
 					<div class="bd-foot-left">
-						<NcButton v-if="detail.status === 'in_storage'" @click="$emit('uncork', detail.id)">{{ t('vinarium', 'Entkorken') }}</NcButton>
-						<NcButton v-if="detail.status === 'in_storage'" @click="$emit('gift', detail.id)">{{ t('vinarium', 'Verschenken') }}</NcButton>
-						<NcButton v-if="detail.status === 'in_storage'" @click="$emit('lose', detail.id)">{{ t('vinarium', 'Verloren') }}</NcButton>
+						<NcButton v-if="detail.status === 'in_storage'" @click="$emit('uncork', detail.id)">{{ t('vinarium_app', 'Entkorken') }}</NcButton>
+						<NcButton v-if="detail.status === 'in_storage'" @click="$emit('gift', detail.id)">{{ t('vinarium_app', 'Verschenken') }}</NcButton>
+						<NcButton v-if="detail.status === 'in_storage'" @click="$emit('lose', detail.id)">{{ t('vinarium_app', 'Verloren') }}</NcButton>
 					</div>
 					<div class="bd-foot-right">
-						<NcButton @click="$emit('close')">{{ t('vinarium', 'Schließen') }}</NcButton>
+						<NcButton @click="$emit('close')">{{ t('vinarium_app', 'Schließen') }}</NcButton>
 						<NcButton
 							v-if="activeTab !== 'bottle'"
 							variant="primary"
 							:disabled="saving"
 							@click="saveSection"
 						>
-							{{ saving ? t('vinarium', 'Speichert…') : t('vinarium', 'Speichern') }}
+							{{ saving ? t('vinarium_app', 'Speichert…') : t('vinarium_app', 'Speichern') }}
 						</NcButton>
 					</div>
 				</div>
@@ -306,11 +306,11 @@ const form = ref<SectionForm>({})
 const open = computed(() => props.bottleId !== null)
 
 const tabs: { key: TabKey, label: string }[] = [
-	{ key: 'bottle', label: t('vinarium', 'Flasche') },
-	{ key: 'producer', label: t('vinarium', 'Weingut') },
-	{ key: 'wine', label: t('vinarium', 'Wein') },
-	{ key: 'vintage', label: t('vinarium', 'Jahrgang') },
-	{ key: 'purchase', label: t('vinarium', 'Kauf') },
+	{ key: 'bottle', label: t('vinarium_app', 'Flasche') },
+	{ key: 'producer', label: t('vinarium_app', 'Weingut') },
+	{ key: 'wine', label: t('vinarium_app', 'Wein') },
+	{ key: 'vintage', label: t('vinarium_app', 'Jahrgang') },
+	{ key: 'purchase', label: t('vinarium_app', 'Kauf') },
 ]
 
 const navIndex = computed(() => {
@@ -347,7 +347,7 @@ watch(() => props.bottleId, async (id) => {
 		detail.value = loaded
 		prefillForm()
 	} catch (e) {
-		error.value = errorMessage(e, t('vinarium', 'Fehler beim Laden'))
+		error.value = errorMessage(e, t('vinarium_app', 'Fehler beim Laden'))
 	} finally {
 		loading.value = false
 	}
@@ -439,7 +439,7 @@ async function saveSection() {
 		prefillForm()
 		emit('data-changed')
 	} catch (e) {
-		editError.value = errorMessage(e, t('vinarium', 'Speichern fehlgeschlagen'))
+		editError.value = errorMessage(e, t('vinarium_app', 'Speichern fehlgeschlagen'))
 	} finally {
 		saving.value = false
 	}

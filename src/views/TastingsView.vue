@@ -1,31 +1,31 @@
 <template>
 	<div class="tastings-view">
 		<header class="tastings-view__header">
-			<h2>{{ t('vinarium', 'Verkostungen') }}</h2>
-			<NcButton variant="primary" @click="openPicker">{{ t('vinarium', 'Flasche entkorken') }}</NcButton>
+			<h2>{{ t('vinarium_app', 'Verkostungen') }}</h2>
+			<NcButton variant="primary" @click="openPicker">{{ t('vinarium_app', 'Flasche entkorken') }}</NcButton>
 		</header>
 
 		<!-- KPI-Reihe -->
-		<section v-if="stats" class="kpis" :aria-label="t('vinarium', 'Kennzahlen')">
+		<section v-if="stats" class="kpis" :aria-label="t('vinarium_app', 'Kennzahlen')">
 			<article class="kpi">
-				<div class="kpi__label">{{ t('vinarium', 'Verkostungen {y}', { y: stats.year }) }}</div>
+				<div class="kpi__label">{{ t('vinarium_app', 'Verkostungen {y}', { y: stats.year }) }}</div>
 				<div class="kpi__value">{{ stats.count_year }}</div>
 				<div class="kpi__sub">
-					{{ t('vinarium', 'davon {n} im {month}', { n: stats.count_current_month, month: monthName }) }}
+					{{ t('vinarium_app', 'davon {n} im {month}', { n: stats.count_current_month, month: monthName }) }}
 				</div>
 			</article>
 			<article class="kpi">
-				<div class="kpi__label">{{ t('vinarium', 'Ø Bewertung') }}</div>
+				<div class="kpi__label">{{ t('vinarium_app', 'Ø Bewertung') }}</div>
 				<div class="kpi__value">
 					<template v-if="stats.avg_rating !== null">
 						{{ Number(stats.avg_rating).toFixed(1) }} <small>/ 10</small>
 					</template>
 					<span v-else class="kpi__empty">—</span>
 				</div>
-				<div class="kpi__sub">{{ t('vinarium', 'über alle Verkostungen') }}</div>
+				<div class="kpi__sub">{{ t('vinarium_app', 'über alle Verkostungen') }}</div>
 			</article>
 			<article class="kpi">
-				<div class="kpi__label">{{ t('vinarium', 'Bester Wein') }}</div>
+				<div class="kpi__label">{{ t('vinarium_app', 'Bester Wein') }}</div>
 				<div v-if="stats.best_wine" class="kpi__best">
 					<div class="kpi__best-meta">
 						<span class="kpi__best-producer">{{ stats.best_wine.producer_name }}</span>
@@ -38,34 +38,34 @@
 				</div>
 				<template v-else>
 					<div class="kpi__value"><span class="kpi__empty">—</span></div>
-					<div class="kpi__sub">{{ t('vinarium', 'noch keine Bewertung') }}</div>
+					<div class="kpi__sub">{{ t('vinarium_app', 'noch keine Bewertung') }}</div>
 				</template>
 			</article>
 			<article class="kpi">
-				<div class="kpi__label">{{ t('vinarium', 'Mit Fotos') }}</div>
+				<div class="kpi__label">{{ t('vinarium_app', 'Mit Fotos') }}</div>
 				<div class="kpi__value">
 					{{ stats.with_photos_count }} <small>/ {{ stats.total_count }}</small>
 				</div>
 				<div class="kpi__sub">
-					{{ t('vinarium', '{p}% dokumentiert', { p: photosPercent }) }}
+					{{ t('vinarium_app', '{p}% dokumentiert', { p: photosPercent }) }}
 				</div>
 			</article>
 		</section>
 
-		<p v-if="loading" class="muted">{{ t('vinarium', 'Laden…') }}</p>
+		<p v-if="loading" class="muted">{{ t('vinarium_app', 'Laden…') }}</p>
 		<p v-else-if="loadError" class="picker-error">{{ loadError }}</p>
-		<p v-else-if="tastings.length === 0" class="empty">{{ t('vinarium', 'Noch keine Verkostungen erfasst.') }}</p>
+		<p v-else-if="tastings.length === 0" class="empty">{{ t('vinarium_app', 'Noch keine Verkostungen erfasst.') }}</p>
 		<div v-else class="table-card">
 		<table class="tastings-table">
 			<thead>
 				<tr>
-					<th>{{ t('vinarium', 'Datum') }}</th>
-					<th>{{ t('vinarium', 'Weingut') }}</th>
-					<th>{{ t('vinarium', 'Wein') }}</th>
-					<th>{{ t('vinarium', 'Jahrgang') }}</th>
-					<th>{{ t('vinarium', 'Bewertung') }}</th>
-					<th>{{ t('vinarium', 'Anlass') }}</th>
-					<th>{{ t('vinarium', 'Notizen') }}</th>
+					<th>{{ t('vinarium_app', 'Datum') }}</th>
+					<th>{{ t('vinarium_app', 'Weingut') }}</th>
+					<th>{{ t('vinarium_app', 'Wein') }}</th>
+					<th>{{ t('vinarium_app', 'Jahrgang') }}</th>
+					<th>{{ t('vinarium_app', 'Bewertung') }}</th>
+					<th>{{ t('vinarium_app', 'Anlass') }}</th>
+					<th>{{ t('vinarium_app', 'Notizen') }}</th>
 					<th class="photo-col"></th>
 				</tr>
 			</thead>
@@ -76,7 +76,7 @@
 					<td>
 						<span class="dot" :style="{ background: cssColorFor(tasting.wine_color) }" />
 						{{ tasting.wine_name }}
-						<span v-if="tasting.sweetness" class="chip--swt">{{ t('vinarium', SWEETNESS_LABELS[tasting.sweetness]) }}</span>
+						<span v-if="tasting.sweetness" class="chip--swt">{{ t('vinarium_app', SWEETNESS_LABELS[tasting.sweetness]) }}</span>
 					</td>
 					<td>{{ tasting.year }}</td>
 					<td>
@@ -94,7 +94,7 @@
 						<span
 							v-if="tasting.photo_file_ids && tasting.photo_file_ids.length > 0"
 							class="photo-badge"
-							:title="t('vinarium', 'Fotos ({count})', { count: tasting.photo_file_ids.length })"
+							:title="t('vinarium_app', 'Fotos ({count})', { count: tasting.photo_file_ids.length })"
 						>
 							<svg class="photo-badge__icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 								<path d="M4,4H7L9,2H15L17,4H20A2,2 0 0,1 22,6V18A2,2 0 0,1 20,20H4A2,2 0 0,1 2,18V6A2,2 0 0,1 4,4M12,7A5,5 0 0,0 7,12A5,5 0 0,0 12,17A5,5 0 0,0 17,12A5,5 0 0,0 12,7M12,9A3,3 0 0,1 15,12A3,3 0 0,1 12,15A3,3 0 0,1 9,12A3,3 0 0,1 12,9Z" />
@@ -110,13 +110,13 @@
 		<!-- Bottle picker dialog -->
 		<NcDialog
 			:open="pickerOpen"
-			:name="t('vinarium', 'Flasche entkorken')"
+			:name="t('vinarium_app', 'Flasche entkorken')"
 			@update:open="pickerOpen = false"
 		>
 			<div class="picker">
-				<p v-if="pickerLoading" class="muted">{{ t('vinarium', 'Laden…') }}</p>
+				<p v-if="pickerLoading" class="muted">{{ t('vinarium_app', 'Laden…') }}</p>
 				<p v-else-if="pickerError" class="picker-error">{{ pickerError }}</p>
-				<p v-else-if="pickerBottles.length === 0" class="empty">{{ t('vinarium', 'Keine Flaschen im Bestand.') }}</p>
+				<p v-else-if="pickerBottles.length === 0" class="empty">{{ t('vinarium_app', 'Keine Flaschen im Bestand.') }}</p>
 				<ul v-else class="picker-list">
 					<li
 						v-for="b in pickerBottles"
@@ -130,9 +130,9 @@
 				</ul>
 			</div>
 			<template #actions>
-				<NcButton @click="pickerOpen = false">{{ t('vinarium', 'Abbrechen') }}</NcButton>
+				<NcButton @click="pickerOpen = false">{{ t('vinarium_app', 'Abbrechen') }}</NcButton>
 				<NcButton variant="primary" :disabled="!pickerSelectedId" @click="startUncork">
-					{{ t('vinarium', 'Entkorken') }}
+					{{ t('vinarium_app', 'Entkorken') }}
 				</NcButton>
 			</template>
 		</NcDialog>
@@ -190,7 +190,7 @@ const MONTHS_DE = [
 const monthName = computed(() => {
 	const m = stats.value?.month
 	if (!m || m < 1 || m > 12) return ''
-	return t('vinarium', MONTHS_DE[m - 1])
+	return t('vinarium_app', MONTHS_DE[m - 1])
 })
 
 const photosPercent = computed(() => {
@@ -252,7 +252,7 @@ async function openPicker() {
 	try {
 		pickerBottles.value = await listBottles({ status: 'in_storage' })
 	} catch (e) {
-		pickerError.value = errorMessage(e, t('vinarium', 'Flaschen konnten nicht geladen werden'))
+		pickerError.value = errorMessage(e, t('vinarium_app', 'Flaschen konnten nicht geladen werden'))
 	} finally {
 		pickerLoading.value = false
 	}
@@ -286,7 +286,7 @@ onMounted(async () => {
 		])
 		tastings.value = list
 	} catch (e) {
-		loadError.value = errorMessage(e, t('vinarium', 'Fehler beim Laden'))
+		loadError.value = errorMessage(e, t('vinarium_app', 'Fehler beim Laden'))
 	} finally {
 		loading.value = false
 	}

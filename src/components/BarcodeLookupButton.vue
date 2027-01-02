@@ -50,8 +50,8 @@ const isValidCode = computed(() =>
 )
 const canLookup = computed(() => !props.disabled && !loading.value && isValidCode.value)
 const buttonLabel = computed(() => loading.value
-	? t('vinarium', 'Suche läuft …')
-	: t('vinarium', 'Online suchen'))
+	? t('vinarium_app', 'Suche läuft …')
+	: t('vinarium_app', 'Online suchen'))
 
 watch(() => props.code, () => {
 	// A response for an earlier barcode must not overwrite the new input.
@@ -74,11 +74,11 @@ async function lookup() {
 			return
 		}
 		messageKind.value = 'info'
-		message.value = t('vinarium', 'Nicht in Open Food Facts gefunden')
+		message.value = t('vinarium_app', 'Nicht in Open Food Facts gefunden')
 	} catch {
 		if (id !== requestId) return
 		messageKind.value = 'error'
-		message.value = t('vinarium', 'Online-Suche nicht möglich (offline oder Server nicht erreichbar)')
+		message.value = t('vinarium_app', 'Online-Suche nicht möglich (offline oder Server nicht erreichbar)')
 	} finally {
 		if (id === requestId) loading.value = false
 	}

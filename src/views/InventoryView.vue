@@ -1,22 +1,22 @@
 <template>
 	<div class="inventory-view">
 		<header class="inventory-view__header">
-			<h2>{{ t('vinarium', 'Bestand') }}</h2>
+			<h2>{{ t('vinarium_app', 'Bestand') }}</h2>
 			<span v-if="stats" class="inventory-view__subtitle">
 				{{ headerSubtitle }}
 			</span>
 			<div class="inventory-view__sp"></div>
-			<NcButton variant="primary" @click="wizardOpen = true">{{ t('vinarium', '+ Kauf erfassen') }}</NcButton>
-			<NcActions :aria-label="t('vinarium', 'Weitere Aktionen')">
+			<NcButton variant="primary" @click="wizardOpen = true">{{ t('vinarium_app', '+ Kauf erfassen') }}</NcButton>
+			<NcActions :aria-label="t('vinarium_app', 'Weitere Aktionen')">
 				<NcActionLink :href="csvUrl">
 					<template #icon><DownloadIcon :size="20" /></template>
-					{{ t('vinarium', 'CSV-Export herunterladen') }}
+					{{ t('vinarium_app', 'CSV-Export herunterladen') }}
 				</NcActionLink>
 			</NcActions>
 		</header>
 
 		<!-- 5 flache Sub-Tabs (v4 .subtabs) -->
-		<nav class="subtabs" role="tablist" :aria-label="t('vinarium', 'Bestand-Ansicht')">
+		<nav class="subtabs" role="tablist" :aria-label="t('vinarium_app', 'Bestand-Ansicht')">
 			<button
 				v-for="tab in subTabs"
 				:key="tab.key"
@@ -32,45 +32,45 @@
 		<!-- Filter nur im Flaschen-Tab -->
 		<section v-if="activeTab === 'bottles'" class="filters">
 			<label>
-				{{ t('vinarium', 'Kategorie') }}
+				{{ t('vinarium_app', 'Kategorie') }}
 				<select v-model="filterColor" class="input" @change="applyFilter">
-					<option value="">{{ t('vinarium', 'alle') }}</option>
-					<option v-for="c in WINE_COLORS" :key="c" :value="c">{{ t('vinarium', WINE_COLOR_LABELS[c]) }}</option>
+					<option value="">{{ t('vinarium_app', 'alle') }}</option>
+					<option v-for="c in WINE_COLORS" :key="c" :value="c">{{ t('vinarium_app', WINE_COLOR_LABELS[c]) }}</option>
 				</select>
 			</label>
 			<label>
-				{{ t('vinarium', 'Süße') }}
+				{{ t('vinarium_app', 'Süße') }}
 				<select v-model="filterSweetness" class="input" @change="applyFilter">
-					<option value="">{{ t('vinarium', 'alle') }}</option>
-					<option v-for="s in SWEETNESS_VALUES" :key="s" :value="s">{{ t('vinarium', SWEETNESS_LABELS[s]) }}</option>
+					<option value="">{{ t('vinarium_app', 'alle') }}</option>
+					<option v-for="s in SWEETNESS_VALUES" :key="s" :value="s">{{ t('vinarium_app', SWEETNESS_LABELS[s]) }}</option>
 				</select>
 			</label>
 			<label>
-				{{ t('vinarium', 'Status') }}
+				{{ t('vinarium_app', 'Status') }}
 				<select v-model="filterStatus" class="input" @change="applyFilter">
-					<option value="">{{ t('vinarium', 'alle') }}</option>
-					<option v-for="(label, key) in BOTTLE_STATUS_LABELS" :key="key" :value="key">{{ t('vinarium', label) }}</option>
+					<option value="">{{ t('vinarium_app', 'alle') }}</option>
+					<option v-for="(label, key) in BOTTLE_STATUS_LABELS" :key="key" :value="key">{{ t('vinarium_app', label) }}</option>
 				</select>
 			</label>
 			<label>
-				{{ t('vinarium', 'Jahrgang') }}
-				<input v-model.number.lazy="filterYear" type="number" class="input" :placeholder="t('vinarium', 'z. B. 2020')" @change="applyFilter" />
+				{{ t('vinarium_app', 'Jahrgang') }}
+				<input v-model.number.lazy="filterYear" type="number" class="input" :placeholder="t('vinarium_app', 'z. B. 2020')" @change="applyFilter" />
 			</label>
 			<label>
-				{{ t('vinarium', 'Weingut') }}
+				{{ t('vinarium_app', 'Weingut') }}
 				<select v-model.number="filterProducerId" class="input" @change="applyFilter">
-					<option :value="null">{{ t('vinarium', 'alle') }}</option>
+					<option :value="null">{{ t('vinarium_app', 'alle') }}</option>
 					<option v-for="p in wineStore.producers" :key="p.id" :value="p.id">{{ p.name }}</option>
 				</select>
 			</label>
 			<label>
-				{{ t('vinarium', 'Trinkfenster') }}
+				{{ t('vinarium_app', 'Trinkfenster') }}
 				<select v-model.number="filterDrinkUntil" class="input" @change="applyFilter">
-					<option :value="null">{{ t('vinarium', 'alle') }}</option>
-					<option v-for="y in drinkUntilOptions" :key="y" :value="y">{{ t('vinarium', 'läuft bis {y}', { y }) }}</option>
+					<option :value="null">{{ t('vinarium_app', 'alle') }}</option>
+					<option v-for="y in drinkUntilOptions" :key="y" :value="y">{{ t('vinarium_app', 'läuft bis {y}', { y }) }}</option>
 				</select>
 			</label>
-			<button class="reset" @click="resetFilter">{{ t('vinarium', 'Filter zurücksetzen') }}</button>
+			<button class="reset" @click="resetFilter">{{ t('vinarium_app', 'Filter zurücksetzen') }}</button>
 		</section>
 
 		<!-- Bottles-Tab -->
@@ -80,12 +80,12 @@
 					<thead>
 						<tr>
 							<th class="photo-col"></th>
-							<th>{{ t('vinarium', 'Weingut') }}</th>
-							<th>{{ t('vinarium', 'Wein') }}</th>
-							<th>{{ t('vinarium', 'Jahrgang') }}</th>
-							<th>{{ t('vinarium', 'Status') }}</th>
-							<th>{{ t('vinarium', 'Slot') }}</th>
-							<th class="rating-col">{{ t('vinarium', 'Bewertung') }}</th>
+							<th>{{ t('vinarium_app', 'Weingut') }}</th>
+							<th>{{ t('vinarium_app', 'Wein') }}</th>
+							<th>{{ t('vinarium_app', 'Jahrgang') }}</th>
+							<th>{{ t('vinarium_app', 'Status') }}</th>
+							<th>{{ t('vinarium_app', 'Slot') }}</th>
+							<th class="rating-col">{{ t('vinarium_app', 'Bewertung') }}</th>
 							<th class="actions-col"></th>
 						</tr>
 					</thead>
@@ -97,11 +97,11 @@
 							@click="openDetail(b.id)"
 						>
 							<td class="photo-cell">
-								<span class="bottle-tile" :class="'bottle-tile--' + b.wine_color" :title="t('vinarium', WINE_COLOR_LABELS[b.wine_color])">
+								<span class="bottle-tile" :class="'bottle-tile--' + b.wine_color" :title="t('vinarium_app', WINE_COLOR_LABELS[b.wine_color])">
 									<span
 										v-if="b.photo_front_file_id !== null"
 										class="bottle-tile__photo-indicator"
-										:title="t('vinarium', 'Foto hinterlegt')"
+										:title="t('vinarium_app', 'Foto hinterlegt')"
 									>
 										<CameraIcon :size="10" />
 									</span>
@@ -110,11 +110,11 @@
 							<td>{{ b.producer_name }}</td>
 							<td>
 								{{ b.wine_name }}
-								<span v-if="b.sweetness" class="chip chip--swt">{{ t('vinarium', SWEETNESS_LABELS[b.sweetness]) }}</span>
+								<span v-if="b.sweetness" class="chip chip--swt">{{ t('vinarium_app', SWEETNESS_LABELS[b.sweetness]) }}</span>
 							</td>
 							<td>{{ b.year }}</td>
 							<td>
-								<span class="chip" :class="chipClass(b.status)">{{ t('vinarium', BOTTLE_STATUS_LABELS[b.status]) }}</span>
+								<span class="chip" :class="chipClass(b.status)">{{ t('vinarium_app', BOTTLE_STATUS_LABELS[b.status]) }}</span>
 								<span v-if="b.status === 'gifted' && b.event_recipient" class="event-info" :title="giftTooltip(b)">→ {{ b.event_recipient }}</span>
 								<span v-else-if="b.status === 'lost' && b.event_note" class="event-info">({{ b.event_note }})</span>
 							</td>
@@ -129,29 +129,29 @@
 							<td class="actions-col" @click.stop>
 								<NcActions
 									v-if="b.status === 'in_storage'"
-									:aria-label="t('vinarium', 'Aktionen')"
+									:aria-label="t('vinarium_app', 'Aktionen')"
 									:forceName="false"
 								>
 									<NcActionButton @click="openTasting(b.id)">
 										<template #icon><GlassCorkIcon :size="20" /></template>
-										{{ t('vinarium', 'Entkorken') }}
+										{{ t('vinarium_app', 'Entkorken') }}
 									</NcActionButton>
 									<NcActionButton @click="openEvent(b.id, 'gift')">
 										<template #icon><Gift :size="20" /></template>
-										{{ t('vinarium', 'Verschenken') }}
+										{{ t('vinarium_app', 'Verschenken') }}
 									</NcActionButton>
 									<NcActionButton @click="openEvent(b.id, 'lost')">
 										<template #icon><CloseCircleOutline :size="20" /></template>
-										{{ t('vinarium', 'Verloren') }}
+										{{ t('vinarium_app', 'Verloren') }}
 									</NcActionButton>
 								</NcActions>
 								<NcActions
 									v-else-if="b.status === 'gifted' || b.status === 'lost'"
-									:aria-label="t('vinarium', 'Aktionen')"
+									:aria-label="t('vinarium_app', 'Aktionen')"
 								>
 									<NcActionButton @click="doRestore(b.id)">
 										<template #icon><Restore :size="20" /></template>
-										{{ t('vinarium', 'Zurück in Bestand') }}
+										{{ t('vinarium_app', 'Zurück in Bestand') }}
 									</NcActionButton>
 								</NcActions>
 							</td>
@@ -159,7 +159,7 @@
 					</tbody>
 				</table>
 			</div>
-			<p v-else class="empty">{{ t('vinarium', 'Keine Flaschen gefunden.') }}</p>
+			<p v-else class="empty">{{ t('vinarium_app', 'Keine Flaschen gefunden.') }}</p>
 			<p v-if="restoreError" class="restore-error">{{ restoreError }}</p>
 		</div>
 
@@ -291,16 +291,16 @@ watch(() => route.query.tab, (q) => {
 })
 
 const subTabs = computed(() => [
-	{ key: 'bottles' as SubTab, label: t('vinarium', 'Flaschen'), count: stats.value?.inStorage ?? store.totalCount },
-	{ key: 'producers' as SubTab, label: t('vinarium', 'Weingüter'), count: stats.value?.producerCount ?? 0 },
-	{ key: 'wines' as SubTab, label: t('vinarium', 'Weine'), count: stats.value?.wineCount ?? 0 },
-	{ key: 'purchases' as SubTab, label: t('vinarium', 'Käufe'), count: stats.value?.purchaseCount ?? 0 },
+	{ key: 'bottles' as SubTab, label: t('vinarium_app', 'Flaschen'), count: stats.value?.inStorage ?? store.totalCount },
+	{ key: 'producers' as SubTab, label: t('vinarium_app', 'Weingüter'), count: stats.value?.producerCount ?? 0 },
+	{ key: 'wines' as SubTab, label: t('vinarium_app', 'Weine'), count: stats.value?.wineCount ?? 0 },
+	{ key: 'purchases' as SubTab, label: t('vinarium_app', 'Käufe'), count: stats.value?.purchaseCount ?? 0 },
 ])
 
 const headerSubtitle = computed(() => {
 	const s = stats.value
 	if (!s) return ''
-	return t('vinarium', '{f} Flaschen · {w} Weine · {p} Weingüter', {
+	return t('vinarium_app', '{f} Flaschen · {w} Weine · {p} Weingüter', {
 		f: s.inStorage,
 		w: s.wineCount,
 		p: s.producerCount,
@@ -473,7 +473,7 @@ async function doRestore(id: number) {
 		await store.restoreBottle(id)
 		wineStore.fetchVintageStock()
 	} catch (e) {
-		restoreError.value = errorMessage(e, t('vinarium', 'Zurücksetzen fehlgeschlagen'))
+		restoreError.value = errorMessage(e, t('vinarium_app', 'Zurücksetzen fehlgeschlagen'))
 	}
 }
 
@@ -489,14 +489,14 @@ function chipClass(status: BottleStatus): string {
 
 function formatSlotLabel(b: { status: BottleStatus; slot_id: number | null; slot_level: number | null; slot_row: string | null; slot_column: number | null; compartment_label: string | null }): string {
 	if (b.status !== 'in_storage') return '—'
-	if (!b.slot_id) return t('vinarium', 'Parkzone')
+	if (!b.slot_id) return t('vinarium_app', 'Parkzone')
 	const level = (b.slot_level ?? 0) + 1
 	const col = (b.slot_column ?? 0) + 1
 	const label = b.compartment_label ?? '?'
 	if (b.slot_row === 'back') {
-		return t('vinarium', '{label}, E{level}, H{col}', { label, level, col })
+		return t('vinarium_app', '{label}, E{level}, H{col}', { label, level, col })
 	}
-	return t('vinarium', '{label}, E{level}, V{col}', { label, level, col })
+	return t('vinarium_app', '{label}, E{level}, V{col}', { label, level, col })
 }
 </script>
 

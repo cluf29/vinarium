@@ -17,7 +17,7 @@ use OCP\AppFramework\Bootstrap\IRegistrationContext;
 use OCP\User\Events\UserDeletedEvent;
 
 class Application extends App implements IBootstrap {
-	public const APP_ID = 'vinarium';
+	public const APP_ID = 'vinarium_app';
 
 	public function __construct() {
 		parent::__construct(self::APP_ID);

@@ -2,7 +2,7 @@
 	<div class="dashboard">
 		<!-- Toolbar -->
 		<div class="dash-toolbar">
-			<h2>{{ t('vinarium', 'Dashboard') }}</h2>
+			<h2>{{ t('vinarium_app', 'Dashboard') }}</h2>
 			<div class="sp"></div>
 			<div ref="searchWrap" class="searchbox-wrap">
 				<div class="searchbox" role="search">
@@ -17,7 +17,7 @@
 						aria-autocomplete="list"
 						aria-controls="search-results-listbox"
 						:aria-expanded="searchOpen"
-						:placeholder="t('vinarium', 'Weine, Weingüter, Jahrgänge suchen…')"
+						:placeholder="t('vinarium_app', 'Weine, Weingüter, Jahrgänge suchen…')"
 						@input="onSearchInput"
 						@focus="onSearchFocus"
 						@keydown="onSearchKeydown"
@@ -25,7 +25,7 @@
 					<kbd class="searchbox__hint">⌘K</kbd>
 				</div>
 				<div v-if="searchOpen" id="search-results-listbox" class="search-dd" role="listbox">
-					<div v-if="searchLoading" class="search-dd__msg">{{ t('vinarium', 'Suche läuft …') }}</div>
+					<div v-if="searchLoading" class="search-dd__msg">{{ t('vinarium_app', 'Suche läuft …') }}</div>
 					<template v-else-if="flatResults.length">
 						<template v-for="group in groupedResults" :key="group.type">
 							<template v-if="group.items.length">
@@ -46,11 +46,11 @@
 							</template>
 						</template>
 					</template>
-					<div v-else class="search-dd__msg">{{ t('vinarium', 'Keine Treffer') }}</div>
+					<div v-else class="search-dd__msg">{{ t('vinarium_app', 'Keine Treffer') }}</div>
 				</div>
 			</div>
 			<NcButton variant="primary" @click="onAddPurchase">
-				{{ t('vinarium', '+ Kauf erfassen') }}
+				{{ t('vinarium_app', '+ Kauf erfassen') }}
 			</NcButton>
 		</div>
 
@@ -58,12 +58,12 @@
 
 		<template v-if="stats">
 			<!-- Bestand-Hero -->
-			<section class="stock" :aria-label="t('vinarium', 'Bestand')">
+			<section class="stock" :aria-label="t('vinarium_app', 'Bestand')">
 				<header class="stock__head">
-					<div class="stock__label">{{ t('vinarium', 'Im Bestand') }}</div>
+					<div class="stock__label">{{ t('vinarium_app', 'Im Bestand') }}</div>
 					<div class="stock__big">
 						{{ stats.inStorage }}
-						<small>{{ t('vinarium', 'Flaschen') }}</small>
+						<small>{{ t('vinarium_app', 'Flaschen') }}</small>
 					</div>
 				</header>
 				<div class="stock__bar" role="presentation">
@@ -78,12 +78,12 @@
 					<div class="stock__cats-list">
 						<span v-for="seg in categorySegments" :key="seg.color">
 							<span class="dot" :style="{ background: cssColorFor(seg.color) }"></span>
-							{{ t('vinarium', WINE_COLOR_LABELS[seg.color]) }}
+							{{ t('vinarium_app', WINE_COLOR_LABELS[seg.color]) }}
 							<b>{{ seg.count }}</b>
 						</span>
 					</div>
 					<div v-if="stats.shelfCount > 0" class="stock__where">
-						{{ n('vinarium', 'verteilt auf {n} Regal', 'verteilt auf {n} Regale', stats.shelfCount, { n: stats.shelfCount }) }}
+						{{ n('vinarium_app', 'verteilt auf {n} Regal', 'verteilt auf {n} Regale', stats.shelfCount, { n: stats.shelfCount }) }}
 					</div>
 				</div>
 			</section>
@@ -91,13 +91,13 @@
 			<!-- Hero "Bald trinken" — immer sichtbar, Empty-State wenn keine Daten -->
 			<section class="hero">
 				<header class="hero__head">
-					<h3>{{ t('vinarium', 'Bald trinken') }}</h3>
-					<span class="hero__sub">— {{ t('vinarium', 'Trinkfenster läuft bald ab') }}</span>
+					<h3>{{ t('vinarium_app', 'Bald trinken') }}</h3>
+					<span class="hero__sub">— {{ t('vinarium_app', 'Trinkfenster läuft bald ab') }}</span>
 					<div class="sp"></div>
-					<a class="hero__all" @click.prevent="goToInventoryDrinkSoon">{{ t('vinarium', 'alle ›') }}</a>
+					<a class="hero__all" @click.prevent="goToInventoryDrinkSoon">{{ t('vinarium_app', 'alle ›') }}</a>
 				</header>
 				<p v-if="topDrinkSoon.length === 0" class="hero__empty">
-					{{ t('vinarium', 'Keine Weine mit demnächst ablaufendem Trinkfenster. Trage „Trinken bis“ am Jahrgang ein, damit hier Vorschläge erscheinen.') }}
+					{{ t('vinarium_app', 'Keine Weine mit demnächst ablaufendem Trinkfenster. Trage „Trinken bis“ am Jahrgang ein, damit hier Vorschläge erscheinen.') }}
 				</p>
 				<div v-else class="hero__cards">
 					<article
@@ -114,7 +114,7 @@
 							<div class="hcard__name">{{ d.wine_name }} {{ d.year }}</div>
 							<div class="hcard__meta">
 								<strong :class="{ 'hcard__meta--urgent': d.drink_until_year <= currentYear + 1 }">
-									{{ t('vinarium', 'bis {y}', { y: d.drink_until_year }) }}
+									{{ t('vinarium_app', 'bis {y}', { y: d.drink_until_year }) }}
 								</strong>
 								<span v-if="d.slot_label"> · {{ d.slot_label }}</span>
 							</div>
@@ -126,12 +126,12 @@
 			<!-- Top & Flop — aggregiert pro Wine×Vintage -->
 			<section v-if="hasRatedWines" class="topflop">
 				<header class="topflop__head">
-					<h3>{{ t('vinarium', 'Top & Flop') }}</h3>
-					<span class="topflop__sub">— {{ t('vinarium', 'Ø Bewertung pro Wein × Jahrgang') }}</span>
+					<h3>{{ t('vinarium_app', 'Top & Flop') }}</h3>
+					<span class="topflop__sub">— {{ t('vinarium_app', 'Ø Bewertung pro Wein × Jahrgang') }}</span>
 				</header>
 				<div class="topflop__grid">
 					<div class="topflop__col">
-						<div class="topflop__label topflop__label--top">{{ t('vinarium', 'Top') }}</div>
+						<div class="topflop__label topflop__label--top">{{ t('vinarium_app', 'Top') }}</div>
 						<ul v-if="stats.topRated.length > 0" class="lst">
 							<li v-for="r in stats.topRated" :key="'top-' + r.wine_id + '-' + r.vintage_id">
 								<span class="dot" :style="{ background: cssColorFor(r.wine_color) }"></span>
@@ -145,10 +145,10 @@
 								</div>
 							</li>
 						</ul>
-						<p v-else class="muted">{{ t('vinarium', 'Noch keine Bewertungen.') }}</p>
+						<p v-else class="muted">{{ t('vinarium_app', 'Noch keine Bewertungen.') }}</p>
 					</div>
 					<div class="topflop__col">
-						<div class="topflop__label topflop__label--flop">{{ t('vinarium', 'Flop') }}</div>
+						<div class="topflop__label topflop__label--flop">{{ t('vinarium_app', 'Flop') }}</div>
 						<ul v-if="stats.flopRated.length > 0" class="lst">
 							<li v-for="r in stats.flopRated" :key="'flop-' + r.wine_id + '-' + r.vintage_id">
 								<span class="dot" :style="{ background: cssColorFor(r.wine_color) }"></span>
@@ -162,7 +162,7 @@
 								</div>
 							</li>
 						</ul>
-						<p v-else class="muted">{{ t('vinarium', 'Noch keine Bewertungen.') }}</p>
+						<p v-else class="muted">{{ t('vinarium_app', 'Noch keine Bewertungen.') }}</p>
 					</div>
 				</div>
 			</section>
@@ -171,11 +171,11 @@
 			<div class="row-2">
 				<section class="dash-card">
 					<h3>
-						{{ t('vinarium', 'Letzte Verkostungen') }}
-						<a class="dash-card__all" @click.prevent="goToTastings">{{ t('vinarium', 'alle ›') }}</a>
+						{{ t('vinarium_app', 'Letzte Verkostungen') }}
+						<a class="dash-card__all" @click.prevent="goToTastings">{{ t('vinarium_app', 'alle ›') }}</a>
 					</h3>
 					<p v-if="stats.recentTastings.length === 0" class="muted">
-						{{ t('vinarium', 'Noch keine Verkostungen erfasst.') }}
+						{{ t('vinarium_app', 'Noch keine Verkostungen erfasst.') }}
 					</p>
 					<ul v-else class="lst">
 						<li v-for="(t_, i) in stats.recentTastings" :key="i">
@@ -193,11 +193,11 @@
 
 				<section class="dash-card">
 					<h3>
-						{{ t('vinarium', 'Aktivität') }}
-						<a class="dash-card__all" @click.prevent="goToActivity">{{ t('vinarium', 'alle ›') }}</a>
+						{{ t('vinarium_app', 'Aktivität') }}
+						<a class="dash-card__all" @click.prevent="goToActivity">{{ t('vinarium_app', 'alle ›') }}</a>
 					</h3>
 					<p v-if="stats.recentActivity.length === 0" class="muted">
-						{{ t('vinarium', 'Noch keine Aktivität.') }}
+						{{ t('vinarium_app', 'Noch keine Aktivität.') }}
 					</p>
 					<ul v-else class="lst-activity">
 						<li v-for="(e, i) in stats.recentActivity" :key="i">
@@ -256,9 +256,9 @@ let debounceTimer: number | undefined
 
 const GROUP_ORDER: SearchResultType[] = ['producer', 'wine', 'vintage']
 const GROUP_LABELS: Record<SearchResultType, string> = {
-	producer: t('vinarium', 'Weingüter'),
-	wine: t('vinarium', 'Weine'),
-	vintage: t('vinarium', 'Jahrgänge'),
+	producer: t('vinarium_app', 'Weingüter'),
+	wine: t('vinarium_app', 'Weine'),
+	vintage: t('vinarium_app', 'Jahrgänge'),
 }
 
 const groupedResults = computed(() =>
@@ -278,7 +278,7 @@ function flatIndex(item: SearchResult): number {
 
 function subText(item: SearchResult): string {
 	if (item.type === 'vintage' && item.count !== null) {
-		const bottles = n('vinarium', '{count} Flasche', '{count} Flaschen', item.count, { count: item.count })
+		const bottles = n('vinarium_app', '{count} Flasche', '{count} Flaschen', item.count, { count: item.count })
 		return item.sub ? `${item.sub} · ${bottles}` : bottles
 	}
 	return item.sub
@@ -423,15 +423,15 @@ function ratingPct(rating: number | null): number {
 }
 
 function tastingsLabel(count: number): string {
-	return n('vinarium', '({n} Verkostung)', '({n} Verkostungen)', count, { n: count })
+	return n('vinarium_app', '({n} Verkostung)', '({n} Verkostungen)', count, { n: count })
 }
 
 function chipLabel(type: ActivityType): string {
 	switch (type) {
-		case 'purchase': return t('vinarium', '+ Kauf')
-		case 'tasting': return t('vinarium', 'Getrunken')
-		case 'gifted': return t('vinarium', 'Verschenkt')
-		case 'lost': return t('vinarium', 'Verloren')
+		case 'purchase': return t('vinarium_app', '+ Kauf')
+		case 'tasting': return t('vinarium_app', 'Getrunken')
+		case 'gifted': return t('vinarium_app', 'Verschenkt')
+		case 'lost': return t('vinarium_app', 'Verloren')
 	}
 }
 

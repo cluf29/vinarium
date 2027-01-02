@@ -1,8 +1,8 @@
 <template>
-	<NcContent appName="vinarium">
+	<NcContent appName="vinarium_app">
 		<NcAppNavigation aria-label="Vinarium">
 			<NcAppNavigationItem
-				:name="t('vinarium', 'Dashboard')"
+				:name="t('vinarium_app', 'Dashboard')"
 				:to="{ name: 'dashboard' }"
 			>
 				<template #icon>
@@ -10,7 +10,7 @@
 				</template>
 			</NcAppNavigationItem>
 			<NcAppNavigationItem
-				:name="t('vinarium', 'Bestand')"
+				:name="t('vinarium_app', 'Bestand')"
 				:to="{ name: 'inventory' }"
 			>
 				<template #icon>
@@ -18,7 +18,7 @@
 				</template>
 			</NcAppNavigationItem>
 			<NcAppNavigationItem
-				:name="t('vinarium', 'Regal')"
+				:name="t('vinarium_app', 'Regal')"
 				:to="{ name: 'shelf' }"
 			>
 				<template #icon>
@@ -26,7 +26,7 @@
 				</template>
 			</NcAppNavigationItem>
 			<NcAppNavigationItem
-				:name="t('vinarium', 'Verkostungen')"
+				:name="t('vinarium_app', 'Verkostungen')"
 				:to="{ name: 'tastings' }"
 			>
 				<template #icon>
@@ -37,7 +37,7 @@
 			<template #footer>
 				<!-- Dauerhafter Zugang zu allen bisherigen Neuerungen (#298); kein Router-Ziel. -->
 				<NcAppNavigationItem
-					:name="t('vinarium', 'Neuerungen')"
+					:name="t('vinarium_app', 'Neuerungen')"
 					@click="openWhatsNew"
 				>
 					<template #icon>

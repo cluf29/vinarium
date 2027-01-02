@@ -475,6 +475,6 @@ class WhatsNewServiceTest extends TestCase {
 	public function testAppIdBleibtDerAblageortDerMarke(): void {
 		// Die Marke haengt an der App-ID, nicht an einem eigenen Namensraum —
 		// sonst findet sie eine Kopie der Vorlage in einer anderen App nicht.
-		self::assertSame('vinarium', Application::APP_ID);
+		self::assertSame('vinarium_app', Application::APP_ID);
 	}
 }

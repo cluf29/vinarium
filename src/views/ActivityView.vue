@@ -5,25 +5,25 @@
 <template>
 	<div class="activity-view">
 		<header class="activity-view__header">
-			<h2>{{ t('vinarium', 'Aktivität') }}</h2>
+			<h2>{{ t('vinarium_app', 'Aktivität') }}</h2>
 			<span class="activity-view__subtitle">{{ subtitle }}</span>
 		</header>
 
 		<section class="filters">
 			<label>
-				{{ t('vinarium', 'Art') }}
+				{{ t('vinarium_app', 'Art') }}
 				<select v-model="filterType" class="input" @change="reload">
-					<option value="all">{{ t('vinarium', 'alle') }}</option>
+					<option value="all">{{ t('vinarium_app', 'alle') }}</option>
 					<option v-for="typ in ACTIVITY_TYPES" :key="typ" :value="typ">{{ chipLabel(typ) }}</option>
 				</select>
 			</label>
 			<label>
-				{{ t('vinarium', 'Zeitraum') }}
+				{{ t('vinarium_app', 'Zeitraum') }}
 				<select v-model.number="filterDays" class="input" @change="reload">
 					<option v-for="opt in rangeOptions" :key="opt.days" :value="opt.days">{{ opt.label }}</option>
 				</select>
 			</label>
-			<button class="reset" @click="resetFilter">{{ t('vinarium', 'Filter zurücksetzen') }}</button>
+			<button class="reset" @click="resetFilter">{{ t('vinarium_app', 'Filter zurücksetzen') }}</button>
 		</section>
 
 		<p v-if="errorMsg" class="error">{{ errorMsg }}</p>
@@ -41,10 +41,10 @@
 				</li>
 			</ul>
 		</div>
-		<p v-else-if="!loading" class="empty">{{ t('vinarium', 'Keine Aktivität im gewählten Zeitraum.') }}</p>
+		<p v-else-if="!loading" class="empty">{{ t('vinarium_app', 'Keine Aktivität im gewählten Zeitraum.') }}</p>
 
 		<div v-if="hasMore" class="activity-view__more">
-			<NcButton :disabled="loading" @click="loadMore">{{ t('vinarium', 'Mehr laden') }}</NcButton>
+			<NcButton :disabled="loading" @click="loadMore">{{ t('vinarium_app', 'Mehr laden') }}</NcButton>
 		</div>
 	</div>
 </template>
@@ -70,24 +70,24 @@ const filterDays = ref(90)
 
 // 0 = ohne Begrenzung; der Default deckt das laufende Quartal ab.
 const rangeOptions = computed(() => [
-	{ days: 30, label: t('vinarium', 'letzte 30 Tage') },
-	{ days: 90, label: t('vinarium', 'letzte 90 Tage') },
-	{ days: 365, label: t('vinarium', 'letztes Jahr') },
-	{ days: 0, label: t('vinarium', 'gesamter Zeitraum') },
+	{ days: 30, label: t('vinarium_app', 'letzte 30 Tage') },
+	{ days: 90, label: t('vinarium_app', 'letzte 90 Tage') },
+	{ days: 365, label: t('vinarium_app', 'letztes Jahr') },
+	{ days: 0, label: t('vinarium_app', 'gesamter Zeitraum') },
 ])
 
 const subtitle = computed(() =>
 	events.value.length === 1
-		? t('vinarium', '1 Ereignis')
-		: t('vinarium', '{n} Ereignisse', { n: events.value.length }),
+		? t('vinarium_app', '1 Ereignis')
+		: t('vinarium_app', '{n} Ereignisse', { n: events.value.length }),
 )
 
 function chipLabel(type: ActivityType): string {
 	switch (type) {
-		case 'purchase': return t('vinarium', '+ Kauf')
-		case 'tasting': return t('vinarium', 'Getrunken')
-		case 'gifted': return t('vinarium', 'Verschenkt')
-		case 'lost': return t('vinarium', 'Verloren')
+		case 'purchase': return t('vinarium_app', '+ Kauf')
+		case 'tasting': return t('vinarium_app', 'Getrunken')
+		case 'gifted': return t('vinarium_app', 'Verschenkt')
+		case 'lost': return t('vinarium_app', 'Verloren')
 	}
 	return type
 }
@@ -113,7 +113,7 @@ async function load(offset: number) {
 		events.value = offset === 0 ? stream.events : [...events.value, ...stream.events]
 		hasMore.value = stream.hasMore
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Aktivität konnte nicht geladen werden'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Aktivität konnte nicht geladen werden'))
 	} finally {
 		loading.value = false
 	}

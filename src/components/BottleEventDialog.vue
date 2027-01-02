@@ -4,33 +4,33 @@
 			<h2 :id="titleId">{{ title }}</h2>
 			<p class="muted">
 				{{ mode === 'gift'
-					? t('vinarium', 'Die Flasche wird als „verschenkt“ markiert und der Slot freigegeben.')
-					: t('vinarium', 'Die Flasche wird als „verloren“ markiert und der Slot freigegeben.') }}
+					? t('vinarium_app', 'Die Flasche wird als „verschenkt“ markiert und der Slot freigegeben.')
+					: t('vinarium_app', 'Die Flasche wird als „verloren“ markiert und der Slot freigegeben.') }}
 			</p>
 
 			<fieldset class="fieldset">
 				<label v-if="mode === 'gift'" class="field">
-					<span>{{ t('vinarium', 'Empfänger *') }}</span>
+					<span>{{ t('vinarium_app', 'Empfänger *') }}</span>
 					<input
 						v-model="form.recipient"
 						class="input"
 						list="gift-recipient-list"
-						:placeholder="t('vinarium', 'z. B. Anna')"
+						:placeholder="t('vinarium_app', 'z. B. Anna')"
 					/>
 					<datalist id="gift-recipient-list">
 						<option v-for="r in recipients" :key="r" :value="r" />
 					</datalist>
 				</label>
 				<label class="field">
-					<span>{{ t('vinarium', 'Datum') }}</span>
+					<span>{{ t('vinarium_app', 'Datum') }}</span>
 					<input v-model="form.date" type="date" class="input" />
 				</label>
 				<label class="field">
-					<span>{{ mode === 'gift' ? t('vinarium', 'Anlass') : t('vinarium', 'Grund') }}</span>
+					<span>{{ mode === 'gift' ? t('vinarium_app', 'Anlass') : t('vinarium_app', 'Grund') }}</span>
 					<input
 						v-model="form.note"
 						class="input"
-						:placeholder="mode === 'gift' ? t('vinarium', 'z. B. Geburtstag') : t('vinarium', 'z. B. zerbrochen')"
+						:placeholder="mode === 'gift' ? t('vinarium_app', 'z. B. Geburtstag') : t('vinarium_app', 'z. B. zerbrochen')"
 					/>
 				</label>
 			</fieldset>
@@ -38,9 +38,9 @@
 			<p v-if="submitError" class="submit-error">{{ submitError }}</p>
 
 			<div class="actions">
-				<NcButton @click="$emit('close')">{{ t('vinarium', 'Abbrechen') }}</NcButton>
+				<NcButton @click="$emit('close')">{{ t('vinarium_app', 'Abbrechen') }}</NcButton>
 				<NcButton variant="primary" :disabled="saving || (mode === 'gift' && !form.recipient.trim())" @click="submit">
-					{{ mode === 'gift' ? t('vinarium', 'Verschenken') : t('vinarium', 'Als verloren markieren') }}
+					{{ mode === 'gift' ? t('vinarium_app', 'Verschenken') : t('vinarium_app', 'Als verloren markieren') }}
 				</NcButton>
 			</div>
 		</div>
@@ -82,8 +82,8 @@ const form = ref({
 })
 
 const title = computed(() => props.mode === 'gift'
-	? t('vinarium', 'Flasche verschenken')
-	: t('vinarium', 'Flasche als verloren markieren'))
+	? t('vinarium_app', 'Flasche verschenken')
+	: t('vinarium_app', 'Flasche als verloren markieren'))
 
 watch(() => props.open, async (isOpen) => {
 	if (!isOpen) return
@@ -122,7 +122,7 @@ async function submit() {
 		emit('done')
 		emit('close')
 	} catch (e) {
-		submitError.value = errorMessage(e, t('vinarium', 'Speichern fehlgeschlagen'))
+		submitError.value = errorMessage(e, t('vinarium_app', 'Speichern fehlgeschlagen'))
 	} finally {
 		saving.value = false
 	}

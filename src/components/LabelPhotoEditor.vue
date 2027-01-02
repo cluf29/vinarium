@@ -5,7 +5,7 @@
 <template>
 	<div class="label-photos">
 		<p v-if="showScopeHint" class="label-photos__scope muted">
-			{{ t('vinarium', 'Etikett des Jahrgangs — gilt für alle Flaschen daraus.') }}
+			{{ t('vinarium_app', 'Etikett des Jahrgangs — gilt für alle Flaschen daraus.') }}
 		</p>
 		<div v-for="side in SIDES" :key="side.key" class="label-photos__side">
 			<span class="label-photos__label">{{ side.label() }}</span>
@@ -18,11 +18,11 @@
 					:alt="`${alt} — ${side.label()}`"
 				/>
 				<div v-else class="label-photos__empty muted">
-					{{ t('vinarium', 'Kein Foto') }}
+					{{ t('vinarium_app', 'Kein Foto') }}
 				</div>
 			</div>
 			<div class="label-photos__actions">
-				<label class="label-photos__upload" :title="t('vinarium', 'Foto hochladen')">
+				<label class="label-photos__upload" :title="t('vinarium_app', 'Foto hochladen')">
 					<input
 						type="file"
 						accept="image/*"
@@ -30,13 +30,13 @@
 						:disabled="busy"
 						@change="e => onSelected(e, side.key)"
 					/>
-					{{ fileIdFor(side.key) !== null ? t('vinarium', 'Ersetzen') : t('vinarium', 'Foto hinzufügen') }}
+					{{ fileIdFor(side.key) !== null ? t('vinarium_app', 'Ersetzen') : t('vinarium_app', 'Foto hinzufügen') }}
 				</label>
 				<button
 					v-if="fileIdFor(side.key) !== null"
 					class="label-photos__remove"
 					:disabled="busy"
-					:title="t('vinarium', 'Foto entfernen')"
+					:title="t('vinarium_app', 'Foto entfernen')"
 					@click.prevent="onRemove(side.key)"
 				>✕</button>
 			</div>
@@ -80,8 +80,8 @@ const emit = defineEmits<{
 }>()
 
 const SIDES: { key: LabelSide, label: () => string }[] = [
-	{ key: 'front', label: () => t('vinarium', 'Vorderseite') },
-	{ key: 'back', label: () => t('vinarium', 'Rückseite') },
+	{ key: 'front', label: () => t('vinarium_app', 'Vorderseite') },
+	{ key: 'back', label: () => t('vinarium_app', 'Rückseite') },
 ]
 
 const cropOpen = ref(false)
@@ -128,7 +128,7 @@ async function onCropConfirm(file: File) {
 		const result = await uploadVintagePhoto(props.vintageId, side, file)
 		emit('changed', side, result.fileId)
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Upload fehlgeschlagen'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Upload fehlgeschlagen'))
 	} finally {
 		busy.value = false
 	}
@@ -141,7 +141,7 @@ async function onRemove(side: LabelSide) {
 		await deleteVintagePhoto(props.vintageId, side)
 		emit('changed', side, null)
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Entfernen fehlgeschlagen'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Entfernen fehlgeschlagen'))
 	} finally {
 		busy.value = false
 	}

@@ -5,13 +5,13 @@
 		</div>
 
 		<template #actions>
-			<NcButton variant="secondary" @click="$emit('close')">{{ cancelLabel || t('vinarium', 'Abbrechen') }}</NcButton>
+			<NcButton variant="secondary" @click="$emit('close')">{{ cancelLabel || t('vinarium_app', 'Abbrechen') }}</NcButton>
 			<NcButton
 				:variant="destructive ? 'error' : 'primary'"
 				:class="{ 'confirm-dialog__btn--destructive': destructive }"
 				@click="$emit('confirm')"
 			>
-				{{ confirmLabel || t('vinarium', 'Bestätigen') }}
+				{{ confirmLabel || t('vinarium_app', 'Bestätigen') }}
 			</NcButton>
 		</template>
 	</NcDialog>

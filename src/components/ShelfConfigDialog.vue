@@ -1,17 +1,17 @@
 <template>
-	<NcDialog :open="open" :name="t('vinarium', '{label} konfigurieren', { label: compartment.compartment.label })" @update:open="$emit('close')">
+	<NcDialog :open="open" :name="t('vinarium_app', '{label} konfigurieren', { label: compartment.compartment.label })" @update:open="$emit('close')">
 		<div class="config-dialog">
-			<p class="config-dialog__hint">{{ t('vinarium', 'Ebenen und Plätze anpassen. Flaschen die keinen Platz mehr haben kommen in die Parkzone.') }}</p>
+			<p class="config-dialog__hint">{{ t('vinarium_app', 'Ebenen und Plätze anpassen. Flaschen die keinen Platz mehr haben kommen in die Parkzone.') }}</p>
 
 			<div class="levels-config">
 				<div class="levels-config__header">
-					<span>{{ t('vinarium', 'Ebene') }}</span>
-					<span>{{ t('vinarium', 'Vorne') }}</span>
-					<span>{{ t('vinarium', 'Hinten (leer = keine)') }}</span>
+					<span>{{ t('vinarium_app', 'Ebene') }}</span>
+					<span>{{ t('vinarium_app', 'Vorne') }}</span>
+					<span>{{ t('vinarium_app', 'Hinten (leer = keine)') }}</span>
 					<span></span>
 				</div>
 				<div v-for="(level, idx) in editLevels" :key="idx" class="levels-config__row">
-					<span class="levels-config__label">{{ t('vinarium', 'Ebene {n}', { n: idx + 1 }) }}</span>
+					<span class="levels-config__label">{{ t('vinarium_app', 'Ebene {n}', { n: idx + 1 }) }}</span>
 					<input v-model.number="level.columnsFront" type="number" min="1" max="30" class="config-input" />
 					<input
 						:value="level.columnsBack ?? ''"
@@ -24,19 +24,19 @@
 					/>
 					<button v-if="editLevels.length > 1" class="levels-config__remove" @click="removeLevel(idx)">✕</button>
 				</div>
-				<button class="config-add-level" @click="addLevel">{{ t('vinarium', '+ Ebene hinzufügen') }}</button>
+				<button class="config-add-level" @click="addLevel">{{ t('vinarium_app', '+ Ebene hinzufügen') }}</button>
 			</div>
 
 			<p v-if="bottlesAtRisk" class="config-dialog__warning">
-				{{ t('vinarium', '⚠ Flaschen die keinen Platz mehr finden landen in der Parkzone.') }}
+				{{ t('vinarium_app', '⚠ Flaschen die keinen Platz mehr finden landen in der Parkzone.') }}
 			</p>
 			<p v-if="errorMsg" class="config-dialog__error">{{ errorMsg }}</p>
 		</div>
 
 		<template #actions>
-			<NcButton variant="secondary" @click="$emit('close')">{{ t('vinarium', 'Abbrechen') }}</NcButton>
+			<NcButton variant="secondary" @click="$emit('close')">{{ t('vinarium_app', 'Abbrechen') }}</NcButton>
 			<NcButton variant="primary" :disabled="saving || !isValid" @click="submit">
-				{{ saving ? t('vinarium', 'Wird gespeichert…') : t('vinarium', 'Speichern') }}
+				{{ saving ? t('vinarium_app', 'Wird gespeichert…') : t('vinarium_app', 'Speichern') }}
 			</NcButton>
 		</template>
 	</NcDialog>
@@ -103,7 +103,7 @@ async function submit() {
 		emit('reconfigured', movedToParkzone)
 		emit('close')
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Fehler beim Speichern'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Fehler beim Speichern'))
 	} finally {
 		saving.value = false
 	}

@@ -1,11 +1,11 @@
 <template>
-	<NcDialog :open="open" :name="t('vinarium', 'Weinkeller teilen')" @update:open="onUpdateOpen">
+	<NcDialog :open="open" :name="t('vinarium_app', 'Weinkeller teilen')" @update:open="onUpdateOpen">
 		<div class="share-dialog">
 			<p class="share-dialog__hint">
-				{{ t('vinarium', 'Diese Benutzer haben vollen Zugriff auf deinen Weinkeller: ansehen, hinzufügen, ändern und löschen (Flaschen, Weine, Regale, Verkostungen) sowie exportieren.') }}
+				{{ t('vinarium_app', 'Diese Benutzer haben vollen Zugriff auf deinen Weinkeller: ansehen, hinzufügen, ändern und löschen (Flaschen, Weine, Regale, Verkostungen) sowie exportieren.') }}
 			</p>
 
-			<p v-if="loading" class="share-dialog__hint">{{ t('vinarium', 'Wird geladen…') }}</p>
+			<p v-if="loading" class="share-dialog__hint">{{ t('vinarium_app', 'Wird geladen…') }}</p>
 			<ul v-else-if="shares.length > 0" class="share-dialog__list">
 				<li v-for="share in shares" :key="share.userId" class="share-dialog__item">
 					<div class="share-dialog__who">
@@ -17,19 +17,19 @@
 						:disabled="removingUserId === share.userId"
 						@click="remove(share.userId)"
 					>
-						{{ t('vinarium', 'Entfernen') }}
+						{{ t('vinarium_app', 'Entfernen') }}
 					</NcButton>
 				</li>
 			</ul>
-			<p v-else class="share-dialog__empty">{{ t('vinarium', 'Noch keine Freigaben.') }}</p>
+			<p v-else class="share-dialog__empty">{{ t('vinarium_app', 'Noch keine Freigaben.') }}</p>
 
 			<div class="share-dialog__add">
 				<input
 					v-model="newUserId"
 					type="text"
 					class="share-dialog__input"
-					:placeholder="t('vinarium', 'Nextcloud-Benutzername')"
-					:aria-label="t('vinarium', 'Nextcloud-Benutzername')"
+					:placeholder="t('vinarium_app', 'Nextcloud-Benutzername')"
+					:aria-label="t('vinarium_app', 'Nextcloud-Benutzername')"
 					@keyup.enter="add"
 				>
 				<NcButton
@@ -37,7 +37,7 @@
 					:disabled="adding || newUserId.trim() === ''"
 					@click="add"
 				>
-					{{ t('vinarium', 'Hinzufügen') }}
+					{{ t('vinarium_app', 'Hinzufügen') }}
 				</NcButton>
 			</div>
 
@@ -45,7 +45,7 @@
 		</div>
 
 		<template #actions>
-			<NcButton variant="secondary" @click="$emit('close')">{{ t('vinarium', 'Schließen') }}</NcButton>
+			<NcButton variant="secondary" @click="$emit('close')">{{ t('vinarium_app', 'Schließen') }}</NcButton>
 		</template>
 	</NcDialog>
 </template>
@@ -94,7 +94,7 @@ async function load() {
 	try {
 		shares.value = await listCellarShares()
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Fehler beim Laden'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Fehler beim Laden'))
 	} finally {
 		loading.value = false
 	}
@@ -115,7 +115,7 @@ async function add() {
 		}
 		newUserId.value = ''
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Freigabe konnte nicht hinzugefügt werden'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Freigabe konnte nicht hinzugefügt werden'))
 	} finally {
 		adding.value = false
 	}
@@ -129,7 +129,7 @@ async function remove(userId: string) {
 		await removeCellarShare(userId)
 		shares.value = shares.value.filter(s => s.userId !== userId)
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Freigabe konnte nicht entfernt werden'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Freigabe konnte nicht entfernt werden'))
 	} finally {
 		removingUserId.value = null
 	}

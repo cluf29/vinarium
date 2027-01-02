@@ -1,10 +1,10 @@
 <template>
-	<NcDialog :open="open" :name="t('vinarium', 'Neues Regal anlegen')" @update:open="$emit('close')">
+	<NcDialog :open="open" :name="t('vinarium_app', 'Neues Regal anlegen')" @update:open="$emit('close')">
 		<div class="wizard">
 			<!-- Step 1: type + name -->
 			<div v-if="step === 1" class="wizard__step">
-				<h3 class="wizard__title">{{ t('vinarium', 'Regal-Grunddaten') }}</h3>
-				<div class="kind-cards" role="radiogroup" :aria-label="t('vinarium', 'Aufbewahrungstyp')">
+				<h3 class="wizard__title">{{ t('vinarium_app', 'Regal-Grunddaten') }}</h3>
+				<div class="kind-cards" role="radiogroup" :aria-label="t('vinarium_app', 'Aufbewahrungstyp')">
 					<button
 						v-for="k in SHELF_KINDS"
 						:key="k"
@@ -21,7 +21,7 @@
 					</button>
 				</div>
 				<label class="wizard__label">
-					{{ t('vinarium', 'Name des Regals') }}
+					{{ t('vinarium_app', 'Name des Regals') }}
 					<input
 						v-model="name"
 						type="text"
@@ -34,10 +34,10 @@
 
 			<!-- Step 2: dimensions, preview and advanced settings -->
 			<div v-else-if="step === 2" class="wizard__step">
-				<h3 class="wizard__title">{{ t('vinarium', 'Abmessungen') }}</h3>
+				<h3 class="wizard__title">{{ t('vinarium_app', 'Abmessungen') }}</h3>
 				<div class="dims">
 					<label class="wizard__label">
-						{{ t('vinarium', 'Anzahl Ebenen (1–10)') }}
+						{{ t('vinarium_app', 'Anzahl Ebenen (1–10)') }}
 						<input
 							:value="levelCount"
 							type="number"
@@ -49,7 +49,7 @@
 						>
 					</label>
 					<label class="wizard__label">
-						{{ t('vinarium', 'Flaschen pro Ebene (1–30)') }}
+						{{ t('vinarium_app', 'Flaschen pro Ebene (1–30)') }}
 						<input
 							:value="bottlesPerLevel"
 							type="number"
@@ -67,11 +67,11 @@
 						:checked="doubleDepth"
 						@change="onDoubleDepthChange"
 					>
-					<span>{{ t('vinarium', 'Doppelte Tiefe') }}</span>
+					<span>{{ t('vinarium_app', 'Doppelte Tiefe') }}</span>
 				</label>
 
 				<div class="preview">
-					<span class="preview__label">{{ t('vinarium', 'Vorschau') }}</span>
+					<span class="preview__label">{{ t('vinarium_app', 'Vorschau') }}</span>
 					<p class="preview__dims">{{ levelCount }} × {{ bottlesPerLevel }} · {{ placesLabel }}</p>
 					<div class="preview__grid">
 						<div v-for="(level, idx) in previewLevels" :key="idx" class="preview__level">
@@ -92,12 +92,12 @@
 					@click="showAdvanced = !showAdvanced"
 				>
 					<span class="advanced__arrow">{{ showAdvanced ? '▾' : '▸' }}</span>
-					{{ t('vinarium', 'Erweitert') }}
+					{{ t('vinarium_app', 'Erweitert') }}
 				</button>
 
 				<div v-if="showAdvanced" class="advanced">
 					<label class="wizard__label">
-						{{ t('vinarium', 'Anzahl Fächer (1–20)') }}
+						{{ t('vinarium_app', 'Anzahl Fächer (1–20)') }}
 						<input
 							:value="compartmentCount"
 							type="number"
@@ -108,16 +108,16 @@
 							@blur="onNumberBlur($event, compartmentCount)"
 						>
 					</label>
-					<h4 class="advanced__subtitle">{{ t('vinarium', 'Ebenen konfigurieren') }}</h4>
-					<p class="wizard__hint">{{ t('vinarium', 'Diese Konfiguration gilt für alle {n} Fächer.', { n: compartmentCount }) }}</p>
+					<h4 class="advanced__subtitle">{{ t('vinarium_app', 'Ebenen konfigurieren') }}</h4>
+					<p class="wizard__hint">{{ t('vinarium_app', 'Diese Konfiguration gilt für alle {n} Fächer.', { n: compartmentCount }) }}</p>
 					<div class="levels-config">
 						<div class="levels-config__header">
-							<span>{{ t('vinarium', 'Ebene') }}</span>
-							<span>{{ t('vinarium', 'Vorne') }}</span>
-							<span>{{ t('vinarium', 'Hinten (leer = keine)') }}</span>
+							<span>{{ t('vinarium_app', 'Ebene') }}</span>
+							<span>{{ t('vinarium_app', 'Vorne') }}</span>
+							<span>{{ t('vinarium_app', 'Hinten (leer = keine)') }}</span>
 						</div>
 						<div v-for="(level, idx) in levelsConfig" :key="idx" class="levels-config__row">
-							<span class="levels-config__label">{{ t('vinarium', 'Ebene {n}', { n: idx + 1 }) }}</span>
+							<span class="levels-config__label">{{ t('vinarium_app', 'Ebene {n}', { n: idx + 1 }) }}</span>
 							<input v-model.number="level.columnsFront" type="number" min="1" max="30" class="wizard__input wizard__input--short">
 							<input
 								:value="level.columnsBack ?? ''"
@@ -135,22 +135,22 @@
 							class="wizard__add-level"
 							:disabled="levelsConfig.length >= MAX_LEVELS"
 							@click="addLevel"
-						>{{ t('vinarium', '+ Ebene hinzufügen') }}</button>
+						>{{ t('vinarium_app', '+ Ebene hinzufügen') }}</button>
 					</div>
 				</div>
 			</div>
 
 			<!-- Step 3: summary -->
 			<div v-else-if="step === 3" class="wizard__step">
-				<h3 class="wizard__title">{{ t('vinarium', 'Zusammenfassung') }}</h3>
+				<h3 class="wizard__title">{{ t('vinarium_app', 'Zusammenfassung') }}</h3>
 				<table class="wizard__summary">
 					<tbody>
-						<tr><td>{{ t('vinarium', 'Name') }}</td><td><strong>{{ name }}</strong></td></tr>
-						<tr><td>{{ t('vinarium', 'Typ') }}</td><td><strong>{{ shelfKindLabel(kind) }}</strong></td></tr>
-						<tr><td>{{ t('vinarium', 'Fächer') }}</td><td><strong>{{ compartmentCount }}</strong></td></tr>
-						<tr><td>{{ t('vinarium', 'Ebenen') }}</td><td><strong>{{ levelsConfig.length }}</strong></td></tr>
+						<tr><td>{{ t('vinarium_app', 'Name') }}</td><td><strong>{{ name }}</strong></td></tr>
+						<tr><td>{{ t('vinarium_app', 'Typ') }}</td><td><strong>{{ shelfKindLabel(kind) }}</strong></td></tr>
+						<tr><td>{{ t('vinarium_app', 'Fächer') }}</td><td><strong>{{ compartmentCount }}</strong></td></tr>
+						<tr><td>{{ t('vinarium_app', 'Ebenen') }}</td><td><strong>{{ levelsConfig.length }}</strong></td></tr>
 						<tr>
-							<td>{{ t('vinarium', 'Slots gesamt') }}</td>
+							<td>{{ t('vinarium_app', 'Slots gesamt') }}</td>
 							<td><strong>{{ totalSlots }}</strong></td>
 						</tr>
 					</tbody>
@@ -161,10 +161,10 @@
 		</div>
 
 		<template #actions>
-			<NcButton v-if="step > 1" variant="secondary" :disabled="saving" @click="step--">{{ t('vinarium', 'Zurück') }}</NcButton>
-			<NcButton v-if="step < 3" variant="primary" :disabled="!canProceed" @click="step++">{{ t('vinarium', 'Weiter') }}</NcButton>
+			<NcButton v-if="step > 1" variant="secondary" :disabled="saving" @click="step--">{{ t('vinarium_app', 'Zurück') }}</NcButton>
+			<NcButton v-if="step < 3" variant="primary" :disabled="!canProceed" @click="step++">{{ t('vinarium_app', 'Weiter') }}</NcButton>
 			<NcButton v-else variant="primary" :disabled="saving" @click="submit">
-				{{ saving ? t('vinarium', 'Wird angelegt…') : t('vinarium', 'Regal anlegen') }}
+				{{ saving ? t('vinarium_app', 'Wird angelegt…') : t('vinarium_app', 'Regal anlegen') }}
 			</NcButton>
 		</template>
 	</NcDialog>
@@ -389,7 +389,7 @@ async function submit() {
 		emit('created')
 		emit('close')
 	} catch (e) {
-		errorMsg.value = errorMessage(e, t('vinarium', 'Fehler beim Anlegen'))
+		errorMsg.value = errorMessage(e, t('vinarium_app', 'Fehler beim Anlegen'))
 	} finally {
 		saving.value = false
 	}
