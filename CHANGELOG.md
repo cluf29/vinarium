@@ -7,6 +7,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.12.0] - 2027-01-02
+
+### Changed
+- **Nouvel identifiant d'application `vinarium_app`** : l'application utilise désormais l'identifiant `vinarium_app` (nom affiché `Vinarium`) afin de pouvoir être publiée sur le Nextcloud App Store, où l'identifiant `vinarium` est déjà utilisé en amont. Les URL deviennent `/index.php/apps/vinarium_app/…` ; les tables `vinarium_*` et les données existantes sont conservées sans migration.
+
 ## [0.11.1] - 2027-01-02
 
 ### Fixed
