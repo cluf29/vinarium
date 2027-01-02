@@ -4,8 +4,24 @@
 
     <id>vinarium_app</id>
     <name>Vinarium</name>
-    <summary>Gestion de cave à vin privée</summary>
+    <summary>Private wine cellar manager</summary>
+    <summary lang="fr">Gestion de cave à vin privée</summary>
     <description><![CDATA[
+# Vinarium — wine cellar management (cave-a-vin fork)
+
+Private Nextcloud app to manage a wine cellar: inventory, storage locations, tastings, barcode scanning and a cellar shared with write access. Fork of Vinarium (cpcMomentum).
+
+## Features
+
+- **Inventory** — producer, cuvée, vintage and bottles tracked separately
+- **Locations** — shelves, compartments, levels and slots by drag and drop
+- **Tastings** — per-bottle notes with date, rating and free text
+- **Drinking window** — reminders for bottles to drink soon
+- **Barcode scanning** — add by camera scan (EAN/UPC) and on-demand Open Food Facts online lookup
+- **Shared cellar** — write access for another Nextcloud user
+- **Filters & search** — colour, region, vintage, drinking window
+    ]]></description>
+    <description lang="fr"><![CDATA[
 # Vinarium — gestion de cave à vin (fork cave-a-vin)
 
 Application Nextcloud privée pour gérer une cave à vin : inventaire, emplacements, dégustations, scan de code-barres, cave partagée en écriture. Fork de Vinarium (cpcMomentum).
@@ -21,10 +37,10 @@ Application Nextcloud privée pour gérer une cave à vin : inventaire, emplacem
 - **Filtres & recherche** — couleur, région, millésime, fenêtre de dégustation
     ]]></description>
 
-    <version>0.12.0</version>
+    <version>0.12.1</version>
     <licence>AGPL-3.0-or-later</licence>
 
-    <author mail="axel.deffner@cpcmomentum.com" homepage="https://github.com/cpcMomentum">Axel Deffner</author>
+    <author mail="lsalamin@proton.me" homepage="https://github.com/cluf29">cluf29</author>
 
     <namespace>Vinarium</namespace>
 
@@ -33,17 +49,18 @@ Application Nextcloud privée pour gérer une cave à vin : inventaire, emplacem
 
     <bugs>https://github.com/cluf29/vinarium/issues</bugs>
     <repository type="git">https://github.com/cluf29/vinarium.git</repository>
-    <donation>https://ko-fi.com/AxDe888</donation>
 
-    <screenshot>https://raw.githubusercontent.com/cpcMomentum/vinarium/main/screenshots/01-dashboard.png</screenshot>
-    <screenshot>https://raw.githubusercontent.com/cpcMomentum/vinarium/main/screenshots/02-inventory.png</screenshot>
-    <screenshot>https://raw.githubusercontent.com/cpcMomentum/vinarium/main/screenshots/03-wines.png</screenshot>
-    <screenshot>https://raw.githubusercontent.com/cpcMomentum/vinarium/main/screenshots/04-cellar.png</screenshot>
-    <screenshot>https://raw.githubusercontent.com/cpcMomentum/vinarium/main/screenshots/05-tastings.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/cluf29/vinarium/develop/screenshots/01-dashboard.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/cluf29/vinarium/develop/screenshots/02-inventory.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/cluf29/vinarium/develop/screenshots/03-wines.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/cluf29/vinarium/develop/screenshots/04-cellar.png</screenshot>
+    <screenshot>https://raw.githubusercontent.com/cluf29/vinarium/develop/screenshots/05-tastings.png</screenshot>
+
+    <donation type="other">https://revolut.me/lucasp1e</donation>
 
     <dependencies>
-        <nextcloud min-version="33" max-version="35"/>
         <php min-version="8.2"/>
+        <nextcloud min-version="33" max-version="35"/>
     </dependencies>
 
     <repair-steps>

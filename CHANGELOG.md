@@ -7,6 +7,11 @@ und dieses Projekt folgt [Semantic Versioning](https://semver.org/lang/de/).
 
 ## [Unreleased]
 
+## [0.12.1] - 2027-01-02
+
+### Changed
+- **Métadonnées App Store** : `appinfo/info.xml` termine le rebrand du fork hérité de l'amont — auteur `cluf29` (`lsalamin@proton.me`, `https://github.com/cluf29`), lien de don `https://revolut.me/lucasp1e`, les 5 captures pointent sur celles du fork (`raw.githubusercontent.com/cluf29/vinarium/develop/screenshots/`), et les champs localisés sont complets : anglais par défaut (`summary` et `description` traduits, mention « Fork of Vinarium (cpcMomentum) ») et français (`lang="fr"`). Ordre des éléments aligné sur le XSD `info.xsd` (`screenshot` avant `donation`, `php` avant `nextcloud` dans `dependencies`), sans changement de valeurs.
+
 ## [0.12.0] - 2027-01-02
 
 ### Changed
